@@ -38,6 +38,10 @@ def audit_text(text: str, mode: int) -> list[tuple[str, str]]:
     sentences = split_sentences(text)
     unquoted = strip_quotes(text)
 
+    stripped = text.strip()
+    if len(stripped) > 20 and not re.search(r"[.?!。」』\"”')\]>…\d]$", stripped):
+        findings.append(("FAIL", "원고가 문장 중간에서 끝났습니다(응답이 잘렸을 수 있음)."))
+
     if mode in (1, 2):
         if POLITE_ENDINGS.search(unquoted):
             findings.append(("FAIL", "Lee.cord 규칙 위반: 인용문 밖에 존댓말 종결어미가 포함되어 있습니다(한다체 전용)."))

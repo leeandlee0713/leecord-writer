@@ -34,6 +34,10 @@
 
     if (!text.trim()) return [{ level: "INFO", msg: "점검할 원고가 없습니다." }];
 
+    const tail = text.trim().slice(-1);
+    if (text.trim().length > 20 && !/[.?!。」』"”')\]>…\d]/.test(tail))
+      add("FAIL", "원고가 문장 중간에서 끝났습니다. 응답이 잘렸을 수 있으니 다시 작성하세요.");
+
     if (mode === 1 || mode === 2) {
       if (POLITE.test(unq)) add("FAIL", "인용문 밖에 존댓말 종결어미가 있습니다 (한다체 전용).");
       if (EMOJI.test(text)) add("FAIL", "이모지가 들어 있습니다.");

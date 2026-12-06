@@ -169,6 +169,7 @@
         "=== 출력 규칙 (웹사이트 전용) ===",
         "- 완성된 원고만 출력한다. 인사말, 작업 설명, 코드블록(```)을 쓰지 않는다.",
         "- 셸이 없으므로 스크립트를 실행하지 말고, 스킬의 점검표를 스스로 적용한 뒤 출력한다.",
+        "- 자료에 링크(URL)만 있으면 그 페이지를 읽은 것처럼 쓰지 말고, 확인되지 않은 구체적 사실은 [확인 필요]로 남긴다.",
         "- 사용자가 준 자료나 검색으로 확인되지 않은 사실(날짜, 스코어, 인용, 수치)은 지어내지 말고 [확인 필요: 항목]으로 남긴다.",
         mode === 1 ? "- 첫 줄에 제목 한 줄, 빈 줄, 이어서 소제목 없는 산문 본문을 쓴다." : "",
         mode === 2 ? "- mode2 템플릿의 블로그 서식을 그대로 쓰되, 마크다운 기호(#, **)는 쓰지 않는다. 소제목은 그냥 한 줄로 쓴다." : "",
@@ -197,7 +198,7 @@
   async function callAnthropic(system, user) {
     const content = images.map(i => ({ type: "image", source: { type: "base64", media_type: i.mediaType, data: i.data } }));
     content.push({ type: "text", text: user });
-    const body = { model: settings.model || "claude-sonnet-5-5", max_tokens: 8000, system, messages: [{ role: "user", content }] };
+    const body = { model: settings.model || "claude-sonnet-5-5", max_tokens: 16000, system, messages: [{ role: "user", content }] };
     if (settings.webSearch && (mode === 1 || mode === 2 || mode === 3))
       body.tools = [{ type: "web_search_20250305", name: "web_search", max_uses: 5 }];
     const res = await fetch("https://api.anthropic.com/v1/messages", {
@@ -212,7 +213,10 @@
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data?.error?.message || res.status);
-    return (data.content || []).filter(b => b.type === "text").map(b => b.text).join("");
+    return {
+      text: (data.content || []).filter(b => b.type === "text").map(b => b.text).join(""),
+      truncated: data.stop_reason === "max_tokens",
+    };
   }
 
   async function callOpenAI(system, user) {
@@ -224,7 +228,7 @@
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data?.error?.message || res.status);
-    return data.choices?.[0]?.message?.content || "";
+    return { text: data.choices?.[0]?.message?.content || "", truncated: data.choices?.[0]?.finish_reason === "length" };
   }
 
   async function callGemini(system, user, model) {
@@ -236,7 +240,7 @@
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: system }] },
         contents: [{ role: "user", parts }],
-        generationConfig: { maxOutputTokens: 8192 },
+        generationConfig: { maxOutputTokens: 32768 }, // 생각(thinking) 토큰도 이 한도에 포함되므로 넉넉히
       }),
     });
     const data = await res.json();
@@ -245,10 +249,11 @@
       err.status = res.status;
       throw err;
     }
-    const out = data.candidates?.[0]?.content?.parts || [];
-    const text = out.filter(p => p.text && !p.thought).map(p => p.text).join("");
-    if (!text) throw new Error("빈 응답입니다 (" + (data.candidates?.[0]?.finishReason || "unknown") + ").");
-    return text;
+    const cand = data.candidates?.[0] || {};
+    const text = (cand.content?.parts || []).filter(p => p.text && !p.thought).map(p => p.text).join("");
+    const reason = cand.finishReason || "UNKNOWN";
+    if (!text && reason !== "MAX_TOKENS") throw new Error(`빈 응답입니다 (${reason}).`);
+    return { text, truncated: reason !== "STOP" };
   }
 
   // 유료 전용 모델이 무료 키로 막혔을 때 나는 오류인지 판별
@@ -256,16 +261,30 @@
     return [403, 429].includes(e.status) || /quota|billing|free tier|RESOURCE_EXHAUSTED|PERMISSION_DENIED|not (found|supported)/i.test(e.message);
   }
 
-  async function callModel(system, user) {
-    if (settings.provider === "openai") return { text: await callOpenAI(system, user) };
-    if (settings.provider !== "gemini") return { text: await callAnthropic(system, user) };
-    const model = settings.model || "gemini-4-hydrogen";
+  async function callOnce(system, user, model) {
+    if (settings.provider === "openai") return callOpenAI(system, user);
+    if (settings.provider !== "gemini") return callAnthropic(system, user);
     try {
-      return { text: await callGemini(system, user, model) };
+      return await callGemini(system, user, model);
     } catch (e) {
       if (!settings.fallback || model === FREE_FALLBACK || !isPaidOnlyError(e)) throw e;
-      return { text: await callGemini(system, user, FREE_FALLBACK), note: `${model} 사용 불가 → 무료 모델 ${FREE_FALLBACK}로 작성` };
+      const r = await callGemini(system, user, FREE_FALLBACK);
+      r.note = `${model} 사용 불가 → 무료 모델 ${FREE_FALLBACK}로 작성`;
+      return r;
     }
+  }
+
+  // 응답이 한도 초과 등으로 잘리면 한 번 자동으로 다시 요청한다
+  async function callModel(system, user) {
+    const model = settings.model || (MODEL_OPTIONS[settings.provider] || [])[0]?.[0];
+    let r = await callOnce(system, user, model);
+    if (r.truncated) {
+      status("응답이 중간에 잘려 다시 요청합니다…", true);
+      const again = await callOnce(system, user, model);
+      if (!again.truncated || again.text.length > r.text.length) r = again;
+    }
+    if (r.truncated) r.note = "응답이 중간에 잘렸습니다. ‘원고 작성’을 다시 눌러 주세요.";
+    return r;
   }
 
   function clean(text) {
@@ -277,24 +296,34 @@
     const miss = allFields(MODES[mode]).filter(f => f.required && !v[f.id]);
     if (miss.length) { status(`'${miss[0].label}'을(를) 입력하세요.`); return false; }
     if (mode === 4 && !images.length && !v.caption && !v.ocr) { status("사진이나 캡션 중 하나는 있어야 합니다."); return false; }
+    if (linkOnly(v.facts || v.notes || "")) linkWarning = true; else linkWarning = false;
     return true;
   }
+
+  // 자료 칸에 링크만 있는지 (모델은 링크를 열어 읽지 못함)
+  let linkWarning = false;
+  function linkOnly(t) { return /https?:\/\//.test(t) && t.replace(/https?:\/\/\S+/g, "").trim().length < 20; }
 
   async function generate() {
     const v = readForm();
     if (!validate(v)) return;
     if (!settings.apiKey) { status("API 키를 먼저 저장하세요."); openSettings(); return; }
     const btn = $("#generate");
-    btn.disabled = true; btn.textContent = "작성 중…"; status("");
+    btn.disabled = true; status("");
+    const t0 = Date.now();
+    const timer = setInterval(() => { btn.textContent = `작성 중… ${Math.round((Date.now() - t0) / 1000)}초`; }, 500);
+    btn.textContent = "작성 중…";
     try {
       const system = buildSystem(), user = buildUser(v);
       const { text, note } = await callModel(system, user);
       $("#output").value = clean(text);
       updateCount(); runAudit();
-      status(note || "작성 완료");
+      if (linkWarning) $("#audit").insertAdjacentHTML("afterbegin", `<li class="WARN"><b>WARN</b><span>자료 칸에 링크만 있습니다. 모델은 링크를 열어 읽지 못하니, 필요한 본문을 붙여 넣어야 사실관계가 정확해집니다.</span></li>`);
+      status(note || "작성 완료", !!note);
     } catch (e) {
       status("오류: " + e.message);
     } finally {
+      clearInterval(timer);
       btn.disabled = false; btn.textContent = "원고 작성";
     }
   }
@@ -394,7 +423,7 @@
   /* ── 유틸 ──────────────────────────────────────────────── */
   function escapeHTML(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
   let tId;
-  function status(msg) { const el = $("#status"); el.textContent = msg; clearTimeout(tId); if (msg) tId = setTimeout(() => (el.textContent = ""), 5000); }
+  function status(msg, sticky) { const el = $("#status"); el.textContent = msg; clearTimeout(tId); if (msg && !sticky) tId = setTimeout(() => (el.textContent = ""), 5000); }
   async function copy(text) {
     try { await navigator.clipboard.writeText(text); }
     catch { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
