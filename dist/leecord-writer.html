@@ -691,7 +691,7 @@ window.SKILL = {
       if (linkWarning) $("#audit").insertAdjacentHTML("afterbegin", `<li class="WARN"><b>WARN</b><span>자료 칸에 링크만 있습니다. 모델은 링크를 열어 읽지 못하니, 필요한 본문을 붙여 넣어야 사실관계가 정확해집니다.</span></li>`);
       status(note || "작성 완료", !!note);
     } catch (e) {
-      status("오류: " + e.message);
+      status("오류: " + e.message, true);
     } finally {
       clearInterval(timer);
       btn.disabled = false; btn.textContent = "원고 작성";
