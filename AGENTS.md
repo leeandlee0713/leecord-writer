@@ -24,6 +24,17 @@ dist/leecord-writer.html   CSS·JS를 모두 넣은 단일 파일 (자동 생성
 4. 모델 제공사·모델 목록은 `app.js` 의 `MODEL_OPTIONS` 와 `callModel` 에서 관리한다. Gemini는 유료 전용 모델이 403/429 등으로 막히면 `FREE_FALLBACK` 으로 한 번 재시도한다.
 5. 새 모드를 추가할 때는 `app.js` 의 `MODES` 에 항목을 넣고(tab, desc, refs, range, fields), 스킬 쪽 references 파일과 SKILL.md 라우팅 표도 함께 추가한다.
 
+## 검증된 기준 설정 (2026-12-07 실사용 확인, 임의로 바꾸지 말 것)
+Mode 1 원고 1,419자가 끝까지 생성되고 점검 PASS를 받은 설정이다. 사용자가 요청하지 않는 한 아래 값을 유지한다.
+- 기본 제공사·모델: Google Gemini `gemini-4-hydrogen` (`settingsDefault`)
+- 무료 대체: `fallback: true`, `FREE_FALLBACK = "gemini-3.5-flash"` (유료 전용으로 403/429 등이 나면 한 번 재시도)
+- 출력 한도: Gemini `maxOutputTokens: 32768`, Anthropic `max_tokens: 16000`. 생각(thinking) 토큰이 한도에 포함되므로 낮추지 않는다. 8192일 때 본문이 문장 중간에서 잘렸다.
+- 잘림 처리: finishReason·stop_reason·finish_reason으로 감지해 한 번 자동 재요청, 그래도 잘리면 고정 안내
+- 점검: 문장 중간에서 끝난 원고는 FAIL (`audit.js` 와 `manuscript_audit.py` 양쪽)
+- 오류 메시지는 사라지지 않게 고정 표시 (`status(msg, true)`)
+- 웹 검색 기본 꺼짐 (Gemini 무료 등급에서는 사용 불가)
+- Hydrogen 1편 작성에 40초~2분 걸린다. 타임아웃을 짧게 두지 않는다.
+
 ## 디자인 원칙 (onestop-web-studio 기준)
 - 흑백만 쓴다: `--bg`, `--ink`, `--muted`, `--line`, `--soft`. 다른 색, 그라데이션, 그림자, 둥근 카드는 쓰지 않는다.
 - 폰트는 Pretendard(본문·UI), Gowun Batang(원고·제목), JetBrains Mono(숫자) 세 가지로 끝낸다. Inter·Roboto·Poppins 금지.
