@@ -21,7 +21,8 @@ dist/leecord-writer.html   CSS·JS를 모두 넣은 단일 파일 (자동 생성
 1. 스킬 문서(`skill/…/*.md`)를 고치면 `python3 tools/build.py` 를 실행해 `assets/skill-data.js` 와 `dist/` 를 갱신한다.
 2. 화면이나 기능을 고친 뒤에도 `python3 tools/build.py` 로 `dist/` 를 다시 만든다.
 3. 점검 규칙을 바꿀 때는 `assets/audit.js` 와 `skill/…/scripts/manuscript_audit.py` 를 함께 고쳐 두 쪽의 결과가 같게 유지한다.
-4. 새 모드를 추가할 때는 `app.js` 의 `MODES` 에 항목을 넣고(tab, desc, refs, range, fields), 스킬 쪽 references 파일과 SKILL.md 라우팅 표도 함께 추가한다.
+4. 모델 제공사·모델 목록은 `app.js` 의 `MODEL_OPTIONS` 와 `callModel` 에서 관리한다. Gemini는 유료 전용 모델이 403/429 등으로 막히면 `FREE_FALLBACK` 으로 한 번 재시도한다.
+5. 새 모드를 추가할 때는 `app.js` 의 `MODES` 에 항목을 넣고(tab, desc, refs, range, fields), 스킬 쪽 references 파일과 SKILL.md 라우팅 표도 함께 추가한다.
 
 ## 디자인 원칙 (onestop-web-studio 기준)
 - 흑백만 쓴다: `--bg`, `--ink`, `--muted`, `--line`, `--soft`. 다른 색, 그라데이션, 그림자, 둥근 카드는 쓰지 않는다.

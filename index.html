@@ -56,17 +56,20 @@
       <h2>설정</h2>
       <label>모델 제공사
         <select id="provider">
+          <option value="gemini">Google (Gemini)</option>
           <option value="anthropic">Anthropic (Claude)</option>
           <option value="openai">OpenAI (ChatGPT)</option>
         </select>
       </label>
       <label>모델
-        <input id="model" type="text" placeholder="claude-sonnet-5-5">
+        <input id="model" type="text" list="modelList" placeholder="gemini-4-hydrogen">
+        <datalist id="modelList"></datalist>
       </label>
       <label>API 키
-        <input id="apiKey" type="password" placeholder="sk-...">
+        <input id="apiKey" type="password" placeholder="AIza… / sk-ant-… / sk-…">
       </label>
-      <label class="check"><input id="webSearch" type="checkbox"> 웹 검색으로 사실 확인 (Anthropic)</label>
+      <label class="check" id="fallbackRow"><input id="fallback" type="checkbox" checked> 모델이 유료 전용이라 막히면 무료 모델(gemini-3.5-flash)로 자동 작성</label>
+      <label class="check" id="searchRow"><input id="webSearch" type="checkbox"> 웹 검색으로 사실 확인 (Anthropic · 별도 요금)</label>
       <p class="hint">키는 이 브라우저의 localStorage에만 저장되고, 선택한 제공사 API로만 전송됩니다.</p>
       <div class="actions">
         <button class="btn primary" id="saveSettings" value="save">저장</button>

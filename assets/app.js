@@ -91,7 +91,24 @@
   /* ── 상태 ──────────────────────────────────────────────── */
   let mode = store.get("mode", 1);
   let images = []; // {name, mediaType, data(base64), url}
-  const settingsDefault = { provider: "anthropic", model: "claude-sonnet-5-5", apiKey: "", webSearch: true };
+  // 제공사별 모델 목록. 첫 항목이 기본값. Gemini는 유료 전용 모델이 막히면 FREE_FALLBACK 으로 자동 재시도한다.
+  const MODEL_OPTIONS = {
+    gemini: [
+      ["gemini-4-hydrogen", "Gemini 4 Hydrogen (기본 · 유료일 수 있음)"],
+      ["gemini-3.5-flash", "Gemini 3.5 Flash (무료 등급)"],
+      ["gemini-3.1-flash-lite", "Gemini 3.1 Flash-Lite (무료 등급 · 가장 가벼움)"],
+    ],
+    anthropic: [
+      ["claude-sonnet-5-5", "Claude Sonnet 5.5"],
+      ["claude-haiku-5-5", "Claude Haiku 5.5 (저렴)"],
+    ],
+    openai: [
+      ["gpt-5", "GPT-5"],
+      ["gpt-5-nano", "GPT-5 Nano (저렴)"],
+    ],
+  };
+  const FREE_FALLBACK = "gemini-3.5-flash";
+  const settingsDefault = { provider: "gemini", model: "gemini-4-hydrogen", apiKey: "", webSearch: false, fallback: true };
   let settings = Object.assign({}, settingsDefault, store.get("settings", {}));
 
   /* ── 렌더링 ────────────────────────────────────────────── */
@@ -210,6 +227,47 @@
     return data.choices?.[0]?.message?.content || "";
   }
 
+  async function callGemini(system, user, model) {
+    const parts = images.map(i => ({ inline_data: { mime_type: i.mediaType, data: i.data } }));
+    parts.push({ text: user });
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-goog-api-key": settings.apiKey },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: system }] },
+        contents: [{ role: "user", parts }],
+        generationConfig: { maxOutputTokens: 8192 },
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      const err = new Error(data?.error?.message || res.status);
+      err.status = res.status;
+      throw err;
+    }
+    const out = data.candidates?.[0]?.content?.parts || [];
+    const text = out.filter(p => p.text && !p.thought).map(p => p.text).join("");
+    if (!text) throw new Error("빈 응답입니다 (" + (data.candidates?.[0]?.finishReason || "unknown") + ").");
+    return text;
+  }
+
+  // 유료 전용 모델이 무료 키로 막혔을 때 나는 오류인지 판별
+  function isPaidOnlyError(e) {
+    return [403, 429].includes(e.status) || /quota|billing|free tier|RESOURCE_EXHAUSTED|PERMISSION_DENIED|not (found|supported)/i.test(e.message);
+  }
+
+  async function callModel(system, user) {
+    if (settings.provider === "openai") return { text: await callOpenAI(system, user) };
+    if (settings.provider !== "gemini") return { text: await callAnthropic(system, user) };
+    const model = settings.model || "gemini-4-hydrogen";
+    try {
+      return { text: await callGemini(system, user, model) };
+    } catch (e) {
+      if (!settings.fallback || model === FREE_FALLBACK || !isPaidOnlyError(e)) throw e;
+      return { text: await callGemini(system, user, FREE_FALLBACK), note: `${model} 사용 불가 → 무료 모델 ${FREE_FALLBACK}로 작성` };
+    }
+  }
+
   function clean(text) {
     return text.replace(/^```[a-z]*\n?|```$/gim, "").replace(/\n{3,}/g, "\n\n").trim();
   }
@@ -230,10 +288,10 @@
     btn.disabled = true; btn.textContent = "작성 중…"; status("");
     try {
       const system = buildSystem(), user = buildUser(v);
-      const text = settings.provider === "openai" ? await callOpenAI(system, user) : await callAnthropic(system, user);
+      const { text, note } = await callModel(system, user);
       $("#output").value = clean(text);
       updateCount(); runAudit();
-      status("작성 완료");
+      status(note || "작성 완료");
     } catch (e) {
       status("오류: " + e.message);
     } finally {
@@ -317,6 +375,8 @@
     $("#model").value = settings.model;
     $("#apiKey").value = settings.apiKey;
     $("#webSearch").checked = settings.webSearch;
+    $("#fallback").checked = settings.fallback !== false;
+    fillModels(settings.provider, settings.model);
     $("#settings").showModal();
   }
   function saveSettings() {
@@ -325,6 +385,7 @@
       model: $("#model").value.trim(),
       apiKey: $("#apiKey").value.trim(),
       webSearch: $("#webSearch").checked,
+      fallback: $("#fallback").checked,
     };
     store.set("settings", settings);
     status("설정 저장");
@@ -368,9 +429,18 @@
   });
   $("#openSettings").addEventListener("click", openSettings);
   $("#saveSettings").addEventListener("click", saveSettings);
+  // 모델 칸: 목록에서 고르거나 직접 입력 (datalist)
+  function fillModels(provider, current) {
+    const list = MODEL_OPTIONS[provider] || [];
+    $("#modelList").innerHTML = list.map(([id, label]) => `<option value="${id}">${label}</option>`).join("");
+    $("#model").placeholder = list[0]?.[0] || "";
+    if (current !== undefined) $("#model").value = current || list[0]?.[0] || "";
+    $("#fallbackRow").hidden = provider !== "gemini";
+    $("#searchRow").hidden = provider !== "anthropic";
+  }
   $("#provider").addEventListener("change", e => {
-    $("#model").placeholder = e.target.value === "openai" ? "gpt-5" : "claude-sonnet-5-5";
-    if (!$("#model").value || /^(claude|gpt)/.test($("#model").value)) $("#model").value = $("#model").placeholder;
+    const p = e.target.value;
+    fillModels(p, (MODEL_OPTIONS[p] || [])[0]?.[0] || "");
   });
 
   /* ── 시작 ──────────────────────────────────────────────── */
