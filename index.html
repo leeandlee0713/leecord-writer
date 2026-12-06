@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lee.cord Writer</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/gowun-batang@5/index.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/index.css">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#">Lee.cord <span>Writer</span></a>
+    <button class="link" id="openSettings" type="button">설정</button>
+  </header>
+
+  <nav class="modes" id="modes" aria-label="원고 모드"></nav>
+
+  <main class="layout">
+    <section class="input" aria-labelledby="inputTitle">
+      <h1 id="inputTitle" class="sr-only">원고 재료</h1>
+      <p class="mode-desc" id="modeDesc"></p>
+      <form id="form" autocomplete="off"></form>
+      <div class="actions">
+        <button class="btn primary" id="generate" type="button">원고 작성</button>
+        <button class="btn" id="copyPrompt" type="button">프롬프트 복사</button>
+      </div>
+      <p class="hint">API 키가 없으면 ‘프롬프트 복사’로 ChatGPT·Claude에 붙여 넣어 쓰고, 결과를 오른쪽에 붙여 넣어 점검하세요.</p>
+    </section>
+
+    <section class="paper" aria-labelledby="paperTitle">
+      <div class="paper-bar">
+        <h2 id="paperTitle">원고</h2>
+        <span class="count" id="count">0자</span>
+      </div>
+      <textarea id="output" spellcheck="false" placeholder="작성된 원고가 여기에 나타납니다. 직접 쓰거나 붙여 넣어도 됩니다."></textarea>
+      <div class="tools">
+        <button class="link" id="runAudit" type="button">점검</button>
+        <button class="link" id="copyOut" type="button">복사</button>
+        <button class="link" id="download" type="button">.txt 저장</button>
+        <button class="link" id="archive" type="button">보관</button>
+        <span class="status" id="status" role="status" aria-live="polite"></span>
+      </div>
+      <ol class="audit" id="audit" aria-label="점검 결과"></ol>
+
+      <details class="vault" id="vault">
+        <summary>보관함 <span id="vaultCount">0</span></summary>
+        <ul id="vaultList"></ul>
+      </details>
+    </section>
+  </main>
+
+  <dialog id="settings">
+    <form method="dialog" class="settings">
+      <h2>설정</h2>
+      <label>모델 제공사
+        <select id="provider">
+          <option value="anthropic">Anthropic (Claude)</option>
+          <option value="openai">OpenAI (ChatGPT)</option>
+        </select>
+      </label>
+      <label>모델
+        <input id="model" type="text" placeholder="claude-sonnet-5-5">
+      </label>
+      <label>API 키
+        <input id="apiKey" type="password" placeholder="sk-...">
+      </label>
+      <label class="check"><input id="webSearch" type="checkbox"> 웹 검색으로 사실 확인 (Anthropic)</label>
+      <p class="hint">키는 이 브라우저의 localStorage에만 저장되고, 선택한 제공사 API로만 전송됩니다.</p>
+      <div class="actions">
+        <button class="btn primary" id="saveSettings" value="save">저장</button>
+        <button class="btn" value="cancel">닫기</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="assets/skill-data.js"></script>
+  <script src="assets/audit.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

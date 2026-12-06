@@ -1,0 +1,381 @@
+/* Lee.cord Writer — auto-editorial-writer 스킬로 원고를 만드는 개인용 페이지.
+   - 스킬 원문: skill/auto-editorial-writer/  (tools/build.py 가 assets/skill-data.js 로 묶음)
+   - 모드·입력 칸 정의: 아래 MODES
+   - 모델 호출: callAnthropic / callOpenAI */
+(function () {
+  "use strict";
+
+  const $ = (s) => document.querySelector(s);
+  const SKILL = window.SKILL || {};
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem("lcw." + k); return v ? JSON.parse(v) : d; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem("lcw." + k, JSON.stringify(v)); } catch {} },
+  };
+
+  /* ── 모드 정의 ─────────────────────────────────────────── */
+  const VOICE = "references/leecord-voice.md";
+  const DEAI = "references/de-ai-patterns.md";
+
+  const MODES = {
+    1: {
+      tab: "시사 논평",
+      desc: "차병직의 절제된 산문 위에 Lee.cord의 구조적 시선을 얹은 정치·시사 칼럼. 소제목 없는 순수 산문.",
+      refs: ["references/mode1-cha-byung-jik-leecord.md", VOICE, DEAI],
+      range: () => [1200, 1800],
+      fields: [
+        { id: "topic", label: "사안", type: "text", required: true, ph: "예) 지방선거 공천 갈등" },
+        { id: "angle", label: "보고 싶은 구조·역설", type: "textarea", rows: 3, ph: "개인의 선악이 아니라 어떤 구조가 이 현상을 만들었는지" },
+        { id: "facts", label: "자료 · 기사 발췌 · 확인된 사실", type: "textarea", rows: 6, ph: "날짜, 이름, 발언 등. 여기에 없는 사실은 [확인 필요]로 표시됩니다." },
+        { id: "title", label: "제목 (비우면 자동)", type: "text", ph: "예) 이름표의 무게" },
+      ],
+    },
+    2: {
+      tab: "영화 평론",
+      desc: "이동진식 분석의 뼈대와 비유에 Lee.cord 블로그 문체·형식을 입힌 영화 리뷰.",
+      refs: ["references/mode2-film-criticism-leecord.md", VOICE, DEAI],
+      range: () => [2500, 4500],
+      fields: [
+        { id: "title", label: "작품명", type: "text", required: true, ph: "예) 어쩔 수가 없다" },
+        { row: [
+          { id: "director", label: "감독", type: "text" },
+          { id: "writer", label: "각본", type: "text" },
+        ] },
+        { row: [
+          { id: "release", label: "방영/개봉일", type: "text", ph: "2025년 9월 24일" },
+          { id: "runtime", label: "러닝타임(분)", type: "number" },
+        ] },
+        { row: [
+          { id: "origin", label: "원작", type: "text" },
+          { id: "watched", label: "시청일", type: "text", ph: "2025.10.16 (목)" },
+        ] },
+        { id: "notes", label: "인상 깊은 장면 · 메모", type: "textarea", rows: 7, ph: "오프닝 쇼트, 반복되는 소품, 음악, 불편했던 점, 비교하고 싶은 작품…" },
+        { row: [
+          { id: "rating", label: "평점 (/5)", type: "text", ph: "4" },
+          { id: "spoiler", label: "스포일러", type: "select", options: ["포함", "미포함"] },
+        ] },
+      ],
+    },
+    3: {
+      tab: "유소년 기사",
+      desc: "유·청소년 축구팀 보도·기획 기사. 확인되지 않은 스코어·진학처·인용은 지어내지 않고 슬롯으로 남깁니다.",
+      refs: ["references/mode3-youth-football-news.md", DEAI],
+      range: (v) => (/C|D/.test(v.kind || "") ? [1300, 1800] : [800, 1200]),
+      fields: [
+        { id: "team", label: "팀명 · 연령대", type: "text", required: true, ph: "예) FC대구 U-15" },
+        { id: "kind", label: "기사 유형", type: "select", options: [
+          "A. 선수 진학·스카우트", "B. 대회 우승·입상", "C. 새 시즌 전망", "D. 감독·지도자 인터뷰",
+        ] },
+        { id: "event", label: "대회 · 주제", type: "text", ph: "예) 2026 추계 유소년 연맹전" },
+        { id: "facts", label: "확인된 사실", type: "textarea", rows: 6, ph: "일시, 장소, 스코어, 상대팀, 진학처, 선수 이름 등" },
+        { id: "quote", label: "감독 · 지도자 코멘트 (원문)", type: "textarea", rows: 3 },
+      ],
+    },
+    4: {
+      tab: "인스타 원고",
+      desc: "인스타그램 게시물의 사진·이미지 속 글자·캡션을 읽어 분량을 맞춘 블로그·웹 원고로 옮깁니다.",
+      refs: ["references/mode4-instagram-to-draft.md", VOICE, "references/mode3-youth-football-news.md", DEAI],
+      range: (v) => (String(v.shape || "").startsWith("캐러셀") ? [1000, 1600] : [450, 750]),
+      fields: [
+        { id: "url", label: "게시물 URL", type: "url", ph: "https://www.instagram.com/p/…" },
+        { id: "images", label: "사진 · 스크린샷 (여러 장 가능)", type: "file" },
+        { id: "caption", label: "캡션 · 해시태그", type: "textarea", rows: 4 },
+        { id: "ocr", label: "이미지 속 글자 (선택)", type: "textarea", rows: 3, ph: "모델이 사진을 읽지만, 정확히 아는 내용은 적어 두세요." },
+        { row: [
+          { id: "shape", label: "게시물 형태", type: "select", options: ["단일 사진", "캐러셀 · 카드뉴스"] },
+          { id: "voice", label: "문체", type: "select", options: ["자동", "보도·웹진체", "Lee.cord 한다체"] },
+        ] },
+      ],
+    },
+  };
+
+  /* ── 상태 ──────────────────────────────────────────────── */
+  let mode = store.get("mode", 1);
+  let images = []; // {name, mediaType, data(base64), url}
+  const settingsDefault = { provider: "anthropic", model: "claude-sonnet-5-5", apiKey: "", webSearch: true };
+  let settings = Object.assign({}, settingsDefault, store.get("settings", {}));
+
+  /* ── 렌더링 ────────────────────────────────────────────── */
+  function renderTabs() {
+    $("#modes").innerHTML = Object.entries(MODES).map(([k, m]) =>
+      `<button type="button" role="tab" data-mode="${k}" aria-selected="${+k === mode}"><b>0${k}</b>${m.tab}</button>`
+    ).join("");
+  }
+
+  function fieldHTML(f, values) {
+    const v = values[f.id] ?? "";
+    const label = `<span>${f.label}${f.required ? " <em>*</em>" : ""}</span>`;
+    const ph = f.ph ? ` placeholder="${f.ph}"` : "";
+    if (f.type === "textarea")
+      return `<label class="field">${label}<textarea name="${f.id}" rows="${f.rows || 4}"${ph}>${escapeHTML(v)}</textarea></label>`;
+    if (f.type === "select")
+      return `<label class="field">${label}<select name="${f.id}">${f.options.map(o => `<option${o === v ? " selected" : ""}>${o}</option>`).join("")}</select></label>`;
+    if (f.type === "file")
+      return `<label class="field">${label}<input name="${f.id}" type="file" accept="image/*" multiple><div class="thumbs" id="thumbs"></div></label>`;
+    return `<label class="field">${label}<input name="${f.id}" type="${f.type}" value="${escapeHTML(v)}"${ph}></label>`;
+  }
+
+  function renderForm() {
+    const m = MODES[mode];
+    const values = store.get("form." + mode, {});
+    $("#modeDesc").textContent = m.desc;
+    $("#form").innerHTML = m.fields.map(f =>
+      f.row ? `<div class="row">${f.row.map(x => fieldHTML(x, values)).join("")}</div>` : fieldHTML(f, values)
+    ).join("");
+    images = [];
+    renderThumbs();
+  }
+
+  function renderThumbs() {
+    const box = $("#thumbs");
+    if (box) box.innerHTML = images.map(i => `<img src="${i.url}" alt="${escapeHTML(i.name)}">`).join("");
+  }
+
+  function readForm() {
+    const fd = new FormData($("#form"));
+    const v = {};
+    for (const [k, val] of fd.entries()) if (typeof val === "string") v[k] = val.trim();
+    return v;
+  }
+
+  function allFields(m) { return m.fields.flatMap(f => f.row || [f]); }
+
+  /* ── 프롬프트 조립 ─────────────────────────────────────── */
+  function stripFrontmatter(md) { return md.replace(/^---[\s\S]*?---\s*/, ""); }
+
+  function buildSystem() {
+    const m = MODES[mode];
+    const parts = [
+      "너는 아래 auto-editorial-writer 스킬을 그대로 따르는 원고 작성자다. 이번 요청의 모드는 Mode " + mode + "이다.",
+      "=== SKILL.md ===\n" + stripFrontmatter(SKILL["SKILL.md"] || ""),
+      ...m.refs.map(r => `=== ${r} ===\n` + (SKILL[r] || "")),
+      [
+        "=== 출력 규칙 (웹사이트 전용) ===",
+        "- 완성된 원고만 출력한다. 인사말, 작업 설명, 코드블록(```)을 쓰지 않는다.",
+        "- 셸이 없으므로 스크립트를 실행하지 말고, 스킬의 점검표를 스스로 적용한 뒤 출력한다.",
+        "- 사용자가 준 자료나 검색으로 확인되지 않은 사실(날짜, 스코어, 인용, 수치)은 지어내지 말고 [확인 필요: 항목]으로 남긴다.",
+        mode === 1 ? "- 첫 줄에 제목 한 줄, 빈 줄, 이어서 소제목 없는 산문 본문을 쓴다." : "",
+        mode === 2 ? "- mode2 템플릿의 블로그 서식을 그대로 쓰되, 마크다운 기호(#, **)는 쓰지 않는다. 소제목은 그냥 한 줄로 쓴다." : "",
+        mode === 3 ? "- 본문 뒤에 '---' 한 줄을 두고 추천 헤드라인 3안, 부제 1안, 요약 리드박스(3줄)를 붙인다." : "",
+        mode === 4 ? "- 첨부 이미지를 직접 읽어 이미지 속 글자와 장면을 반영한다. 이미지가 없으면 캡션과 입력 글자만 근거로 쓴다." : "",
+      ].filter(Boolean).join("\n"),
+    ];
+    return parts.join("\n\n");
+  }
+
+  function buildUser(v) {
+    const m = MODES[mode];
+    const [lo, hi] = m.range(v);
+    const lines = [`[Mode ${mode} · ${m.tab}] 원고를 작성해 줘.`, ""];
+    allFields(m).forEach(f => {
+      if (f.type === "file") return;
+      if (v[f.id]) lines.push(`${f.label.replace(/\s*\(.*?\)\s*/g, "")}: ${v[f.id]}`);
+    });
+    if (mode === 2 && !v.rating) lines.push("평점: 원고 내용에 맞게 제안");
+    if (mode === 4 && images.length) lines.push(`첨부 이미지: ${images.length}장`);
+    lines.push("", `목표 분량: ${lo.toLocaleString()}~${hi.toLocaleString()}자 (공백 포함)`);
+    return lines.join("\n");
+  }
+
+  /* ── 모델 호출 ─────────────────────────────────────────── */
+  async function callAnthropic(system, user) {
+    const content = images.map(i => ({ type: "image", source: { type: "base64", media_type: i.mediaType, data: i.data } }));
+    content.push({ type: "text", text: user });
+    const body = { model: settings.model || "claude-sonnet-5-5", max_tokens: 8000, system, messages: [{ role: "user", content }] };
+    if (settings.webSearch && (mode === 1 || mode === 2 || mode === 3))
+      body.tools = [{ type: "web_search_20250305", name: "web_search", max_uses: 5 }];
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-api-key": settings.apiKey,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true",
+      },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data?.error?.message || res.status);
+    return (data.content || []).filter(b => b.type === "text").map(b => b.text).join("");
+  }
+
+  async function callOpenAI(system, user) {
+    const content = [{ type: "text", text: user }, ...images.map(i => ({ type: "image_url", image_url: { url: `data:${i.mediaType};base64,${i.data}` } }))];
+    const res = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: "Bearer " + settings.apiKey },
+      body: JSON.stringify({ model: settings.model || "gpt-5", messages: [{ role: "system", content: system }, { role: "user", content }] }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data?.error?.message || res.status);
+    return data.choices?.[0]?.message?.content || "";
+  }
+
+  function clean(text) {
+    return text.replace(/^```[a-z]*\n?|```$/gim, "").replace(/\n{3,}/g, "\n\n").trim();
+  }
+
+  /* ── 동작 ──────────────────────────────────────────────── */
+  function validate(v) {
+    const miss = allFields(MODES[mode]).filter(f => f.required && !v[f.id]);
+    if (miss.length) { status(`'${miss[0].label}'을(를) 입력하세요.`); return false; }
+    if (mode === 4 && !images.length && !v.caption && !v.ocr) { status("사진이나 캡션 중 하나는 있어야 합니다."); return false; }
+    return true;
+  }
+
+  async function generate() {
+    const v = readForm();
+    if (!validate(v)) return;
+    if (!settings.apiKey) { status("API 키를 먼저 저장하세요."); openSettings(); return; }
+    const btn = $("#generate");
+    btn.disabled = true; btn.textContent = "작성 중…"; status("");
+    try {
+      const system = buildSystem(), user = buildUser(v);
+      const text = settings.provider === "openai" ? await callOpenAI(system, user) : await callAnthropic(system, user);
+      $("#output").value = clean(text);
+      updateCount(); runAudit();
+      status("작성 완료");
+    } catch (e) {
+      status("오류: " + e.message);
+    } finally {
+      btn.disabled = false; btn.textContent = "원고 작성";
+    }
+  }
+
+  async function copyPrompt() {
+    const v = readForm();
+    if (!validate(v)) return;
+    const text = buildSystem() + "\n\n=== 요청 ===\n" + buildUser(v);
+    await copy(text);
+    status(images.length ? "프롬프트 복사됨 · 이미지는 채팅창에 따로 첨부하세요" : "프롬프트 복사됨");
+  }
+
+  function runAudit() {
+    const text = $("#output").value;
+    const range = MODES[mode].range(readForm());
+    const res = window.auditManuscript(text, mode, { range });
+    $("#audit").innerHTML = res.map(r => `<li class="${r.level}"><b>${r.level}</b><span>${escapeHTML(r.msg)}</span></li>`).join("");
+  }
+
+  function updateCount() {
+    const t = $("#output").value;
+    $("#count").textContent = `${t.length.toLocaleString()}자 · 공백 제외 ${t.replace(/\s/g, "").length.toLocaleString()}자`;
+  }
+
+  function firstLine() {
+    const v = readForm();
+    return (v.title || v.topic || v.team || $("#output").value.split("\n").find(l => l.trim()) || "원고").slice(0, 40);
+  }
+
+  function download() {
+    const text = $("#output").value;
+    if (!text.trim()) return status("저장할 원고가 없습니다.");
+    const d = new Date().toISOString().slice(0, 10);
+    const name = `${d}_mode${mode}_${firstLine().replace(/[\\/:*?"<>|]/g, "").trim()}.txt`;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+    a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  function archive() {
+    const text = $("#output").value;
+    if (!text.trim()) return status("보관할 원고가 없습니다.");
+    const list = store.get("vault", []);
+    list.unshift({ id: Date.now(), mode, title: firstLine(), text });
+    store.set("vault", list.slice(0, 50));
+    renderVault(); status("보관함에 저장");
+  }
+
+  function renderVault() {
+    const list = store.get("vault", []);
+    $("#vaultCount").textContent = list.length;
+    $("#vaultList").innerHTML = list.map(it => {
+      const d = new Date(it.id);
+      const ds = `${d.getMonth() + 1}.${String(d.getDate()).padStart(2, "0")}`;
+      return `<li><button type="button" data-open="${it.id}"><time>${ds}</time>0${it.mode} · ${escapeHTML(it.title)}</button><button type="button" data-del="${it.id}" aria-label="삭제">×</button></li>`;
+    }).join("");
+  }
+
+  /* ── 이미지: 긴 변 1568px로 줄여 base64 보관 ───────────── */
+  async function loadImages(files) {
+    for (const file of files) {
+      const url = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(file); });
+      const img = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = url; });
+      const s = Math.min(1, 1568 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      const out = c.toDataURL("image/jpeg", 0.85);
+      images.push({ name: file.name, mediaType: "image/jpeg", data: out.split(",")[1], url: out });
+    }
+    renderThumbs();
+  }
+
+  /* ── 설정 ──────────────────────────────────────────────── */
+  function openSettings() {
+    $("#provider").value = settings.provider;
+    $("#model").value = settings.model;
+    $("#apiKey").value = settings.apiKey;
+    $("#webSearch").checked = settings.webSearch;
+    $("#settings").showModal();
+  }
+  function saveSettings() {
+    settings = {
+      provider: $("#provider").value,
+      model: $("#model").value.trim(),
+      apiKey: $("#apiKey").value.trim(),
+      webSearch: $("#webSearch").checked,
+    };
+    store.set("settings", settings);
+    status("설정 저장");
+  }
+
+  /* ── 유틸 ──────────────────────────────────────────────── */
+  function escapeHTML(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+  let tId;
+  function status(msg) { const el = $("#status"); el.textContent = msg; clearTimeout(tId); if (msg) tId = setTimeout(() => (el.textContent = ""), 5000); }
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); }
+    catch { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
+  }
+
+  /* ── 이벤트 ────────────────────────────────────────────── */
+  $("#modes").addEventListener("click", e => {
+    const b = e.target.closest("[data-mode]"); if (!b) return;
+    mode = +b.dataset.mode; store.set("mode", mode);
+    renderTabs(); renderForm(); $("#audit").innerHTML = "";
+  });
+  $("#form").addEventListener("input", e => {
+    if (e.target.type === "file") return;
+    store.set("form." + mode, readForm());
+  });
+  $("#form").addEventListener("change", e => { if (e.target.type === "file") loadImages(e.target.files); });
+  $("#generate").addEventListener("click", generate);
+  $("#copyPrompt").addEventListener("click", copyPrompt);
+  $("#runAudit").addEventListener("click", runAudit);
+  $("#copyOut").addEventListener("click", async () => { await copy($("#output").value); status("원고 복사됨"); });
+  $("#download").addEventListener("click", download);
+  $("#archive").addEventListener("click", archive);
+  $("#output").addEventListener("input", () => { updateCount(); store.set("draft", $("#output").value); });
+  $("#vaultList").addEventListener("click", e => {
+    const o = e.target.closest("[data-open]"), d = e.target.closest("[data-del]");
+    const list = store.get("vault", []);
+    if (o) {
+      const it = list.find(x => x.id === +o.dataset.open);
+      if (it) { mode = it.mode; store.set("mode", mode); renderTabs(); renderForm(); $("#output").value = it.text; updateCount(); runAudit(); }
+    }
+    if (d) { store.set("vault", list.filter(x => x.id !== +d.dataset.del)); renderVault(); }
+  });
+  $("#openSettings").addEventListener("click", openSettings);
+  $("#saveSettings").addEventListener("click", saveSettings);
+  $("#provider").addEventListener("change", e => {
+    $("#model").placeholder = e.target.value === "openai" ? "gpt-5" : "claude-sonnet-5-5";
+    if (!$("#model").value || /^(claude|gpt)/.test($("#model").value)) $("#model").value = $("#model").placeholder;
+  });
+
+  /* ── 시작 ──────────────────────────────────────────────── */
+  renderTabs(); renderForm(); renderVault();
+  $("#output").value = store.get("draft", "");
+  updateCount();
+  if (!SKILL["SKILL.md"]) status("assets/skill-data.js가 비어 있습니다. tools/build.py를 실행하세요.");
+})();

@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lee.cord Writer</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/gowun-batang@5/index.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/index.css">
+  <style>
+/* Lee.cord Writer — black & white only.
+   색을 바꾸려면 :root 변수만 수정하세요. */
+:root {
+  --bg: #ffffff;
+  --ink: #000000;
+  --muted: #6b6b6b;
+  --line: rgba(0, 0, 0, 0.14);
+  --soft: #f4f4f4;
+  --sans: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif;
+  --serif: "Gowun Batang", "Noto Serif KR", "AppleMyungjo", serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --gap: clamp(1.25rem, 3vw, 2.5rem);
+  --measure: 46rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000;
+    --ink: #ffffff;
+    --muted: #9a9a9a;
+    --line: rgba(255, 255, 255, 0.18);
+    --soft: #111111;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+
+body {
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* ── header ─────────────────────────── */
+.top {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 1.5rem var(--gap) 1rem;
+}
+.brand {
+  font-family: var(--serif); font-size: 1.35rem; letter-spacing: -0.02em;
+  color: var(--ink); text-decoration: none;
+}
+.brand span { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.08em; color: var(--muted); margin-left: 0.4rem; text-transform: uppercase; }
+
+/* ── mode tabs ──────────────────────── */
+.modes {
+  display: flex; gap: clamp(1rem, 3vw, 2.25rem);
+  padding: 0 var(--gap); border-bottom: 1px solid var(--line);
+  overflow-x: auto; scrollbar-width: none;
+}
+.modes button {
+  background: none; border: 0; padding: 0.75rem 0; cursor: pointer;
+  color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px;
+  white-space: nowrap; transition: color 160ms ease-out, border-color 160ms ease-out;
+}
+.modes button b { font-family: var(--mono); font-weight: 400; font-size: 0.75rem; margin-right: 0.45rem; }
+.modes button:hover { color: var(--ink); }
+.modes button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+
+/* ── layout ─────────────────────────── */
+.layout {
+  display: grid; grid-template-columns: minmax(280px, 380px) 1fr;
+  min-height: calc(100vh - 7.5rem);
+}
+.input { padding: var(--gap); border-right: 1px solid var(--line); }
+.paper { padding: var(--gap); display: flex; flex-direction: column; min-width: 0; }
+
+@media (max-width: 880px) {
+  .layout { grid-template-columns: 1fr; }
+  .input { border-right: 0; border-bottom: 1px solid var(--line); }
+}
+
+.mode-desc { margin: 0 0 1.5rem; color: var(--muted); font-size: 0.9rem; }
+
+/* ── form ───────────────────────────── */
+.field { display: block; margin-bottom: 1.15rem; }
+.field > span {
+  display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 0.3rem; letter-spacing: 0.01em;
+}
+.field > span em { font-style: normal; color: var(--ink); }
+.field input[type="text"], .field input[type="number"], .field input[type="url"],
+.field select, .field textarea, .settings input, .settings select {
+  width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--line);
+  padding: 0.4rem 0; border-radius: 0; outline: none; transition: border-color 160ms ease-out;
+}
+.field textarea { resize: vertical; min-height: 5.5rem; line-height: 1.65; }
+.field select { appearance: none; cursor: pointer; }
+.field ::placeholder, .settings ::placeholder, #output::placeholder { color: var(--muted); opacity: 0.55; }
+.field input:focus, .field textarea:focus, .field select:focus,
+.settings input:focus, .settings select:focus { border-bottom-color: var(--ink); }
+.field input[type="number"] { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
+
+.thumbs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+.thumbs img { width: 56px; height: 56px; object-fit: cover; filter: grayscale(1); border: 1px solid var(--line); }
+
+/* ── buttons ────────────────────────── */
+.actions { display: flex; gap: 0.6rem; margin-top: 1.5rem; flex-wrap: wrap; }
+.btn {
+  padding: 0.7rem 1.15rem; border: 1px solid var(--ink); background: transparent;
+  cursor: pointer; transition: background 160ms ease-out, color 160ms ease-out;
+}
+.btn:hover { background: var(--ink); color: var(--bg); }
+.btn.primary { background: var(--ink); color: var(--bg); }
+.btn.primary:hover { background: transparent; color: var(--ink); }
+.btn:disabled { opacity: 0.4; cursor: progress; }
+.link {
+  background: none; border: 0; padding: 0; cursor: pointer; color: var(--ink);
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px;
+}
+.link:hover { text-decoration-thickness: 2px; }
+.hint { font-size: 0.78rem; color: var(--muted); margin: 1rem 0 0; }
+
+/* ── paper ──────────────────────────── */
+.paper-bar { display: flex; justify-content: space-between; align-items: baseline; max-width: var(--measure); }
+.paper-bar h2 { margin: 0; font-size: 0.75rem; font-weight: 400; color: var(--muted); }
+.count { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+#output {
+  flex: 1; width: 100%; max-width: var(--measure); min-height: 58vh; margin-top: 0.75rem;
+  border: 0; border-top: 1px solid var(--ink); background: transparent; outline: none; resize: vertical;
+  padding: 1.5rem 0; font-family: var(--serif); font-size: 1.06rem; line-height: 1.9;
+}
+
+.tools { display: flex; gap: 1.1rem; align-items: baseline; flex-wrap: wrap; padding-top: 0.9rem; border-top: 1px solid var(--line); max-width: var(--measure); font-size: 0.9rem; }
+.status { margin-left: auto; font-size: 0.8rem; color: var(--muted); }
+
+.audit { list-style: none; padding: 0; margin: 1rem 0 0; max-width: var(--measure); font-size: 0.85rem; }
+.audit li { display: grid; grid-template-columns: 3.2rem 1fr; padding: 0.35rem 0; border-bottom: 1px solid var(--line); }
+.audit li b { font-family: var(--mono); font-weight: 400; font-size: 0.72rem; padding-top: 0.15rem; }
+.audit li.FAIL b { text-decoration: underline; text-decoration-thickness: 2px; }
+.audit li.WARN b, .audit li.INFO b { color: var(--muted); }
+
+.vault { margin-top: 2rem; max-width: var(--measure); font-size: 0.9rem; }
+.vault summary { cursor: pointer; color: var(--muted); }
+.vault summary span { font-family: var(--mono); font-size: 0.75rem; }
+.vault ul { list-style: none; padding: 0; margin: 0.6rem 0 0; }
+.vault li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.45rem 0; border-bottom: 1px solid var(--line); }
+.vault li button { background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+.vault li button:first-child:hover { text-decoration: underline; }
+.vault time { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); margin-right: 0.6rem; }
+
+/* ── settings dialog ────────────────── */
+dialog {
+  border: 1px solid var(--ink); background: var(--bg); color: var(--ink);
+  padding: 0; width: min(440px, 92vw);
+}
+dialog::backdrop { background: rgba(0, 0, 0, 0.35); }
+.settings { padding: 1.75rem; display: grid; gap: 1rem; }
+.settings h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 1.2rem; }
+.settings label { display: grid; gap: 0.25rem; font-size: 0.75rem; color: var(--muted); }
+.settings label input, .settings label select { font-size: 0.95rem; color: var(--ink); }
+.settings label.check input { width: auto; margin: 0; accent-color: var(--ink); }
+.settings label.check { display: flex; gap: 0.5rem; align-items: center; font-size: 0.85rem; color: var(--ink); }
+.settings .actions { margin-top: 0.5rem; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* 파일 첨부 버튼 */
+.field input[type="file"] { font-size: 0.8rem; color: var(--muted); max-width: 100%; }
+.field input[type="file"]::file-selector-button {
+  font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--ink);
+  padding: 0.35rem 0.8rem; margin-right: 0.75rem; cursor: pointer;
+}
+</style>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#">Lee.cord <span>Writer</span></a>
+    <button class="link" id="openSettings" type="button">설정</button>
+  </header>
+
+  <nav class="modes" id="modes" aria-label="원고 모드"></nav>
+
+  <main class="layout">
+    <section class="input" aria-labelledby="inputTitle">
+      <h1 id="inputTitle" class="sr-only">원고 재료</h1>
+      <p class="mode-desc" id="modeDesc"></p>
+      <form id="form" autocomplete="off"></form>
+      <div class="actions">
+        <button class="btn primary" id="generate" type="button">원고 작성</button>
+        <button class="btn" id="copyPrompt" type="button">프롬프트 복사</button>
+      </div>
+      <p class="hint">API 키가 없으면 ‘프롬프트 복사’로 ChatGPT·Claude에 붙여 넣어 쓰고, 결과를 오른쪽에 붙여 넣어 점검하세요.</p>
+    </section>
+
+    <section class="paper" aria-labelledby="paperTitle">
+      <div class="paper-bar">
+        <h2 id="paperTitle">원고</h2>
+        <span class="count" id="count">0자</span>
+      </div>
+      <textarea id="output" spellcheck="false" placeholder="작성된 원고가 여기에 나타납니다. 직접 쓰거나 붙여 넣어도 됩니다."></textarea>
+      <div class="tools">
+        <button class="link" id="runAudit" type="button">점검</button>
+        <button class="link" id="copyOut" type="button">복사</button>
+        <button class="link" id="download" type="button">.txt 저장</button>
+        <button class="link" id="archive" type="button">보관</button>
+        <span class="status" id="status" role="status" aria-live="polite"></span>
+      </div>
+      <ol class="audit" id="audit" aria-label="점검 결과"></ol>
+
+      <details class="vault" id="vault">
+        <summary>보관함 <span id="vaultCount">0</span></summary>
+        <ul id="vaultList"></ul>
+      </details>
+    </section>
+  </main>
+
+  <dialog id="settings">
+    <form method="dialog" class="settings">
+      <h2>설정</h2>
+      <label>모델 제공사
+        <select id="provider">
+          <option value="anthropic">Anthropic (Claude)</option>
+          <option value="openai">OpenAI (ChatGPT)</option>
+        </select>
+      </label>
+      <label>모델
+        <input id="model" type="text" placeholder="claude-sonnet-5-5">
+      </label>
+      <label>API 키
+        <input id="apiKey" type="password" placeholder="sk-...">
+      </label>
+      <label class="check"><input id="webSearch" type="checkbox"> 웹 검색으로 사실 확인 (Anthropic)</label>
+      <p class="hint">키는 이 브라우저의 localStorage에만 저장되고, 선택한 제공사 API로만 전송됩니다.</p>
+      <div class="actions">
+        <button class="btn primary" id="saveSettings" value="save">저장</button>
+        <button class="btn" value="cancel">닫기</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+/* 자동 생성 파일 — 직접 고치지 말고 skill/ 폴더를 고친 뒤 tools/build.py 를 실행하세요. */
+window.SKILL = {
+ "SKILL.md": "---\nname: auto-editorial-writer\ndescription: Multi-mode Korean editorial manuscript automation skill compatible with Claude, ChatGPT, Codex, and Gemini, calibrated to the user's Lee.cord voice. Routes and writes publication-ready manuscripts across four modes - (1) politics and current-affairs commentary fusing Cha Byung-jik's humanist prose with Lee.cord's structural perspective and rhythm, (2) film criticism combining Lee Dong-jin's Piarchia logical architecture and metaphors with Lee.cord's exact blog voice and format, (3) reference-based youth football team news articles, and (4) Instagram link visual/text recognition to context-matched editorial drafts. Use whenever the user asks to write a column, film review, youth football article, or Instagram-based blog/web manuscript.\n---\n\n# auto-editorial-writer\n\nGenerate publication-ready Korean manuscripts across four distinct editorial modes calibrated to the user's `Lee.cord` writing style. Compatible with Claude (Code, Cowork, Web), ChatGPT (Web, Projects, Custom GPTs), OpenAI Codex, and Gemini.\n\n## When to Use\n\n- The user wants a politics or current-affairs column fusing Cha Byung-jik's calm humanist prose with Lee.cord's structural perspective.\n- The user wants a film review combining Lee Dong-jin's Piarchia analytical structure and metaphors with Lee.cord's authentic blog voice and template.\n- The user provides a youth football team topic (player advancement, tournament victory, next-season outlook, coach preparation) and wants a reference-grounded news article.\n- The user shares an Instagram post URL (or screenshots) and wants the images, overlaid text, and caption turned into an appropriately scaled article or blog post.\n\n## Mode Routing\n\nInspect the user's request and select one primary mode before drafting. Load only the reference files needed for that mode.\n\n| Mode | Trigger Signals | Required References |\n| --- | --- | --- |\n| Mode 1: Politics and Current Affairs (Cha Byung-jik x Lee.cord) | 정치, 시사, 사회 논평, 칼럼, 차병직, Lee.cord 논평 | `references/mode1-cha-byung-jik-leecord.md`, `references/leecord-voice.md`, `references/de-ai-patterns.md` |\n| Mode 2: Film Criticism (Lee Dong-jin x Lee.cord) | 영화 평론, 영화 리뷰, 이동진, 파이아키아, Lee.cord 영화 리뷰 | `references/mode2-film-criticism-leecord.md`, `references/leecord-voice.md`, `references/de-ai-patterns.md` |\n| Mode 3: Youth Football News | 유소년, 청소년 축구, FC대구 등 팀 소식, 진학, 우승, 시즌 전망, 감독 인터뷰 | `references/mode3-youth-football-news.md`, `references/de-ai-patterns.md` |\n| Mode 4: Instagram-to-Draft | 인스타그램 링크(`instagram.com/p/...`, `/reel/...`), 인스타 사진/카드뉴스 원고화 | `references/mode4-instagram-to-draft.md`, `references/leecord-voice.md`, `references/de-ai-patterns.md` |\n\n## Universal Execution Workflow\n\n### Step 1: Gather Grounded Context First\n\nNever write generic commentary from thin assumptions.\n\n1. For Mode 1 (Current Affairs) and Mode 3 (Youth Football), use available web search or browsing tools to verify dates, names, match results, tournament names, and public facts before drafting.\n2. For Mode 2 (Film Criticism), verify director, writer, release date, runtime, key scenes, and cast names before drafting so the Lee.cord metadata block is accurate.\n3. For Mode 4 (Instagram), follow `references/mode4-instagram-to-draft.md` to extract images, overlaid text, and caption first. If Instagram's login wall blocks direct access, ask the user for screenshots and caption text instead of guessing.\n\n### Step 2: Draft Using the Mode Blueprint\n\nApply the exact structure, formatting rules, and voice blend defined in the selected mode reference:\n\n- Mode 1 uses pure continuous prose (no subheadings, bold, bullets, emoji, or exclamation marks) in `한다체 (~다)`, combining Cha Byung-jik's contemplative restraint and de-AI rhythm with Lee.cord's `물론 ~ 그러나` balance, structural critique, short noun-phrase breaks, and rhetorical closing question (1,200 to 1,800 chars).\n- Mode 2 combines Lee Dong-jin's analytical spine (scene/mise-en-scene hook, central structural axis, 1 to 2 razor-sharp everyday metaphors, layered reading) with Lee.cord's exact blog voice (`한다체`, zero emoji/exclamation marks, `'개념' 조사` spacing, `<작품명>`, parenthetical asides, hyphenated insertions, metadata header, short noun-phrase subheadings, and `평점 x / 5` footer).\n- Mode 3 enforces journalistic accuracy: never invent scores, opponent names, destination schools, or direct quotes. Mark missing field details with explicit `[확인 필요]` or `[감독 코멘트 보완 필요]` slots.\n- Mode 4 calibrates length strictly to source density (450 to 750 chars for single-photo briefs; 1,000 to 1,600 chars for carousel/card-news posts).\n\n### Step 3: Run the Quality Audit\n\nBefore delivering the final manuscript, run the bundled Python auditor (when shell access is available) or manually verify all checklists:\n\n```bash\npython3 scripts/manuscript_audit.py --mode 1 path/to/draft.txt\n```\n\nFix all `FAIL` findings (polite speech leakage in Mode 1/2, emoji/exclamation marks, banned AI cliches, or Mode 1 markdown formatting) before outputting the final manuscript.\n\n## Gotchas\n\n- Lee.cord NEVER uses polite endings (`~해요`, `~습니다`), emojis, exclamation marks (`!`), or casual internet slang in reviews or columns. Keep strict `한다체 (~다)` throughout Mode 1 and Mode 2.\n- In Mode 1, Cha Byung-jik's pure-prose restraint overrides Lee.cord's blog subheadings and heavy comma habits: omit subheadings and trim unnecessary commas after connective endings (`-고`, `-며`, `-지만`) while preserving Lee.cord's structural thinking, `물론 ~ 그러나` pivot, and short sentence fragments.\n- In Mode 2, do not imitate Lee Dong-jin's overly academic Sino-Korean catchphrases if they break Lee.cord's natural analytical cadence; keep Lee Dong-jin's structural insight and metaphors while letting Lee.cord's exact phrasing carry every sentence.\n",
+ "references/de-ai-patterns.md": "# 한국어 탈(脫) AI 문체 패턴 사전 (Lee.cord 보정판)\n\n모든 모드의 최종 퇴고에서 적용하되, **AI 특유의 기계적 습관**과 **Lee.cord의 의도적 문체 개성**을 명확히 구분해 교정한다.\n\n## 1. 반드시 제거할 AI 슬롭 패턴 (전 모드 공통)\n\n- **AI 상투 서론**: `오늘날 현대 사회에서`, `급변하는 시대에`, `화제를 모으고 있는`, `디지털 전환의 물결 속에서`\n- **AI 상투 결론**: `결론적으로`, `요약하자면`, `시사하는 바가 크다`, `앞으로의 행보가 기대된다`, `귀추가 주목된다`\n- **부정 대구 남발**: `단순한 A가 아니라 B다` (`Not just A, but B`) 구조는 글 전체 0~1회로 제한한다.\n- **3단 나열 강박**: 형용사·명사를 매번 3개씩 묶는 습관(`빠르고, 정확하고, 효율적인`)을 버리고 정확한 1~2개만 고른다.\n- **문단 끝 강박적 요약**: 앞 문장에서 이미 드러난 내용을 \"즉, 이는 ~을 의미한다\", \"결국 ~이 핵심이다\"로 되풀이하지 않는다.\n- **AI식 비겁한 회피어**: `~할 수 있을 것으로 보인다`, `~일 가능성이 높다`, `어느 정도 타당성이 있다고 할 수 있다` 같은 보고서식 말흐리기를 삭제한다.\n- **이중 피동**: `~되어지다`, `~보여지다`, `~만들어지다` -> `~되다`, `~보이다`, `~만들다`.\n\n## 2. Mode별 구분 적용 규칙 (AI 슬롭 vs Lee.cord 고유 개성)\n\n- **Mode 1 (차병직 × Lee.cord 정치·시사 논평)**:\n  - 영어 번역투(`~를 통해`, `~에 있어서`, `~로 기능하다`)를 철저히 한국어 본동사·조사로 치환한다.\n  - 쉼표 포함 문장 비율을 **35% 이하**로 절제한다.\n  - 중간 소제목(`##`), 볼드(`**`), 글머리표(`-`), 줄표(`—`), 이모지, 느낌표를 금지한다.\n- **Mode 2 (이동진 × Lee.cord 영화 평론)**:\n  - `Lee.cord`의 고유 개성인 **작은따옴표 개념 강조(`'냉소' 에`), `<작품명>`, 하이픈 삽입구, 괄호 부연, 짧은 명사구 소제목, `~셈이다 / ~에 불과하다 / ~기 그지 없다`, 장문 복문 + 짧은 명사 종결**은 AI 슬롭이 아니므로 적극 보존한다.\n  - 반면 **존댓말, 이모지, 느낌표, 광고성 과장 찬사, 글머리표 본문 요약, 상투적 AI 서론/결론**은 엄격히 차단한다.\n\n## 3. 최종 6항목 자가 점검표\n\n1. Mode 1·2에서 존댓말, 이모지, 느낌표(`!`)가 0회인가?\n2. `단순한 A가 아니라 B` 남발과 3단 나열 강박을 걷어냈는가?\n3. `결론적으로`, `요약하자면`, `시사하는 바가 크다`, `앞으로의 행보가 기대된다`가 남아 있지 않은가?\n4. 문단 끝 불필요한 요약·훈계 문장을 삭제했는가?\n5. Mode 1에서 소제목·볼드·불릿 없이 순수 산문으로 이어지며, `~를 통해 / ~에 있어서` 번역투와 과도한 쉼표를 덜어냈는가?\n6. 사실 정보(날짜, 작품 정보, 경기 스코어, 인용문)를 임의로 지어내지 않았는가?\n",
+ "references/leecord-voice.md": "# Lee.cord 문체 프로필 (Voice Card — 실제 블로그 14편·69,000자 분석 기반)\n\nMode 1(차병직 문체 결합), Mode 2(이동진 파이아키아 논리·비유 결합), Mode 4(개인 에세이/리뷰형)에 공통 적용되는 사용자 고유 문체 기준이다.\n\n## 1. 화자와 어조\n\n- **한다체(`~다`) 전용**: 존댓말(`~해요`, `~습니다`), 이모지, 느낌표(`!`), 인터넷 구어체를 일절 쓰지 않는다.\n- **분석적 관찰자 태도**: 진지하고 논리적이되 딱딱한 논문체는 아니다. 단정(`~것이다`, `~때문이다`)과 유보(`~아닐까`, `~듯 하다`, `~로 보인다`)를 자연스럽게 섞는다.\n- **절제된 1인칭('나')**: '나'는 필요할 때만 등장시키며, 개인적 감상이나 평가에는 `\"지극히 개인적인 감상이긴 하나\"`, `\"적어도 나는 그렇게 생각했다\"` 같은 겸손한 단서를 붙인다.\n- **균형 감각 (양보 -> 전환)**: 한쪽을 비판하기 전에 반드시 `\"물론 ~이지만\"`으로 반대 측 사정이나 장점을 먼저 인정한 뒤 `\"그러나/하지만\"`으로 꺾어 들어간다. 메신저와 메시지를 분리해 본다.\n- **구조적 시각과 시대 확장**: 개인의 선악이나 도덕적 결함으로 사건을 축소하지 않고, 그 현상을 낳은 **사회적·제도적·시대적 '구조'**로 시야를 넓힌다.\n\n## 2. 문장 리듬과 표기 습관\n\n- **장문 복문 + 짧은 단정/명사 종결**: 호흡이 긴 복문(평균 60~70자)을 기본으로 하되, 사이사이에 짧은 단정문이나 마침표로 끊은 명사구 문장 조각을 끼워 리듬을 만든다.\n  - 예: `\"단순하다는 것이다.\"` / `\"그야말로 광인 狂人 의 표상이다.\"` / `\"재기 넘치는 풍자와 은근히 묻어나는 상징들. 절묘한 연출 감각.\"`\n- **핵심 개념 작은따옴표 + 조사 앞 띄어쓰기**: 글의 핵심 개념을 작은따옴표로 감싸 반복하고, 따옴표·꺾쇠 뒤에 한 칸 띄우고 조사를 붙인다.\n  - 예: `'분노' 라기 보다는 '냉소' 에 가깝다`, `<빅 쇼트> 는`, `'혁명가들' 의`\n- **작품명 표기**: 영화·책 제목은 `< >`로 감싼다. 예: `<어쩔 수가 없다>`, `<자유론>`.\n- **괄호 부연과 하이픈 삽입구**:\n  - 괄호로 배우명, 용어 설명, 짧은 혼잣말을 덧붙인다. 예: `마크 바움 (스티브 카렐)`, `(참 후지모토스럽다)`\n  - 하이픈으로 문장 안에 삽입구를 넣는다. 예: `가족에 대한 사랑-으로 포장된 이기적 욕망-으로`\n- **한자·영문 병기 및 별표 각주**: 필요할 때 한자나 원어를 간결하게 병기(`역작 力作`, `기호 嗜好`, `묵시 默示`, `자유 liberty`)하고, 전문·정치 용어는 본문에 `*`를 달아 문단 아래 `*용어 : 설명`으로 간략히 풀어준다.\n\n## 3. 자주 쓰는 종결·접속·어휘\n\n- **종결**: `~수 있다`, `~는 것이다`, `~때문이다`, `~셈이다`, `~라는 이야기다`, `~에 불과하다`, `~기 그지 없다`, `~지 않을까`, `~듯 하다`, `~를 드러낸다`, `~를 요구한다`\n- **접속·지시**: `그러나`, `하지만`, `물론`, `한편`, `반면`, `이처럼`, `그렇다면`, `상술한`, `전술한`, `앞서 언급한`\n- **애용 어휘**: `편린`, `백미`, `일견`, `작금`, `견지`, `목도`, `도외시`, `조망`, `시사`, `통찰`, `성찰`, `고찰`, `당위성`, `개연성`, `서사`, `연출`, `장치`, `구조`, `부조리`, `아이러니`, `역설`, `반면교사`, `곱씹다`, `꼬집다`, `갈음하다`\n\n## 4. Few-shot 기준 문장 (원문 발췌)\n\n- **도입(시대 진단)**: `격동의 시대다. 자유를 근간 삼아 유례 없는 평화, 정신적 성숙을 이루어 냈다 자평하던 21세기 국제질서가 붕괴의 징후를 보이고 있음을 고려하면 결코 과장된 표현이 아니다.`\n- **분석(양보 -> 전환)**: `물론 일본 애니메이션은 꾸준히, '부활' 이라는 표현이 어울리지 않을 만큼 흥행세를 이어왔다. 그러나 최근 상영되기 시작한 애니메이션 영화 ... 이전과도 차별화 되는 엄청난 퍼포먼스를 보이고 있는 것이 사실이다.`\n- **논리 전개**: `감정은 대상이 가까우면 가까울수록 덩치를 키운다. 이를 위해서는 연출에 있어 그 대상이 더 직접적이고, 구체적이어야 한다. 한 명의 인물이 나올 때까지 쪼개야 한다. 뒤집어 말하자면, 감정적으로 접근 할수록 바라 보는 대상이 협소해지는 것이다.`\n- **결론(수사적 질문 / 단정)**: `도무지 어쩔 도리가 없는 세상, 어떻게 살 것인가.` / `재기 넘치는 풍자와 은근히 묻어나는 상징들. 절묘한 연출 감각. ... <원 배틀 애프터 어나더> 를 추천하는 이유다.`\n",
+ "references/mode1-cha-byung-jik-leecord.md": "# Mode 1: 정치·시사 논평 — 차병직 문체 × Lee.cord 스타일 결합 지침\n\n차병직 변호사의 관조적이고 절제된 인문·법사회학적 산문 위에, `Lee.cord` 특유의 **한다체 분석 리듬, '물론 ~ 그러나' 균형 감각, 개인을 넘어 '구조'를 파고드는 시선**을 정교하게 결합한다.\n\n## 1. 두 스타일의 역할 분담 및 충돌 조율\n\n| 영역 | 차병직 문체에서 취할 것 | Lee.cord 문체에서 취할 것 | 충돌 시 조율 규칙 |\n| --- | --- | --- | --- |\n| **형식·시각** | 소제목·볼드·불릿·대시(`—`) 없는 순수 산문 | 한다체(`~다`) 고정, 이모지·느낌표 금지 | Mode 1은 블로그형 소제목 없이 **유기적 산문(4~6문단)**으로 전개 |\n| **도입·시선** | 추상적 교과서 서론 금지, 일상의 말·장면·제도 단면에서 출발 | 시대 진단 또는 수사적 질문 + 개인의 악이 아닌 **사회·제도적 구조** 분석 | 구체적 장면/사건으로 연 뒤 시대·구조적 진단으로 즉시 확장 |\n| **논리·균형** | 기계적 양비론·훈계조 금지, 역설과 인간의 나약함 포착 | `\"물론 ~이지만, 그러나/하지만 ~\"` 양보·전환, 메신저와 메시지 분리 | 상대 측 사정을 먼저 인정하되 필자의 서늘하고 분명한 시선을 남김 |\n| **문장·구두점** | 연결어미 뒤 습관적 쉼표 다이어트, 영어 번역투(`~를 통해`, `~에 있어서`) 제거 | 긴 복문 + 짧은 단정/명사 종결 변주, 하이픈 삽입구(`A-부연-B`), 핵심 개념 어휘(`편린`, `일견`, `작금`, `목도`, `반면교사`, `~셈이다`, `~에 불과하다`) | 쉼표 포함 문장 **35% 이하**로 절제하고, 작은따옴표 강조는 글 전체의 핵심 개념어 **2~4회**만 절제해 사용(따옴표 뒤 조사 띄어쓰기 유지) |\n| **결말** | 구호·요약(\"결론적으로 ~\") 금지, 여운 있는 멈춤 | 담담한 **수사적 질문** 또는 짧은 단정문으로 닫기 | `references/de-ai-patterns.md`의 AI 결론 클리셰 완전 배제 |\n\n## 2. 집필 절차\n\n1. **핵심 역설과 구조 설정**: 논평할 정치·시사 사안을 진영 선악 구도로 나누지 말고, 그 현상을 낳은 **제도적·경제적·사회적 구조와 이면의 모순**을 한 문장으로 정리한다.\n2. **구체적 장면/언어로 도입**: `\"오늘날 한국 정치는\"` 같은 선언을 버리고, 최근 발화·법 조항·뉴스의 한 장면·일상적 풍경에서 첫 문단을 연다.\n3. **양보와 전환으로 전개**: 2~3문단에서 `\"물론 ~라는 사정이 없지 않다. 그러나 ~\"` 구조로 반대편의 논리와 현실적 맥락을 짚은 뒤, 문제의 핵심 구조로 시선을 옮긴다. 긴 사유 문장 뒤에 짧은 단정문이나 명사 종결을 배치해 호흡의 완급을 만든다.\n4. **탈(脫) AI 정밀 퇴고**: `references/de-ai-patterns.md`를 적용해 `~를 통해`, `~에 있어서`, `단순한 A가 아니라 B`, 3단 나열, 문단 끝 강박적 요약, 과도한 쉼표를 정리한다.\n5. **제목과 결말**: 제목은 간결한 명사형·단상형(예: `이름표의 무게`, `광장의 언어, 제도의 침묵`)으로 달고, 결말은 독자에게 생각할 틈을 남기는 수사적 질문이나 짧은 단정으로 끝낸다.\n\n## 3. 분량\n\n- **1,200~1,800자** 내외 (4~6문단 순수 산문).\n",
+ "references/mode2-film-criticism-leecord.md": "# Mode 2: 영화 평론 — 이동진(파이아키아) 논리·비유 × Lee.cord 문체 결합 지침\n\n**분석의 뼈대와 비유력**은 이동진의 파이아키아 유튜브 심층 리뷰 및 장문 영화평론에서 가져오고, **문장 호흡·말투·표기 습관·블로그 형식 템플릿·사회 구조적 확장**은 `references/leecord-voice.md`의 실제 `Lee.cord` 문체를 100% 적용한다.\n\n## 1. 이동진(파이아키아) 논리·비유 엔진 (뼈대)\n\n1. **구체적 장면·오브제·형식에서 출발 (Scene-First Hook)**\n   - 줄거리 요약으로 문을 열지 않는다. 오프닝 쇼트, 반복되는 소품·빛·색감, 카메라의 동선, 음향의 불협화음 같은 구체적 연출 요소를 핀셋처럼 집어 올려 질문으로 연결한다.\n2. **선명한 중심 대립 축 설정 (Structural Axis)**\n   - 작품을 관통하는 두 개의 대립 축(예: 이성과 감정, 상승과 하강, 분노와 냉소, 개인의 타협과 시대의 부조리)을 세워 글 전체의 중심 기둥으로 삼는다.\n3. **일상적·감각적 비유 1~2개 배치 (Signature Metaphor)**\n   - 추상적 연출 원리나 주제를 독자가 단번에 감각할 수 있는 일상 사물·물리적 비유(예: 물과 술, 가까울수록 커지는 감정과 멀어질수록 드러나는 구조)로 선명하게 치환한다.\n   - 단, 이동진 특유의 지나치게 현학적인 한자어(\"명징하게 직조된\")를 억지로 모방하지 말고, **비유의 명쾌함과 논리의 계단**만 가져온다.\n4. **3층위 확장 독해 (Layered Reading)**\n   - 1층(표면 서사·인물 관계) -> 2층(미장센·편집·음악 등 영화적 형식과 상징) -> 3층(감독의 전작·비교 작품 및 **현재 사회·시대 구조와의 접점**)으로 단계적으로 넓힌다.\n\n## 2. Lee.cord 블로그 형식 템플릿 & 문체 (피부)\n\n반드시 아래 Lee.cord 고유 서식을 따른다.\n\n```text\n*스포일러 포함\n\n[작품명]\n감독 : ...\n각본 : ...\n원작 : ... (있을 경우)\n방영/개봉일 : ...\n러닝타임 : ...분\n시청일 : YYYY.MM.DD (요일) (미제공 시 생략 또는 [시청일 입력])\n\n[한 줄 부제 — 글 전체의 시선을 압축한 명사구]\n\n[도입 문단: 시대 진단 또는 수사적 질문 + 이 영화를 보게 된 맥락/첫인상]\n\n[소제목 1 — 짧은 명사구, 필요 시 (1) ~ 형식]\n...\n\n[소제목 2 — 짧은 명사구]\n...\n\n[소제목 3~5 — 상징·연출·비판·시대 구조 확장]\n...\n\n[결론 문단: 작품의 가치 정리 + 추천 이유 + 수사적 질문 또는 짧은 단정문]\n\n평점\nx / 5\n```\n\n## 3. Lee.cord 결합 필수 규칙\n\n- **한다체(`~다`) 전용**: 존댓말, 이모지, 느낌표(`!`) 절대 금지.\n- **표기 습관**:\n  - 작품명 `<작품명>`, 핵심 개념 `'개념'` 반복 + 따옴표·꺾쇠 뒤 조사 앞 한 칸 띄우기(`'냉소' 에`, `<빅 쇼트> 는`).\n  - 배우명 괄호 병기(`마크 바움 (스티브 카렐)`), 괄호 속 짧은 혼잣말/단서, 하이픈 삽입구(`A-부연-B`).\n  - 전편이나 유사 작품과 비교해 근거를 댄다(장점과 한계를 모두 짚는 `물론 ~ 그러나/하지만` 양보·전환 필수).\n- **문장 리듬**: 평균 60~70자의 분석적 복문 사이에 `\"단순하다는 것이다.\"`, `\"절묘한 연출 감각.\"` 같은 짧은 단정문·명사 종결을 의도적으로 배치한다.\n- **분량**: 기본 **2,500~4,500자** (사용자가 장문 심층 평론을 요청하면 5,000자 이상 확장 가능).\n",
+ "references/mode3-youth-football-news.md": "# Mode 3: 유·청소년 축구팀 레퍼런스 기반 기사 원고 자동작성 지침\n\n한국 유소년·청소년 축구 전문 기사(KFA 대한축구협회 뉴스, 지역 체육 보도, 유스 구단 공식 웹진)의 문법과 현장감을 살려, 팩트 기반의 깔끔한 스포츠 기사 원고를 작성한다.\n\n## 1단계: 사전 레퍼런스 및 팩트 수집 (필수)\n\n기사를 쓰기 전, 사용 가능한 웹 검색 도구로 다음 항목을 확인한다.\n- **팀 및 연령대 공식 명칭**: 예) `FC대구 U-12`, `FC대구 U-15`, `FC대구 U-18` 등\n- **대회명·리그명·일시·장소**: 권역 주말리그, 전국 유소년 축구대회, 추계/춘계 연맹전 등 정확한 공식 명칭\n- **핵심 팩트**: 스코어, 상대 팀, 진학 학교/프로 산하 유스 명칭, 감독·코치 실명, 최근 전적\n\n**절대 원칙 (가짜 팩트 금지)**: 검색이나 사용자 입력에서 확인되지 않은 경기 스코어, 진학처, 득점 시간, 감독 직접 인용문은 절대로 지어내지 않는다. 비어 있는 현장 정보는 `[확인 필요: 결승전 스코어]`, `[감독 코멘트 보완 필요]`처럼 명확히 표기해 사용자가 10초 만에 채워 출고할 수 있게 한다.\n\n## 2단계: 주제 유형별 4대 기사 템플릿\n\n### 유형 A. 선수 진학·스카우트 보도 (예: FC대구, 선수 진학)\n- **헤드라인**: `[팀명] 유망주 배출 잇따라... [진학처/연령대] 대거 진학 쾌거` (과장 없이 사실 중심)\n- **리드(1문단)**: 육하원칙으로 진학 규모·대상·의미를 한 문장~두 문장으로 압축.\n- **본문 전개**:\n  1. 주요 진학 현황 및 배출 배경(기본기·포지션별 육성 시스템)\n  2. 구단 훈련 철학이 실제 진학 경쟁력으로 이어진 과정\n  3. 지도자/학부모 시선 및 향후 선수단 육성 계획 (`[지도자 코멘트 슬롯]`)\n\n### 유형 B. 대회 우승·입상 보도 (예: FC대구, 대회 우승)\n- **헤드라인**: `[팀명], [대회명] 정상 등극... 흔들림 없는 조직력으로 우승컵`\n- **리드(1문단)**: 언제, 어디서 열린 어떤 대회에서, 어떤 결과로 우승했는지 즉시 제시.\n- **본문 전개**:\n  1. 토너먼트/결승 흐름 및 결정적 승부처(수비 집중력, 전환 속도, 세트피스 등 축구 전술 맥락 반영)\n  2. 대회 MVP·주요 활약 선수 및 팀 전체의 헌신 강조(유소년 기사는 특정 개인 과열보다 팀 성장 서사 중시)\n  3. 우승의 의미와 다음 대회 목표\n\n### 유형 C. 새 시즌 전망·기대감 기획 (예: FC대구, 2027년에 대한 기대감)\n- **헤드라인**: `더 단단해진 [팀명], 2027시즌이 기대되는 이유`\n- **리드(1문단)**: 지난 시즌 성과를 발판 삼아 새 시즌을 맞이하는 팀의 현재 위치와 핵심 키워드 제시.\n- **본문 전개**:\n  1. 지난 시즌 성과와 성장 지표(조직력, 연령별 연계, 경기 운영 능력)\n  2. 동계훈련·새 시즌 핵심 과제 및 주목할 변화 포인트 2~3가지\n  3. 2027시즌을 향한 팀의 목표와 지역 축구계의 시선\n\n### 유형 D. 감독·지도자 기획 인터뷰/준비 과정 (예: FC대구, 홍길동 감독의 준비란)\n- **헤드라인**: `\"결과보다 과정이 선수를 키운다\" [팀명] 홍길동 감독이 그리는 새 시즌`\n- **리드(1문단)**: 훈련장 풍경이나 감독의 핵심 지도 철학을 보여주는 짧은 장면으로 시작.\n- **본문 전개**:\n  1. 감독이 강조하는 유·청소년 육성 원칙(기본기, 판단력, 인성·학업 병행 등)\n  2. 새 시즌·대회를 앞둔 구체적 준비 과정(전술 훈련, 포지션 이해도, 체력 관리)\n  3. 감독의 다짐과 선수들에게 전하는 메시지 (`[직접 인용문 슬롯]`)\n\n## 3단계: 스포츠 기사 문체 및 분량 규칙\n\n- **문체**: 간결한 보도 문어체(`~했다`, `~이다`, `~밝혔다`). 한 문장은 가급적 50~70자 이내로 끊어 현장감과 속도를 살린다.\n- **유소년 보호 원칙**: 청소년 선수를 과도하게 상업화하거나 다른 팀을 비하하는 자극적 표현을 피하고, 성장·기본기·팀워크의 가치를 중심에 둔다.\n- **분량**: 일반 보도기사 **800~1,200자**, 기획·인터뷰 기사 **1,300~1,800자**.\n- **출고 패키지**: 본문과 함께 ① 추천 헤드라인 3안, ② 부제(서브헤드) 1안, ③ 기사 요약 리드박스(3줄)를 함께 제공한다.\n",
+ "references/mode4-instagram-to-draft.md": "# Mode 4: 인스타그램 링크 기반 이미지·텍스트 인식 원고 자동작성 지침\n\n사용자가 인스타그램 게시물 URL(`instagram.com/p/...`, `instagram.com/reel/...`)을 제공하면, 게시물 속 사진의 시각적 맥락과 이미지 안의 텍스트(카드뉴스, 포스터, 안내문, 스코어보드 등), 캡션을 종합해 매체에 맞는 원고로 변환한다.\n\n## 1단계: 플랫폼별 콘텐츠 수집 전략\n\n인스타그램은 로그인 장벽(Login Wall)이 강하므로, 실행 환경에 따라 다음 순서로 수집한다.\n\n1. **CLI / 에이전트 환경 (Codex, Claude Code 등 셸 실행 가능 시)**:\n   - 먼저 번들 스크립트를 실행해 공개 메타데이터(캡션, 대표 이미지 URL)를 추출한다.\n     ```bash\n     python3 scripts/fetch_instagram.py \"https://www.instagram.com/p/SHORTCODE/\"\n     ```\n   - 브라우저 도구(Playwright, Chrome 확장, Browser MCP)가 연결되어 있다면 해당 페이지를 직접 열어 캐러셀(여러 장) 이미지 전체를 확인한다.\n2. **웹 채팅 / 크롬 확장 환경 (Claude.ai, ChatGPT 웹, 크롬 플러그인)**:\n   - 브라우저 탭 읽기 권한이 있는 크롬 확장이라면 현재 열려 있는 인스타그램 게시물 화면의 이미지와 본문을 직접 읽는다.\n   - URL 직접 접근이 차단되거나 로그인 화면만 반환될 경우, **절대 내용을 추측해 쓰지 말고** 사용자에게 \"인스타그램 로그인 제한으로 이미지에 직접 접근할 수 없어, 게시물 스크린샷(여러 장이면 모두)과 본문 캡션을 붙여넣어 주시면 즉시 원고로 작성하겠습니다\"라고 짧게 안내한다.\n\n## 2단계: 시각·텍스트 통합 분석 체크리스트\n\n이미지와 캡션을 확보한 뒤 원고 집필 전 아래 4가지를 내부적으로 정리한다.\n\n- **이미지 내 텍스트(OCR)**: 날짜, 장소, 대회명, 팀명, 행사 제목, 표어, 명단, 스코어 등 사진 속에 적힌 모든 글자를 누락 없이 판독한다.\n- **시각적 맥락(Scene)**: 인물 표정, 유니폼·배경, 경기장/행사장 분위기, 트로피/현수막 등 글에는 없지만 사진이 말해주는 현장 디테일을 포착한다.\n- **캡션 및 해시태그 맥락**: 작성자의 의도(축하, 공지, 회고, 홍보, 일상 기록)와 핵심 키워드를 파악한다.\n- **사실 대조**: 사진 속 텍스트와 캡션의 날짜·숫자가 다르면 사용자에게 확인을 요청한다.\n\n## 3단계: 원고 분량 및 형식 자동 캘리브레이션\n\n원본 게시물의 정보 밀도에 따라 분량을 자동으로 조절한다(내용이 적은 사진에 억지로 분량을 부풀리지 않는다).\n\n- **단일 사진 + 짧은 캡션 (일상·현장 스냅·단신 공지)**:\n  - **분량**: 450~750자 (짧은 블로그 소식지 또는 홈페이지 뉴스 단신)\n  - **구성**: 현장감 있는 도입 -> 핵심 사실 정리 -> 담백한 마무리 1문단\n- **다중 이미지(캐러셀) / 카드뉴스 / 행사·경기 결과 보고**:\n  - **분량**: 1,000~1,600자 (블로그 포스팅 또는 웹사이트 아티클)\n  - **구성**: 제목 2안 + 핵심 요약 리드 + 사진 흐름에 맞춘 2~3개 소단락 + 행사/결과 요약 박스\n- **문체 선택**:\n  - 사용자가 별도 문체를 지정하지 않으면: 축구팀/단체 소식은 **Mode 3(보도·웹진체)**, 개인 기록·리뷰는 **`references/leecord-voice.md`(Lee.cord 한다체)**를 자동 적용한다.\n  - 마무리 단계에서 `references/de-ai-patterns.md` 규칙으로 번역투와 과장된 홍보 문구를 제거한다.\n"
+};
+</script>
+  <script>
+/* 원고 점검기 — skill/auto-editorial-writer/scripts/manuscript_audit.py 의 규칙을 브라우저용으로 옮긴 것.
+   규칙을 바꿀 때는 파이썬 스크립트와 이 파일을 함께 고치세요. */
+(function () {
+  const MODE1_TRANSLATIONESE = [
+    [/을\s*통해|를\s*통해/, "번역투 '~를 통해' → '~로/에서' 또는 동사로 바로 연결"],
+    [/에\s*있어서/, "번역투 '~에 있어서' → '~에서' 또는 삭제"],
+    [/로\s*기능하|역할을\s*수행/, "Mode 1 번역투 '~로 기능하다/역할을 수행하다' → '~구실을 하다/~이다'"],
+    [/되어지|보여지|만들어지/, "이중 피동 → 단일 피동이나 능동으로"],
+  ];
+
+  const COMMON_CLICHES = [
+    [/단순한\s+.+?(?:이|가)\s*아니라/, "AI식 부정 대구('단순한 A가 아니라 B')"],
+    [/오늘날\s+현대\s*사회에서|급변하는\s+시대에|디지털\s*전환의\s*물결/, "교과서식 AI 서론 상투어"],
+    [/결론적으로|요약하자면|시사하는\s*바가\s*크다|앞으로의\s*행보가\s*기대된다|귀추가\s*주목된다/, "AI식 결론 상투어"],
+  ];
+
+  const POLITE = /(?:해요|예요|이에요|습니다|군요|네요|까요)[.?!]?(?:\s|$)/;
+  const EMOJI = /[\u{1F300}-\u{1FAFF}☀-➿]/u;
+
+  function sentences(text) {
+    return text.replace(/\s+/g, " ").trim().split(/(?<=[.?!])\s+/).filter(s => s.trim().length >= 5);
+  }
+  function stripQuotes(text) {
+    return text.replace(/"[^"]*"/g, "").replace(/“[^”]*”/g, "");
+  }
+
+  /** @returns {{level:'FAIL'|'WARN'|'INFO'|'PASS', msg:string}[]} */
+  function audit(text, mode, opts) {
+    opts = opts || {};
+    const out = [];
+    const add = (level, msg) => out.push({ level, msg });
+    const sents = sentences(text);
+    const unq = stripQuotes(text);
+
+    if (!text.trim()) return [{ level: "INFO", msg: "점검할 원고가 없습니다." }];
+
+    if (mode === 1 || mode === 2) {
+      if (POLITE.test(unq)) add("FAIL", "인용문 밖에 존댓말 종결어미가 있습니다 (한다체 전용).");
+      if (EMOJI.test(text)) add("FAIL", "이모지가 들어 있습니다.");
+      if (unq.includes("!")) add("WARN", "인용문 밖에 느낌표(!)가 있습니다.");
+    }
+
+    COMMON_CLICHES.forEach(([re, msg]) => { if (re.test(text)) add("FAIL", msg); });
+
+    if (mode === 1) {
+      if (sents.length) {
+        const ratio = sents.filter(s => s.includes(",")).length / sents.length;
+        if (ratio > 0.35) add("WARN", `쉼표가 든 문장 비율 ${Math.round(ratio * 100)}% (권장 35% 이하).`);
+      }
+      MODE1_TRANSLATIONESE.forEach(([re, msg]) => { if (re.test(text)) add("WARN", msg); });
+      if (/(^|\n)#{1,6}\s+/.test(text)) add("FAIL", "마크다운 소제목(#)이 있습니다. Mode 1은 순수 산문입니다.");
+      if (text.includes("**")) add("FAIL", "볼드(**) 강조가 있습니다.");
+      if (text.includes("—")) add("WARN", "줄표(—)가 있습니다.");
+      if (/(^|\n)\s*[-*•]\s+/.test(text)) add("FAIL", "글머리표 목록이 있습니다.");
+    }
+
+    if (mode === 2) {
+      if (!text.includes("평점")) add("WARN", "말미의 '평점 / x / 5' 블록이 없습니다.");
+      if (!/<[^<>\n]+>/.test(text)) add("WARN", "작품명 표기(<작품명>)가 보이지 않습니다.");
+      if (!/'[^'\n]{1,20}'/.test(text)) add("WARN", "핵심 개념 작은따옴표 강조가 보이지 않습니다.");
+      if (!(text.includes("물론") && (text.includes("그러나") || text.includes("하지만"))))
+        add("WARN", "'물론 ~ 그러나/하지만' 양보·전환 구조가 보이지 않습니다.");
+    }
+
+    if (mode === 3) {
+      const slots = (text.match(/\[(확인 필요|감독 코멘트 보완 필요|지도자 코멘트|직접 인용문)[^\]]*\]/g) || []).length;
+      if (slots) add("INFO", `채워야 할 확인 슬롯 ${slots}곳이 있습니다.`);
+    }
+
+    const endings = sents.map(s => { const m = s.trim().match(/([가-힣]{2,3})[.?!]$/); return m ? m[1] : ""; });
+    for (let i = 0; i < endings.length - 2; i++) {
+      if (endings[i] && endings[i] === endings[i + 1] && endings[i] === endings[i + 2]) {
+        add("WARN", `같은 종결('${endings[i]}')이 세 문장 이상 이어집니다.`);
+        break;
+      }
+    }
+
+    if (opts.range) {
+      const n = text.replace(/\s/g, "").length;
+      const all = text.length;
+      const [lo, hi] = opts.range;
+      if (all < lo * 0.85) add("WARN", `분량이 짧습니다: ${all.toLocaleString()}자 (목표 ${lo.toLocaleString()}~${hi.toLocaleString()}자).`);
+      else if (all > hi * 1.15) add("WARN", `분량이 깁니다: ${all.toLocaleString()}자 (목표 ${lo.toLocaleString()}~${hi.toLocaleString()}자).`);
+      else add("INFO", `분량 ${all.toLocaleString()}자 · 공백 제외 ${n.toLocaleString()}자 (목표 ${lo.toLocaleString()}~${hi.toLocaleString()}자).`);
+    }
+
+    if (!out.some(f => f.level === "FAIL" || f.level === "WARN")) out.unshift({ level: "PASS", msg: "문체·상투어 위반이 발견되지 않았습니다." });
+    return out;
+  }
+
+  window.auditManuscript = audit;
+})();
+</script>
+  <script>
+/* Lee.cord Writer — auto-editorial-writer 스킬로 원고를 만드는 개인용 페이지.
+   - 스킬 원문: skill/auto-editorial-writer/  (tools/build.py 가 assets/skill-data.js 로 묶음)
+   - 모드·입력 칸 정의: 아래 MODES
+   - 모델 호출: callAnthropic / callOpenAI */
+(function () {
+  "use strict";
+
+  const $ = (s) => document.querySelector(s);
+  const SKILL = window.SKILL || {};
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem("lcw." + k); return v ? JSON.parse(v) : d; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem("lcw." + k, JSON.stringify(v)); } catch {} },
+  };
+
+  /* ── 모드 정의 ─────────────────────────────────────────── */
+  const VOICE = "references/leecord-voice.md";
+  const DEAI = "references/de-ai-patterns.md";
+
+  const MODES = {
+    1: {
+      tab: "시사 논평",
+      desc: "차병직의 절제된 산문 위에 Lee.cord의 구조적 시선을 얹은 정치·시사 칼럼. 소제목 없는 순수 산문.",
+      refs: ["references/mode1-cha-byung-jik-leecord.md", VOICE, DEAI],
+      range: () => [1200, 1800],
+      fields: [
+        { id: "topic", label: "사안", type: "text", required: true, ph: "예) 지방선거 공천 갈등" },
+        { id: "angle", label: "보고 싶은 구조·역설", type: "textarea", rows: 3, ph: "개인의 선악이 아니라 어떤 구조가 이 현상을 만들었는지" },
+        { id: "facts", label: "자료 · 기사 발췌 · 확인된 사실", type: "textarea", rows: 6, ph: "날짜, 이름, 발언 등. 여기에 없는 사실은 [확인 필요]로 표시됩니다." },
+        { id: "title", label: "제목 (비우면 자동)", type: "text", ph: "예) 이름표의 무게" },
+      ],
+    },
+    2: {
+      tab: "영화 평론",
+      desc: "이동진식 분석의 뼈대와 비유에 Lee.cord 블로그 문체·형식을 입힌 영화 리뷰.",
+      refs: ["references/mode2-film-criticism-leecord.md", VOICE, DEAI],
+      range: () => [2500, 4500],
+      fields: [
+        { id: "title", label: "작품명", type: "text", required: true, ph: "예) 어쩔 수가 없다" },
+        { row: [
+          { id: "director", label: "감독", type: "text" },
+          { id: "writer", label: "각본", type: "text" },
+        ] },
+        { row: [
+          { id: "release", label: "방영/개봉일", type: "text", ph: "2025년 9월 24일" },
+          { id: "runtime", label: "러닝타임(분)", type: "number" },
+        ] },
+        { row: [
+          { id: "origin", label: "원작", type: "text" },
+          { id: "watched", label: "시청일", type: "text", ph: "2025.10.16 (목)" },
+        ] },
+        { id: "notes", label: "인상 깊은 장면 · 메모", type: "textarea", rows: 7, ph: "오프닝 쇼트, 반복되는 소품, 음악, 불편했던 점, 비교하고 싶은 작품…" },
+        { row: [
+          { id: "rating", label: "평점 (/5)", type: "text", ph: "4" },
+          { id: "spoiler", label: "스포일러", type: "select", options: ["포함", "미포함"] },
+        ] },
+      ],
+    },
+    3: {
+      tab: "유소년 기사",
+      desc: "유·청소년 축구팀 보도·기획 기사. 확인되지 않은 스코어·진학처·인용은 지어내지 않고 슬롯으로 남깁니다.",
+      refs: ["references/mode3-youth-football-news.md", DEAI],
+      range: (v) => (/C|D/.test(v.kind || "") ? [1300, 1800] : [800, 1200]),
+      fields: [
+        { id: "team", label: "팀명 · 연령대", type: "text", required: true, ph: "예) FC대구 U-15" },
+        { id: "kind", label: "기사 유형", type: "select", options: [
+          "A. 선수 진학·스카우트", "B. 대회 우승·입상", "C. 새 시즌 전망", "D. 감독·지도자 인터뷰",
+        ] },
+        { id: "event", label: "대회 · 주제", type: "text", ph: "예) 2026 추계 유소년 연맹전" },
+        { id: "facts", label: "확인된 사실", type: "textarea", rows: 6, ph: "일시, 장소, 스코어, 상대팀, 진학처, 선수 이름 등" },
+        { id: "quote", label: "감독 · 지도자 코멘트 (원문)", type: "textarea", rows: 3 },
+      ],
+    },
+    4: {
+      tab: "인스타 원고",
+      desc: "인스타그램 게시물의 사진·이미지 속 글자·캡션을 읽어 분량을 맞춘 블로그·웹 원고로 옮깁니다.",
+      refs: ["references/mode4-instagram-to-draft.md", VOICE, "references/mode3-youth-football-news.md", DEAI],
+      range: (v) => (String(v.shape || "").startsWith("캐러셀") ? [1000, 1600] : [450, 750]),
+      fields: [
+        { id: "url", label: "게시물 URL", type: "url", ph: "https://www.instagram.com/p/…" },
+        { id: "images", label: "사진 · 스크린샷 (여러 장 가능)", type: "file" },
+        { id: "caption", label: "캡션 · 해시태그", type: "textarea", rows: 4 },
+        { id: "ocr", label: "이미지 속 글자 (선택)", type: "textarea", rows: 3, ph: "모델이 사진을 읽지만, 정확히 아는 내용은 적어 두세요." },
+        { row: [
+          { id: "shape", label: "게시물 형태", type: "select", options: ["단일 사진", "캐러셀 · 카드뉴스"] },
+          { id: "voice", label: "문체", type: "select", options: ["자동", "보도·웹진체", "Lee.cord 한다체"] },
+        ] },
+      ],
+    },
+  };
+
+  /* ── 상태 ──────────────────────────────────────────────── */
+  let mode = store.get("mode", 1);
+  let images = []; // {name, mediaType, data(base64), url}
+  const settingsDefault = { provider: "anthropic", model: "claude-sonnet-5-5", apiKey: "", webSearch: true };
+  let settings = Object.assign({}, settingsDefault, store.get("settings", {}));
+
+  /* ── 렌더링 ────────────────────────────────────────────── */
+  function renderTabs() {
+    $("#modes").innerHTML = Object.entries(MODES).map(([k, m]) =>
+      `<button type="button" role="tab" data-mode="${k}" aria-selected="${+k === mode}"><b>0${k}</b>${m.tab}</button>`
+    ).join("");
+  }
+
+  function fieldHTML(f, values) {
+    const v = values[f.id] ?? "";
+    const label = `<span>${f.label}${f.required ? " <em>*</em>" : ""}</span>`;
+    const ph = f.ph ? ` placeholder="${f.ph}"` : "";
+    if (f.type === "textarea")
+      return `<label class="field">${label}<textarea name="${f.id}" rows="${f.rows || 4}"${ph}>${escapeHTML(v)}</textarea></label>`;
+    if (f.type === "select")
+      return `<label class="field">${label}<select name="${f.id}">${f.options.map(o => `<option${o === v ? " selected" : ""}>${o}</option>`).join("")}</select></label>`;
+    if (f.type === "file")
+      return `<label class="field">${label}<input name="${f.id}" type="file" accept="image/*" multiple><div class="thumbs" id="thumbs"></div></label>`;
+    return `<label class="field">${label}<input name="${f.id}" type="${f.type}" value="${escapeHTML(v)}"${ph}></label>`;
+  }
+
+  function renderForm() {
+    const m = MODES[mode];
+    const values = store.get("form." + mode, {});
+    $("#modeDesc").textContent = m.desc;
+    $("#form").innerHTML = m.fields.map(f =>
+      f.row ? `<div class="row">${f.row.map(x => fieldHTML(x, values)).join("")}</div>` : fieldHTML(f, values)
+    ).join("");
+    images = [];
+    renderThumbs();
+  }
+
+  function renderThumbs() {
+    const box = $("#thumbs");
+    if (box) box.innerHTML = images.map(i => `<img src="${i.url}" alt="${escapeHTML(i.name)}">`).join("");
+  }
+
+  function readForm() {
+    const fd = new FormData($("#form"));
+    const v = {};
+    for (const [k, val] of fd.entries()) if (typeof val === "string") v[k] = val.trim();
+    return v;
+  }
+
+  function allFields(m) { return m.fields.flatMap(f => f.row || [f]); }
+
+  /* ── 프롬프트 조립 ─────────────────────────────────────── */
+  function stripFrontmatter(md) { return md.replace(/^---[\s\S]*?---\s*/, ""); }
+
+  function buildSystem() {
+    const m = MODES[mode];
+    const parts = [
+      "너는 아래 auto-editorial-writer 스킬을 그대로 따르는 원고 작성자다. 이번 요청의 모드는 Mode " + mode + "이다.",
+      "=== SKILL.md ===\n" + stripFrontmatter(SKILL["SKILL.md"] || ""),
+      ...m.refs.map(r => `=== ${r} ===\n` + (SKILL[r] || "")),
+      [
+        "=== 출력 규칙 (웹사이트 전용) ===",
+        "- 완성된 원고만 출력한다. 인사말, 작업 설명, 코드블록(```)을 쓰지 않는다.",
+        "- 셸이 없으므로 스크립트를 실행하지 말고, 스킬의 점검표를 스스로 적용한 뒤 출력한다.",
+        "- 사용자가 준 자료나 검색으로 확인되지 않은 사실(날짜, 스코어, 인용, 수치)은 지어내지 말고 [확인 필요: 항목]으로 남긴다.",
+        mode === 1 ? "- 첫 줄에 제목 한 줄, 빈 줄, 이어서 소제목 없는 산문 본문을 쓴다." : "",
+        mode === 2 ? "- mode2 템플릿의 블로그 서식을 그대로 쓰되, 마크다운 기호(#, **)는 쓰지 않는다. 소제목은 그냥 한 줄로 쓴다." : "",
+        mode === 3 ? "- 본문 뒤에 '---' 한 줄을 두고 추천 헤드라인 3안, 부제 1안, 요약 리드박스(3줄)를 붙인다." : "",
+        mode === 4 ? "- 첨부 이미지를 직접 읽어 이미지 속 글자와 장면을 반영한다. 이미지가 없으면 캡션과 입력 글자만 근거로 쓴다." : "",
+      ].filter(Boolean).join("\n"),
+    ];
+    return parts.join("\n\n");
+  }
+
+  function buildUser(v) {
+    const m = MODES[mode];
+    const [lo, hi] = m.range(v);
+    const lines = [`[Mode ${mode} · ${m.tab}] 원고를 작성해 줘.`, ""];
+    allFields(m).forEach(f => {
+      if (f.type === "file") return;
+      if (v[f.id]) lines.push(`${f.label.replace(/\s*\(.*?\)\s*/g, "")}: ${v[f.id]}`);
+    });
+    if (mode === 2 && !v.rating) lines.push("평점: 원고 내용에 맞게 제안");
+    if (mode === 4 && images.length) lines.push(`첨부 이미지: ${images.length}장`);
+    lines.push("", `목표 분량: ${lo.toLocaleString()}~${hi.toLocaleString()}자 (공백 포함)`);
+    return lines.join("\n");
+  }
+
+  /* ── 모델 호출 ─────────────────────────────────────────── */
+  async function callAnthropic(system, user) {
+    const content = images.map(i => ({ type: "image", source: { type: "base64", media_type: i.mediaType, data: i.data } }));
+    content.push({ type: "text", text: user });
+    const body = { model: settings.model || "claude-sonnet-5-5", max_tokens: 8000, system, messages: [{ role: "user", content }] };
+    if (settings.webSearch && (mode === 1 || mode === 2 || mode === 3))
+      body.tools = [{ type: "web_search_20250305", name: "web_search", max_uses: 5 }];
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-api-key": settings.apiKey,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true",
+      },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data?.error?.message || res.status);
+    return (data.content || []).filter(b => b.type === "text").map(b => b.text).join("");
+  }
+
+  async function callOpenAI(system, user) {
+    const content = [{ type: "text", text: user }, ...images.map(i => ({ type: "image_url", image_url: { url: `data:${i.mediaType};base64,${i.data}` } }))];
+    const res = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: "Bearer " + settings.apiKey },
+      body: JSON.stringify({ model: settings.model || "gpt-5", messages: [{ role: "system", content: system }, { role: "user", content }] }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data?.error?.message || res.status);
+    return data.choices?.[0]?.message?.content || "";
+  }
+
+  function clean(text) {
+    return text.replace(/^```[a-z]*\n?|```$/gim, "").replace(/\n{3,}/g, "\n\n").trim();
+  }
+
+  /* ── 동작 ──────────────────────────────────────────────── */
+  function validate(v) {
+    const miss = allFields(MODES[mode]).filter(f => f.required && !v[f.id]);
+    if (miss.length) { status(`'${miss[0].label}'을(를) 입력하세요.`); return false; }
+    if (mode === 4 && !images.length && !v.caption && !v.ocr) { status("사진이나 캡션 중 하나는 있어야 합니다."); return false; }
+    return true;
+  }
+
+  async function generate() {
+    const v = readForm();
+    if (!validate(v)) return;
+    if (!settings.apiKey) { status("API 키를 먼저 저장하세요."); openSettings(); return; }
+    const btn = $("#generate");
+    btn.disabled = true; btn.textContent = "작성 중…"; status("");
+    try {
+      const system = buildSystem(), user = buildUser(v);
+      const text = settings.provider === "openai" ? await callOpenAI(system, user) : await callAnthropic(system, user);
+      $("#output").value = clean(text);
+      updateCount(); runAudit();
+      status("작성 완료");
+    } catch (e) {
+      status("오류: " + e.message);
+    } finally {
+      btn.disabled = false; btn.textContent = "원고 작성";
+    }
+  }
+
+  async function copyPrompt() {
+    const v = readForm();
+    if (!validate(v)) return;
+    const text = buildSystem() + "\n\n=== 요청 ===\n" + buildUser(v);
+    await copy(text);
+    status(images.length ? "프롬프트 복사됨 · 이미지는 채팅창에 따로 첨부하세요" : "프롬프트 복사됨");
+  }
+
+  function runAudit() {
+    const text = $("#output").value;
+    const range = MODES[mode].range(readForm());
+    const res = window.auditManuscript(text, mode, { range });
+    $("#audit").innerHTML = res.map(r => `<li class="${r.level}"><b>${r.level}</b><span>${escapeHTML(r.msg)}</span></li>`).join("");
+  }
+
+  function updateCount() {
+    const t = $("#output").value;
+    $("#count").textContent = `${t.length.toLocaleString()}자 · 공백 제외 ${t.replace(/\s/g, "").length.toLocaleString()}자`;
+  }
+
+  function firstLine() {
+    const v = readForm();
+    return (v.title || v.topic || v.team || $("#output").value.split("\n").find(l => l.trim()) || "원고").slice(0, 40);
+  }
+
+  function download() {
+    const text = $("#output").value;
+    if (!text.trim()) return status("저장할 원고가 없습니다.");
+    const d = new Date().toISOString().slice(0, 10);
+    const name = `${d}_mode${mode}_${firstLine().replace(/[\\/:*?"<>|]/g, "").trim()}.txt`;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+    a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  function archive() {
+    const text = $("#output").value;
+    if (!text.trim()) return status("보관할 원고가 없습니다.");
+    const list = store.get("vault", []);
+    list.unshift({ id: Date.now(), mode, title: firstLine(), text });
+    store.set("vault", list.slice(0, 50));
+    renderVault(); status("보관함에 저장");
+  }
+
+  function renderVault() {
+    const list = store.get("vault", []);
+    $("#vaultCount").textContent = list.length;
+    $("#vaultList").innerHTML = list.map(it => {
+      const d = new Date(it.id);
+      const ds = `${d.getMonth() + 1}.${String(d.getDate()).padStart(2, "0")}`;
+      return `<li><button type="button" data-open="${it.id}"><time>${ds}</time>0${it.mode} · ${escapeHTML(it.title)}</button><button type="button" data-del="${it.id}" aria-label="삭제">×</button></li>`;
+    }).join("");
+  }
+
+  /* ── 이미지: 긴 변 1568px로 줄여 base64 보관 ───────────── */
+  async function loadImages(files) {
+    for (const file of files) {
+      const url = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(file); });
+      const img = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = url; });
+      const s = Math.min(1, 1568 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      const out = c.toDataURL("image/jpeg", 0.85);
+      images.push({ name: file.name, mediaType: "image/jpeg", data: out.split(",")[1], url: out });
+    }
+    renderThumbs();
+  }
+
+  /* ── 설정 ──────────────────────────────────────────────── */
+  function openSettings() {
+    $("#provider").value = settings.provider;
+    $("#model").value = settings.model;
+    $("#apiKey").value = settings.apiKey;
+    $("#webSearch").checked = settings.webSearch;
+    $("#settings").showModal();
+  }
+  function saveSettings() {
+    settings = {
+      provider: $("#provider").value,
+      model: $("#model").value.trim(),
+      apiKey: $("#apiKey").value.trim(),
+      webSearch: $("#webSearch").checked,
+    };
+    store.set("settings", settings);
+    status("설정 저장");
+  }
+
+  /* ── 유틸 ──────────────────────────────────────────────── */
+  function escapeHTML(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+  let tId;
+  function status(msg) { const el = $("#status"); el.textContent = msg; clearTimeout(tId); if (msg) tId = setTimeout(() => (el.textContent = ""), 5000); }
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); }
+    catch { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
+  }
+
+  /* ── 이벤트 ────────────────────────────────────────────── */
+  $("#modes").addEventListener("click", e => {
+    const b = e.target.closest("[data-mode]"); if (!b) return;
+    mode = +b.dataset.mode; store.set("mode", mode);
+    renderTabs(); renderForm(); $("#audit").innerHTML = "";
+  });
+  $("#form").addEventListener("input", e => {
+    if (e.target.type === "file") return;
+    store.set("form." + mode, readForm());
+  });
+  $("#form").addEventListener("change", e => { if (e.target.type === "file") loadImages(e.target.files); });
+  $("#generate").addEventListener("click", generate);
+  $("#copyPrompt").addEventListener("click", copyPrompt);
+  $("#runAudit").addEventListener("click", runAudit);
+  $("#copyOut").addEventListener("click", async () => { await copy($("#output").value); status("원고 복사됨"); });
+  $("#download").addEventListener("click", download);
+  $("#archive").addEventListener("click", archive);
+  $("#output").addEventListener("input", () => { updateCount(); store.set("draft", $("#output").value); });
+  $("#vaultList").addEventListener("click", e => {
+    const o = e.target.closest("[data-open]"), d = e.target.closest("[data-del]");
+    const list = store.get("vault", []);
+    if (o) {
+      const it = list.find(x => x.id === +o.dataset.open);
+      if (it) { mode = it.mode; store.set("mode", mode); renderTabs(); renderForm(); $("#output").value = it.text; updateCount(); runAudit(); }
+    }
+    if (d) { store.set("vault", list.filter(x => x.id !== +d.dataset.del)); renderVault(); }
+  });
+  $("#openSettings").addEventListener("click", openSettings);
+  $("#saveSettings").addEventListener("click", saveSettings);
+  $("#provider").addEventListener("change", e => {
+    $("#model").placeholder = e.target.value === "openai" ? "gpt-5" : "claude-sonnet-5-5";
+    if (!$("#model").value || /^(claude|gpt)/.test($("#model").value)) $("#model").value = $("#model").placeholder;
+  });
+
+  /* ── 시작 ──────────────────────────────────────────────── */
+  renderTabs(); renderForm(); renderVault();
+  $("#output").value = store.get("draft", "");
+  updateCount();
+  if (!SKILL["SKILL.md"]) status("assets/skill-data.js가 비어 있습니다. tools/build.py를 실행하세요.");
+})();
+</script>
+</body>
+</html>
