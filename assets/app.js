@@ -31,10 +31,10 @@
       refs: ["references/mode1-cha-byung-jik-leecord.md", VOICE, DEAI],
       range: () => [1200, 1800],
       fields: [
-        { id: "topic", label: "사안", type: "text", required: true, ph: "예) 지방선거 공천 갈등" },
-        { id: "angle", label: "보고 싶은 구조·역설", type: "textarea", rows: 3, ph: "개인의 선악이 아니라 어떤 구조가 이 현상을 만들었는지" },
-        { id: "facts", label: "자료 · 기사 발췌 · 확인된 사실", type: "textarea", rows: 6, ph: "날짜, 이름, 발언 등. 여기에 없는 사실은 [확인 필요]로 표시됩니다." },
-        { id: "title", label: "제목 (비우면 자동)", type: "text", ph: "예) 이름표의 무게" },
+        { id: "topic", label: "1. 사안", type: "text", required: true, ph: "예) 지방선거 공천 갈등" },
+        { id: "draft", label: "2. 초안", type: "textarea", rows: 8, ph: "직접 써 둔 초안이나 메모. 논지와 표현을 살려 Lee.cord 문체로 다듬습니다." },
+        { id: "facts", label: "3. 추가자료", type: "textarea", rows: 6, ph: "기사 발췌, 날짜, 이름, 발언 등. 여기에 없는 사실은 [확인 필요]로 표시됩니다." },
+        { id: "title", label: "4. 제목 (비우면 자동)", type: "text", ph: "예) 이름표의 무게" },
       ],
     },
     lit: {
@@ -212,6 +212,7 @@
         "- 자료에 링크(URL)만 있으면 그 페이지를 읽은 것처럼 쓰지 말고, 확인되지 않은 구체적 사실은 [확인 필요]로 남긴다.",
         "- 사용자가 준 자료나 검색으로 확인되지 않은 사실(날짜, 스코어, 인용, 수치)은 지어내지 말고 [확인 필요: 항목]으로 남긴다.",
         sm() === 1 ? "- 첫 줄에 제목 한 줄, 빈 줄, 이어서 소제목 없는 산문 본문을 쓴다." : "",
+        sm() === 1 ? "- '초안'이 있으면 그 논지·사실·핵심 표현을 살려 스킬 규칙대로 다시 쓴다. 초안에 없는 사실을 새로 지어내지 않는다." : "",
         sm() === 2 ? "- mode2 템플릿의 블로그 서식을 그대로 쓰되, 마크다운 기호(#, **)는 쓰지 않는다. 소제목은 그냥 한 줄로 쓴다." : "",
         sm() === 3 ? "- 본문 뒤에 '---' 한 줄을 두고 추천 헤드라인 3안, 부제 1안, 요약 리드박스(3줄)를 붙인다." : "",
         sm() === 4 ? "- 첨부 이미지를 직접 읽어 이미지 속 글자와 장면을 반영한다. 이미지가 없으면 캡션과 입력 글자만 근거로 쓴다." : "",
@@ -226,7 +227,7 @@
     const lines = [`[Mode ${sm()} · ${m.tab}] 원고를 작성해 줘.`, ""];
     allFields(m).forEach(f => {
       if (f.type === "file") return;
-      if (v[f.id]) lines.push(`${f.label.replace(/\s*\(.*?\)\s*/g, "")}: ${v[f.id]}`);
+      if (v[f.id]) lines.push(`${f.label.replace(/\s*\(.*?\)\s*/g, "").replace(/^\d+\.\s*/, "")}: ${v[f.id]}`);
     });
     if (sm() === 2 && !v.rating) lines.push("평점: 원고 내용에 맞게 제안");
     if (sm() === 4 && images.length) lines.push(`첨부 이미지: ${images.length}장`);
@@ -336,7 +337,7 @@
     const miss = allFields(MODES[mode]).filter(f => f.required && !v[f.id]);
     if (miss.length) { status(`'${miss[0].label}'을(를) 입력하세요.`); return false; }
     if (sm() === 4 && !images.length && !v.caption && !v.ocr) { status("사진이나 캡션 중 하나는 있어야 합니다."); return false; }
-    if (linkOnly(v.facts || v.notes || "")) linkWarning = true; else linkWarning = false;
+    if (linkOnly(v.facts || v.notes || v.draft || "")) linkWarning = true; else linkWarning = false;
     return true;
   }
 

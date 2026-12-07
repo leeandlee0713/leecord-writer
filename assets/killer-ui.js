@@ -8,9 +8,10 @@
 
   function formHTML() {
     return `
-      <label class="field"><span>판별할 파일 (선택 · .txt .md .docx)</span><input type="file" id="killerFile" accept=".txt,.md,.docx"></label>
+      <label class="field"><span>판별할 글 붙여넣기</span><textarea id="killerPaste" rows="9" placeholder="판별할 글을 여기에 붙여 넣으세요. 붙여 넣으면 바로 판별합니다."></textarea></label>
+      <label class="field"><span>또는 파일 열기 (.txt .md .docx)</span><input type="file" id="killerFile" accept=".txt,.md,.docx"></label>
       <label class="field"><span>언어</span><select id="killerLang"><option value="">자동</option><option value="ko">한국어</option><option value="en">영어</option></select></label>
-      <p class="hint">오른쪽 원고 칸에 글을 붙여 넣거나 파일을 연 뒤 ‘AI 판별’을 누르세요. 다른 탭에서 쓴 원고도 그대로 판별됩니다. 한국어 300자, 영어 80단어 이상일 때 더 정확합니다.</p>`;
+      <p class="hint">붙여 넣은 글은 오른쪽 원고 칸으로 옮겨져 문장별로 표시됩니다. 원고 칸에 바로 붙여 넣거나, 다른 탭에서 쓴 원고를 그대로 판별해도 됩니다. 한국어 300자, 영어 80단어 이상일 때 더 정확합니다.</p>`;
   }
 
   function reset() {
@@ -56,7 +57,17 @@
     v.hidden = false;
   }
 
+  // 왼쪽 붙여넣기 칸의 글을 원고 칸으로 옮긴다
+  function takePaste() {
+    const box = $("#killerPaste");
+    if (!box || !box.value.trim()) return;
+    $("#output").value = box.value.trim();
+    box.value = "";
+    if (window.LCW) { window.LCW.updateCount(); window.LCW.saveDraft(); }
+  }
+
   function run() {
+    takePaste();
     const text = $("#output").value;
     const status = window.LCW ? window.LCW.status : () => {};
     try {
@@ -106,6 +117,10 @@
       if (window.LCW) { window.LCW.updateCount(); window.LCW.saveDraft(); }
       run();
     } catch (err) { if (window.LCW) window.LCW.status(err.message, true); }
+  }, true);
+
+  document.addEventListener("paste", (e) => {
+    if (e.target.id === "killerPaste") setTimeout(run, 0);
   }, true);
 
   window.KillerUI = { formHTML, run, reset };
