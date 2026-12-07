@@ -582,6 +582,63 @@
   }
 
   /* ── 모델 호출 ─────────────────────────────────────────── */
+  // 휴대폰에서 자주 나던 오류 대응:
+  //  - "사용자가 너무 많음"(503 overloaded, 429, Anthropic 529): 잠시 기다렸다 자동 재시도, 계속 막히면 다음 모델로 전환
+  //  - "Failed to fetch"(화면 꺼짐·앱 전환·망 전환): 화면이 다시 보일 때까지 기다렸다 재시도, 받은 부분은 살려서 이어쓰기
+  //  - Gemini는 스트리밍으로 받아 원고 칸에 실시간 표시(긴 요청이 한 번에 끊기지 않게)
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+  const RETRY_WAIT = [3000, 8000, 15000]; // 같은 모델 재시도 간격
+  const GEMINI_CHAIN = ["gemini-3.5-flash", "gemini-3.1-flash-lite"]; // 혼잡·한도 초과 시 차례로 전환
+
+  function isNetworkError(e) {
+    return !!e && !e.status && (e.name === "TypeError" || e.name === "AbortError" || e.network ||
+      /Failed to fetch|Load failed|NetworkError|network connection|네트워크/i.test(e.message || ""));
+  }
+  // 하루/월 사용량을 다 쓴 경우(기다려도 안 풀림) → 바로 다른 모델로
+  function isQuotaError(e) {
+    return /quota|billing|free tier|limit: 0|per day|PerDay|insufficient_quota|credit balance/i.test(e.message || "");
+  }
+  // 서버 혼잡 등 잠시 뒤 다시 하면 풀리는 오류
+  function isBusyError(e) {
+    return [408, 500, 502, 503, 504, 529].includes(e.status) ||
+      (e.status === 429 && !isQuotaError(e)) ||
+      /overloaded|UNAVAILABLE|high demand|try again later|rate limit|Too Many Requests/i.test(e.message || "");
+  }
+  function friendlyError(e) {
+    if (isNetworkError(e)) return "네트워크 연결이 끊겼습니다. 화면이 꺼지거나 다른 앱으로 넘어가면 휴대폰이 요청을 멈춥니다. 와이파이·데이터를 확인하고 다시 눌러 주세요.";
+    if (e.status === 401 || /API key not valid|invalid x-api-key|Incorrect API key/i.test(e.message || "")) return "API 키가 올바르지 않습니다. 설정에서 키를 다시 확인해 주세요.";
+    if (isQuotaError(e)) return "이 API 키의 사용 한도를 다 썼습니다. 내일 다시 시도하거나 설정에서 다른 모델·키로 바꿔 주세요. (" + e.message + ")";
+    if (isBusyError(e)) return "AI 서버에 사용자가 몰려 여러 번 다시 시도했지만 실패했습니다. 1~2분 뒤 다시 눌러 주세요.";
+    return e.message || String(e);
+  }
+  // Gemini 429 응답의 "retry in 31s" / RetryInfo 를 읽어 대기 시간 결정
+  function retryDelayOf(e, attempt) {
+    const m = String(e.retryDelay || e.message || "").match(/retry in ([\d.]+)\s*s|"?(\d+(?:\.\d+)?)s"?$/i);
+    const s = m ? parseFloat(m[1] || m[2]) : 0;
+    if (s > 0 && s <= 45) return Math.ceil(s * 1000) + 500;
+    return RETRY_WAIT[Math.min(attempt, RETRY_WAIT.length - 1)] + Math.floor(Math.random() * 1000);
+  }
+  function waitVisible() {
+    if (typeof document === "undefined" || document.visibilityState === "visible") return Promise.resolve();
+    return new Promise(res => {
+      const on = () => { if (document.visibilityState === "visible") { document.removeEventListener("visibilitychange", on); res(); } };
+      document.addEventListener("visibilitychange", on);
+    });
+  }
+  function waitOnline() {
+    if (typeof navigator === "undefined" || navigator.onLine !== false) return Promise.resolve();
+    return new Promise(res => window.addEventListener("online", () => res(), { once: true }));
+  }
+  async function readError(res) {
+    let data = null;
+    try { data = await res.json(); } catch {}
+    const err = new Error(data?.error?.message || `${res.status} ${res.statusText || ""}`.trim());
+    err.status = res.status;
+    const ri = (data?.error?.details || []).find(d => d && d.retryDelay);
+    if (ri) err.retryDelay = ri.retryDelay;
+    return err;
+  }
+
   async function callAnthropic(system, user, opts) {
     const imgs = opts && opts.noImages ? [] : images;
     const content = imgs.map(i => ({ type: "image", source: { type: "base64", media_type: i.mediaType, data: i.data } }));
@@ -599,8 +656,8 @@
       },
       body: JSON.stringify(body),
     });
+    if (!res.ok) throw await readError(res);
     const data = await res.json();
-    if (!res.ok) throw new Error(data?.error?.message || res.status);
     return {
       text: (data.content || []).filter(b => b.type === "text").map(b => b.text).join(""),
       truncated: data.stop_reason === "max_tokens",
@@ -615,58 +672,144 @@
       headers: { "content-type": "application/json", authorization: "Bearer " + settings.apiKey },
       body: JSON.stringify({ model: settings.model || "gpt-5", messages: [{ role: "system", content: system }, { role: "user", content }] }),
     });
+    if (!res.ok) throw await readError(res);
     const data = await res.json();
-    if (!res.ok) throw new Error(data?.error?.message || res.status);
     return { text: data.choices?.[0]?.message?.content || "", truncated: data.choices?.[0]?.finish_reason === "length" };
   }
 
+  // Gemini 스트리밍 호출. opts.prefix 가 있으면 끊긴 원고 뒤를 이어 쓰게 한다.
   async function callGemini(system, user, model, opts) {
-    const imgs = opts && opts.noImages ? [] : images;
+    opts = opts || {};
+    const imgs = opts.noImages ? [] : images;
     const parts = imgs.map(i => ({ inline_data: { mime_type: i.mediaType, data: i.data } }));
     parts.push({ text: user });
+    const contents = [{ role: "user", parts }];
+    const prefix = opts.prefix || "";
+    if (prefix) {
+      contents.push({ role: "model", parts: [{ text: prefix }] });
+      contents.push({ role: "user", parts: [{ text: "연결이 끊겨 원고가 위에서 멈췄다. 마지막 글자 바로 다음부터 이어서 쓴다. 앞 내용을 되풀이하지 말고, 설명 없이 이어질 본문만 출력한다." }] });
+    }
     const body = {
       systemInstruction: { parts: [{ text: system }] },
-      contents: [{ role: "user", parts }],
+      contents,
       generationConfig: { maxOutputTokens: 32768 }, // 생각(thinking) 토큰도 이 한도에 포함되므로 넉넉히
     };
-    if (opts && opts.tryGoogleSearch) body.tools = [{ google_search: {} }];
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-goog-api-key": settings.apiKey },
-      body: JSON.stringify(body),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      if (opts && opts.tryGoogleSearch && [400, 403, 429].includes(res.status)) {
-        return callGemini(system, user, model, Object.assign({}, opts, { tryGoogleSearch: false }));
+    if (opts.tryGoogleSearch) body.tools = [{ google_search: {} }];
+
+    // 응답이 너무 오래 멈추면 끊고 재시도 (생각 단계는 길 수 있어 첫 글자 전에는 넉넉히)
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    let idle;
+    const arm = (ms) => { if (!ctrl) return; clearTimeout(idle); idle = setTimeout(() => ctrl.abort(), ms); };
+    arm(240000);
+    let text = "", reason = "UNKNOWN";
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-goog-api-key": settings.apiKey },
+        body: JSON.stringify(body),
+        signal: ctrl ? ctrl.signal : undefined,
+      });
+      if (!res.ok) {
+        const err = await readError(res);
+        if (opts.tryGoogleSearch && [400, 403, 429].includes(res.status)) {
+          clearTimeout(idle);
+          return callGemini(system, user, model, Object.assign({}, opts, { tryGoogleSearch: false }));
+        }
+        throw err;
       }
-      const err = new Error(data?.error?.message || res.status);
-      err.status = res.status;
+      const handle = (line) => {
+        if (!line.startsWith("data:")) return;
+        const json = line.slice(5).trim();
+        if (!json || json === "[DONE]") return;
+        let d;
+        try { d = JSON.parse(json); } catch { return; }
+        if (d.error) { const e = new Error(d.error.message || "stream error"); e.status = d.error.code; throw e; }
+        const cand = d.candidates?.[0] || {};
+        const t = (cand.content?.parts || []).filter(p => p.text && !p.thought).map(p => p.text).join("");
+        if (t) { text += t; if (opts.onText) opts.onText(prefix + text); }
+        if (cand.finishReason) reason = cand.finishReason;
+      };
+      if (res.body && res.body.getReader) {
+        const reader = res.body.getReader();
+        const dec = new TextDecoder();
+        let buf = "";
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          arm(text ? 90000 : 240000);
+          buf += dec.decode(value, { stream: true });
+          let i;
+          while ((i = buf.indexOf("\n")) >= 0) { handle(buf.slice(0, i).replace(/\r$/, "")); buf = buf.slice(i + 1); }
+        }
+        if (buf.trim()) handle(buf.trim());
+      } else {
+        (await res.text()).split(/\r?\n/).forEach(handle);
+      }
+    } catch (e) {
+      // 받던 도중 끊겼으면 받은 부분을 들고 나가 이어쓰기에 쓴다
+      if (!e.status) { e.network = true; if (prefix + text) e.partial = prefix + text; }
+      throw e;
+    } finally {
+      clearTimeout(idle);
+    }
+    if (!text && reason !== "MAX_TOKENS") {
+      const err = new Error(reason === "SAFETY" || reason === "PROHIBITED_CONTENT" ? "안전 필터에 걸려 응답이 비었습니다. 표현을 조금 바꿔 다시 시도해 주세요." : `빈 응답입니다 (${reason}).`);
+      if (reason === "UNKNOWN" || reason === "OTHER") err.status = 503; // 서버 쪽 일시 문제로 보고 재시도
       throw err;
     }
-    const cand = data.candidates?.[0] || {};
-    const text = (cand.content?.parts || []).filter(p => p.text && !p.thought).map(p => p.text).join("");
-    const reason = cand.finishReason || "UNKNOWN";
-    if (!text && reason !== "MAX_TOKENS") throw new Error(`빈 응답입니다 (${reason}).`);
-    return { text, truncated: reason !== "STOP" };
+    return { text: prefix + text, truncated: reason !== "STOP" };
   }
 
   // 유료 전용 모델이 무료 키로 막혔을 때 나는 오류인지 판별
   function isPaidOnlyError(e) {
-    return [403, 429].includes(e.status) || /quota|billing|free tier|RESOURCE_EXHAUSTED|PERMISSION_DENIED|not (found|supported)/i.test(e.message);
+    return [403, 404].includes(e.status) || isQuotaError(e) || /PERMISSION_DENIED|not (found|supported)/i.test(e.message || "");
+  }
+
+  // 한 모델로 재시도(혼잡·끊김)까지 처리
+  async function callWithRetry(system, user, model, opts) {
+    let partial = "";
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const o = partial ? Object.assign({}, opts, { prefix: partial, tryGoogleSearch: false }) : opts;
+        if (settings.provider === "openai") return await callOpenAI(system, user, o);
+        if (settings.provider === "anthropic") return await callAnthropic(system, user, o);
+        return await callGemini(system, user, model, o);
+      } catch (e) {
+        if (e.partial && e.partial.length > partial.length) partial = e.partial;
+        const retryable = isNetworkError(e) || isBusyError(e);
+        if (!retryable || attempt >= RETRY_WAIT.length) { if (partial) e.partial = partial; throw e; }
+        if (isNetworkError(e)) {
+          status(partial ? `연결이 끊겨 받은 ${partial.length.toLocaleString()}자 뒤부터 이어서 씁니다…` : "연결이 끊겨 다시 시도합니다…", true);
+          await waitVisible(); await waitOnline();
+          await sleep(1500);
+        } else {
+          const ms = retryDelayOf(e, attempt);
+          status(`AI 서버 혼잡 · ${Math.round(ms / 1000)}초 뒤 다시 시도 (${attempt + 1}/${RETRY_WAIT.length})`, true);
+          await sleep(ms);
+          await waitVisible();
+        }
+      }
+    }
   }
 
   async function callOnce(system, user, model, opts) {
-    if (settings.provider === "openai") return callOpenAI(system, user, opts);
-    if (settings.provider !== "gemini") return callAnthropic(system, user, opts);
-    try {
-      return await callGemini(system, user, model, opts);
-    } catch (e) {
-      if (!settings.fallback || model === FREE_FALLBACK || !isPaidOnlyError(e)) throw e;
-      const r = await callGemini(system, user, FREE_FALLBACK, opts);
-      r.note = `${model} 사용 불가 → 무료 모델 ${FREE_FALLBACK}로 작성`;
-      return r;
+    if (settings.provider !== "gemini") return callWithRetry(system, user, model, opts);
+    // Gemini: 고른 모델 → (자동 전환이 켜져 있으면) 무료 모델들 순서로
+    const chain = [model].concat(settings.fallback ? GEMINI_CHAIN.filter(m => m !== model) : []);
+    let lastErr;
+    for (let i = 0; i < chain.length; i++) {
+      try {
+        const r = await callWithRetry(system, user, chain[i], opts);
+        if (i > 0) r.note = `${model} 사용 불가(${lastErr && (isBusyError(lastErr) ? "서버 혼잡" : "한도·권한")}) → ${chain[i]}로 작성`;
+        return r;
+      } catch (e) {
+        lastErr = e;
+        const canSwitch = isBusyError(e) || isPaidOnlyError(e);
+        if (!canSwitch || i === chain.length - 1) throw e;
+        status(`${chain[i]} 사용 불가 → ${chain[i + 1]}로 전환해 작성합니다…`, true);
+      }
     }
+    throw lastErr;
   }
 
   // 응답이 한도 초과 등으로 잘리면 한 번 자동으로 다시 요청한다
@@ -681,6 +824,22 @@
     if (r.truncated) r.note = "응답이 중간에 잘렸습니다. ‘원고 작성’을 다시 눌러 주세요.";
     return r;
   }
+
+  // 작성 중 휴대폰 화면이 꺼지지 않게 (지원 브라우저만)
+  let wakeLock = null;
+  async function keepAwake(on) {
+    try {
+      if (on && "wakeLock" in navigator && document.visibilityState === "visible") {
+        wakeLock = await navigator.wakeLock.request("screen");
+      } else if (!on && wakeLock) {
+        await wakeLock.release(); wakeLock = null;
+      }
+    } catch {}
+  }
+  let generating = false;
+  document.addEventListener("visibilitychange", () => {
+    if (generating && document.visibilityState === "visible" && !wakeLock) keepAwake(true);
+  });
 
   function clean(text) {
     return text.replace(/^```[a-z]*\n?|```$/gim, "").replace(/\n{3,}/g, "\n\n").trim();
@@ -712,10 +871,20 @@
     const t0 = Date.now();
     const timer = setInterval(() => { btn.textContent = `작성 중… ${Math.round((Date.now() - t0) / 1000)}초`; }, 500);
     btn.textContent = "작성 중…";
+    generating = true; keepAwake(true);
+    const before = $("#output").value;
+    let streamed = false;
+    const onText = (t) => {
+      streamed = true;
+      $("#output").value = clean(t);
+      updateCount();
+      const out = $("#output");
+      if (out.scrollHeight - out.scrollTop - out.clientHeight < 120) out.scrollTop = out.scrollHeight;
+    };
     try {
       const filmInfo = sm() === 2 ? await ensureFilmInfo(v.title) : null;
       const system = buildSystem(v), user = buildUser(v);
-      const { text, note } = await callModel(system, user, { tryGoogleSearch: sm() === 2 && !filmInfo });
+      const { text, note } = await callModel(system, user, { tryGoogleSearch: sm() === 2 && !filmInfo, onText });
       $("#output").value = clean(text);
       lastLocalDraftAt = Date.now();
       store.set("draft", $("#output").value);
@@ -723,9 +892,20 @@
       if (linkWarning) $("#audit").insertAdjacentHTML("afterbegin", `<li class="WARN"><b>WARN</b><span>자료 칸에 링크만 있습니다. 모델은 링크를 열어 읽지 못하니, 필요한 본문을 붙여 넣어야 사실관계가 정확해집니다.</span></li>`);
       status(note || "작성 완료", !!note);
     } catch (e) {
-      status("오류: " + e.message, true);
+      if (e.partial) {
+        // 끊기기 전까지 받은 원고는 지우지 않고 남긴다
+        $("#output").value = clean(e.partial);
+        lastLocalDraftAt = Date.now();
+        store.set("draft", $("#output").value);
+        updateCount(); runAudit();
+        status(`오류: ${friendlyError(e)} 받은 ${e.partial.length.toLocaleString()}자는 원고 칸에 남겨 두었습니다.`, true);
+      } else {
+        if (streamed) { $("#output").value = before; updateCount(); }
+        status("오류: " + friendlyError(e), true);
+      }
     } finally {
       clearInterval(timer);
+      generating = false; keepAwake(false);
       btn.disabled = false; btn.textContent = "원고 작성";
     }
   }
@@ -856,8 +1036,8 @@
       store.set("series", nextList);
       if (mode === "lit" && String(activeSeriesId) === String(s.id)) renderForm();
       const ws2 = $("#wikiStatus");
-      if (ws2) ws2.textContent = "위키 갱신 오류: " + e.message;
-      status("위키 갱신 오류: " + e.message, true);
+      if (ws2) ws2.textContent = "위키 갱신 오류: " + friendlyError(e);
+      status("위키 갱신 오류: " + friendlyError(e), true);
     } finally {
       const btn2 = $("#refreshWikiBtn");
       if (btn2) btn2.disabled = false;
@@ -1428,6 +1608,22 @@
     $("#syncStatusHint").textContent = "연결 링크 복사됨 · 본인 기기(나와의 채팅 등)로 보내 열면 토큰 입력 없이 자동 동기화됩니다.";
     status("동기화 연결 링크 복사됨");
   });
+  $("#showSyncQR").addEventListener("click", () => {
+    const box = $("#syncQR");
+    if (!Sync || !window.QR) return;
+    if (!box.hidden) { box.hidden = true; box.innerHTML = ""; return; }
+    const t = ($("#syncToken").value || "").trim().replace(/^["']|["']$/g, "");
+    if (t && t !== Sync.getConfig().token) Sync.setConfig({ token: t, syncApiKey: $("#syncApiKey").checked });
+    const url = Sync.buildSyncLink();
+    if (!url) { $("#syncStatusHint").textContent = "먼저 GitHub 토큰을 연결하세요."; return; }
+    try {
+      box.innerHTML = window.QR.toSVG(url, { size: 220 }) + `<p class="hint">휴대폰 카메라로 찍어 열면 토큰 입력 없이 바로 동기화됩니다.</p>`;
+      box.hidden = false;
+    } catch (e) {
+      $("#syncStatusHint").textContent = "QR 생성 실패: " + e.message;
+    }
+  });
+  $("#settings").addEventListener("close", () => { const b = $("#syncQR"); if (b) { b.hidden = true; b.innerHTML = ""; } });
   $("#disconnectSync").addEventListener("click", () => {
     if (!Sync) return;
     Sync.disconnect();

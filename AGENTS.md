@@ -9,7 +9,8 @@ Codex 등 코딩 에이전트가 이 저장소를 고칠 때 따르는 규칙입
 ```
 index.html                 화면 뼈대 (헤더, 모드 탭, 입력 칸, 원고 칸, 설정·시리즈 창)
 assets/style.css           디자인. 흑백만 사용하고 색은 :root 변수로만 관리
-assets/sync.js             기기 간 실시간 클라우드 동기화 (GitHub 비공개 Gist + AES-GCM 암호화 · JSON 백업)
+assets/sync.js             기기 간 실시간 클라우드 동기화 (GitHub 비공개 Gist + AES-GCM 암호화 · JSON 백업 · 30초 자동 받아오기)
+assets/qr.js               자체 QR 생성기 (다른 기기 연결 링크를 휴대폰 카메라로 찍게 함, 외부 라이브러리 없음)
 assets/film-search.js      03 영화평론: 위키백과/Wikidata 영화 메타데이터 자동 검색
 assets/series.js           02 문학: 시리즈·챕터(1장, 2장…) 관리 및 6개 항목 자동 위키(개요) 생성
 assets/app.js              모드 정의(MODES), 프롬프트 조립, API 호출, 보관함, 시리즈·동기화 연결
@@ -46,6 +47,13 @@ Mode 1 원고 1,419자가 끝까지 생성되고 점검 PASS를 받은 설정이
 - 오류 메시지는 사라지지 않게 고정 표시 (`status(msg, true)`)
 - 웹 검색 기본 꺼짐 (Gemini 무료 등급에서는 사용 불가)
 - Hydrogen 1편 작성에 40초~2분 걸린다. 타임아웃을 짧게 두지 않는다.
+- Gemini는 `streamGenerateContent?alt=sse` 스트리밍으로 받아 원고 칸에 실시간 표시한다. 첫 글자 전 240초, 이후 90초 동안 아무것도 안 오면 끊고 재시도.
+- 오류 대응 (2026-12-08, 휴대폰 "Failed to fetch"·"사용자 과다" 해결):
+  - 혼잡(503·500·504·429 일시 제한·Anthropic 529): 같은 모델로 3·8·15초 뒤 최대 3번 재시도. 429의 "retry in Ns"가 45초 이하면 그만큼 기다림.
+  - 연결 끊김: 화면이 다시 켜지고 온라인이 될 때까지 기다렸다 재시도. Gemini는 받은 부분을 model 턴으로 넣어 끊긴 곳부터 이어쓰기.
+  - 그래도 안 되거나 한도 소진·권한 없음이면 (fallback 켜짐 시) `GEMINI_CHAIN` = gemini-3.5-flash → gemini-3.1-flash-lite 순서로 전환.
+  - 끝내 실패해도 받은 원고는 원고 칸에 남기고, 오류는 `friendlyError`로 한국어 안내.
+  - 작성 중에는 Wake Lock으로 휴대폰 화면 꺼짐을 막는다(지원 브라우저만).
 
 ## 디자인 원칙 (onestop-web-studio 기준)
 - 흑백만 쓴다: `--bg`, `--ink`, `--muted`, `--line`, `--soft`. 다른 색, 그라데이션, 그림자, 둥근 카드는 쓰지 않는다.

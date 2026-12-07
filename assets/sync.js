@@ -13,6 +13,11 @@
   let pushTimer = null;
   let syncing = false;
   let lastPullAt = 0;
+  let dirty = false;      // 아직 올리지 못한 로컬 변경이 있는지
+  let changeSeq = 0;      // 동기화 도중 새 변경이 생겼는지 판별용
+  let lastEtag = "";      // 원격 변경 여부를 싸게 확인(304는 GitHub 사용량에 포함되지 않음)
+  let pollTimer = null;
+  const POLL_MS = 30000;  // 화면이 켜져 있는 동안 원격 변경 확인 간격
 
   function hasStorage() {
     try { return typeof localStorage !== "undefined" && localStorage !== null; }
@@ -264,7 +269,8 @@
   }
 
   async function ghJson(url, opts) {
-    const res = await fetch(url, opts);
+    // 브라우저가 GitHub API 응답(최대 60초)을 캐시해 다른 기기의 최신 내용을 못 보는 문제 방지
+    const res = await fetch(url, Object.assign({ cache: "no-store" }, opts));
     if (!res.ok) {
       let msg = String(res.status);
       try { const d = await res.json(); if (d && d.message) msg = `${res.status} (${d.message})`; } catch {}
@@ -282,7 +288,7 @@
     if (!f) return null;
     let raw = f.content || "";
     if (f.truncated && f.raw_url) {
-      const r = await fetch(f.raw_url, { headers: { Authorization: "Bearer " + token } });
+      const r = await fetch(f.raw_url, { cache: "no-store", headers: { Authorization: "Bearer " + token } });
       if (r.ok) raw = await r.text();
     }
     if (!raw.trim()) return null;
@@ -348,6 +354,7 @@
     }
     if (syncing) return { ok: false, reason: "busy" };
     syncing = true;
+    const seqAtStart = changeSeq;
     emitStatus("동기화 중…", "busy");
     try {
       const localSnap = await buildPreparedLocal(cfg);
@@ -388,6 +395,8 @@
       }
 
       lastPullAt = Date.now();
+      lastEtag = "";
+      if (changeSeq === seqAtStart) dirty = false;
       setConfig({ gistId, lastSyncAt: lastPullAt });
       if (hooks && hooks.applyMergedSnapshot) {
         hooks.applyMergedSnapshot(merged, decryptedApiKey);
@@ -395,11 +404,45 @@
       emitStatus("동기화 완료", "ok");
       return { ok: true, gistId, merged };
     } catch (e) {
-      emitStatus("동기화 오류: " + e.message, "error");
+      if (!e.status && (e.name === "TypeError" || /fetch|network|Load failed/i.test(e.message || ""))) {
+        emitStatus("오프라인 · 연결되면 자동 동기화", "idle");
+      } else {
+        emitStatus("동기화 오류: " + e.message, "error");
+      }
       return { ok: false, error: e };
     } finally {
       syncing = false;
+      if (dirty && changeSeq !== seqAtStart) schedulePush(1500);
     }
+  }
+
+  // 원격(다른 기기)에 바뀐 내용이 있는지 확인하고, 있으면 받아와 병합
+  async function pollRemote() {
+    const cfg = getConfig();
+    if (!cfg.token || syncing) return;
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+    if (dirty) return syncNow({ quiet: true });
+    if (!cfg.gistId) return syncNow({ quiet: true });
+    try {
+      const headers = { Authorization: "Bearer " + cfg.token, Accept: "application/vnd.github+json" };
+      if (lastEtag) headers["If-None-Match"] = lastEtag;
+      const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cfg.gistId)}`, { cache: "no-store", headers });
+      if (res.status === 304) { lastPullAt = Date.now(); return; }
+      const etag = res.headers.get("ETag") || "";
+      if (!res.ok) return syncNow({ quiet: true });
+      await syncNow({ quiet: true });
+      lastEtag = etag;
+    } catch {
+      emitStatus("오프라인 · 연결되면 자동 동기화", "idle");
+    }
+  }
+
+  function startPolling() {
+    clearInterval(pollTimer);
+    pollTimer = setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
+      pollRemote();
+    }, POLL_MS);
   }
 
   async function connect(token, syncApiKey) {
@@ -416,6 +459,8 @@
   }
 
   function schedulePush(delayMs) {
+    changeSeq++;
+    dirty = true;
     const cfg = getConfig();
     if (!cfg.token) return;
     clearTimeout(pushTimer);
@@ -484,11 +529,22 @@
     }
     if (typeof document !== "undefined") {
       document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible" && getConfig().token && Date.now() - lastPullAt > 15000) {
+        if (!getConfig().token) return;
+        if (document.visibilityState === "visible") {
+          // 다른 기기에서 쓰다 돌아오면 바로 최신 내용 받기
+          if (Date.now() - lastPullAt > 5000) pollRemote();
+        } else if (dirty) {
+          // 앱 전환·화면 끄기 직전, 못 올린 변경을 즉시 올림
+          clearTimeout(pushTimer);
           syncNow({ quiet: true });
         }
       });
     }
+    if (typeof window !== "undefined" && window.addEventListener) {
+      window.addEventListener("online", () => { if (getConfig().token) syncNow({ quiet: true }); });
+      window.addEventListener("focus", () => { if (getConfig().token && Date.now() - lastPullAt > 5000) pollRemote(); });
+    }
+    startPolling();
   }
 
   const api = {
@@ -502,6 +558,7 @@
     disconnect,
     syncNow,
     pushNow,
+    pollRemote,
     schedulePush,
     exportBackup,
     importBackup,
