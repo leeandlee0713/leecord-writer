@@ -10,10 +10,14 @@ Codex 등 코딩 에이전트가 이 저장소를 고칠 때 따르는 규칙입
 index.html                 화면 뼈대 (헤더, 모드 탭, 입력 칸, 원고 칸, 설정 창)
 assets/style.css           디자인. 흑백만 사용하고 색은 :root 변수로만 관리
 assets/app.js              모드 정의(MODES), 프롬프트 조립, API 호출, 보관함
-assets/audit.js            원고 점검기 (scripts/manuscript_audit.py 를 옮긴 것)
+assets/audit.js            원고 점검기 v5 (scripts/manuscript_audit.py 를 옮긴 것)
+assets/aikiller.js         00 AI킬러: AI 작성 글 판별 (특징 추출 + 모델 계산, Node에서도 require 가능)
+assets/aikiller-model.js   AI킬러 학습 모델 (자동 생성, 직접 수정 금지)
+assets/killer-ui.js        AI킬러 탭 화면 (결과, 문장별 하이라이트, .docx 읽기)
 assets/skill-data.js       자동 생성 파일, 직접 수정 금지
 skill/auto-editorial-writer/  스킬 원문 (SKILL.md, references/, scripts/)
 tools/build.py             skill-data.js 생성 + dist/ 단일 HTML 생성
+tools/train_aikiller.py    AI킬러 모델 학습·평가 → assets/aikiller-model.js (data/ 에 KatFish·Ghostbuster 필요)
 dist/leecord-writer.html   CSS·JS를 모두 넣은 단일 파일 (자동 생성)
 ```
 
@@ -22,7 +26,11 @@ dist/leecord-writer.html   CSS·JS를 모두 넣은 단일 파일 (자동 생성
 2. 화면이나 기능을 고친 뒤에도 `python3 tools/build.py` 로 `dist/` 를 다시 만든다.
 3. 점검 규칙을 바꿀 때는 `assets/audit.js` 와 `skill/…/scripts/manuscript_audit.py` 를 함께 고쳐 두 쪽의 결과가 같게 유지한다.
 4. 모델 제공사·모델 목록은 `app.js` 의 `MODEL_OPTIONS` 와 `callModel` 에서 관리한다. Gemini는 유료 전용 모델이 403/429 등으로 막히면 `FREE_FALLBACK` 으로 한 번 재시도한다.
-5. 새 모드를 추가할 때는 `app.js` 의 `MODES` 에 항목을 넣고(tab, desc, refs, range, fields), 스킬 쪽 references 파일과 SKILL.md 라우팅 표도 함께 추가한다.
+5. 탭(카테고리)은 `app.js` 의 `MODES`(id별 no·tab·kind·skill) 와 `ORDER`(표시 순서)로 관리한다. 현재 순서: 00 AI킬러(killer) · 01 시사논평(news, 스킬 Mode 1) · 02 문학(lit, 준비중) · 03 영화평론(film, Mode 2) · 04 기사(youth, Mode 3) · 05 축구칼럼(column, 준비중) · 06 인스타 원고(insta, Mode 4).
+   - kind: `writer` 원고 작성, `killer` AI 판별, `soon` 준비중(작성 버튼 비활성).
+   - 준비중 탭에 기능을 붙일 때는 kind를 `writer`로 바꾸고 skill 번호·refs·range·fields를 채운 뒤, 스킬 references 파일과 SKILL.md 라우팅 표도 함께 추가한다.
+   - 화면 번호(no)와 스킬 Mode 번호(skill)는 다르다. 프롬프트·점검에는 skill 번호를 쓴다(`sm()`).
+6. AI킬러의 특징 계산(`aikiller.js` 의 extract)을 바꾸면 반드시 `python3 tools/train_aikiller.py` 로 모델을 다시 만든다. 이 스크립트는 JS 특징을 Node로 계산해 학습하고, JS·Python 예측이 같은지 확인한다.
 
 ## 검증된 기준 설정 (2026-12-07 실사용 확인, 임의로 바꾸지 말 것)
 Mode 1 원고 1,419자가 끝까지 생성되고 점검 PASS를 받은 설정이다. 사용자가 요청하지 않는 한 아래 값을 유지한다.
@@ -53,6 +61,11 @@ python3 tools/build.py
 python3 -m http.server 8000   # http://localhost:8000 열기
 ```
 `index.html` 을 더블클릭해 `file://` 로 열어도 동작한다(모든 스크립트가 일반 script 태그로 들어가 있음).
+
+## AI킬러 검증 수치 (2026-12-07, tools/train_aikiller.py)
+- 한국어(KatFish 2,094편): 5겹 교차검증 AUROC 0.932, 사람 글 오판 18.5%, 처음 보는 AI 모델 0.86~0.94, 시·논문초록 장르 0.70~0.79
+- 영어(Ghostbuster 3,000편): AUROC 0.995, 사람 글 오판 3.2%
+- 판별은 브라우저 안에서만 계산하며 글을 외부로 보내지 않는다. 이 원칙을 유지한다.
 
 ## 하지 말 것
 - API 키를 코드나 저장소에 넣지 않는다. 키는 설정 창에서 입력하고 브라우저 localStorage에만 저장된다.

@@ -26,7 +26,8 @@
         <button class="btn primary" id="generate" type="button">원고 작성</button>
         <button class="btn" id="copyPrompt" type="button">프롬프트 복사</button>
       </div>
-      <p class="hint">API 키가 없으면 ‘프롬프트 복사’로 ChatGPT·Claude에 붙여 넣어 쓰고, 결과를 오른쪽에 붙여 넣어 점검하세요.</p>
+      <p class="hint writer-only">API 키가 없으면 ‘프롬프트 복사’로 ChatGPT·Claude에 붙여 넣어 쓰고, 결과를 오른쪽에 붙여 넣어 점검하세요.</p>
+      <div class="killer" id="killerResult" aria-live="polite"></div>
     </section>
 
     <section class="paper" aria-labelledby="paperTitle">
@@ -40,9 +41,11 @@
         <button class="link" id="copyOut" type="button">복사</button>
         <button class="link" id="download" type="button">.txt 저장</button>
         <button class="link" id="archive" type="button">보관</button>
+        <button class="link" id="toKiller" type="button">AI킬러 판별</button>
         <span class="status" id="status" role="status" aria-live="polite"></span>
       </div>
       <ol class="audit" id="audit" aria-label="점검 결과"></ol>
+      <section class="killer-view" id="killerView" aria-label="문장별 AI 의심도" hidden></section>
 
       <details class="vault" id="vault">
         <summary>보관함 <span id="vaultCount">0</span></summary>
@@ -80,6 +83,9 @@
 
   <script src="assets/skill-data.js"></script>
   <script src="assets/audit.js"></script>
+  <script src="assets/aikiller-model.js"></script>
+  <script src="assets/aikiller.js"></script>
+  <script src="assets/killer-ui.js"></script>
   <script src="assets/app.js"></script>
 </body>
 </html>

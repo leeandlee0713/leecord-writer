@@ -16,9 +16,17 @@
   const VOICE = "references/leecord-voice.md";
   const DEAI = "references/de-ai-patterns.md";
 
+  // 탭 순서는 ORDER, 화면 번호는 no, 스킬 Mode 번호는 skill.
+  // kind: "writer"(원고 작성) | "killer"(AI 판별) | "soon"(준비중)
   const MODES = {
-    1: {
-      tab: "시사 논평",
+    killer: {
+      no: "00", tab: "AI킬러", kind: "killer",
+      desc: "붙여 넣은 글이 AI로 쓰였는지 판별합니다. 문장 길이의 들쭉날쭉함, 한국어 띄어쓰기·쉼표·어미 패턴, AI 상투 표현을 공개 데이터셋으로 학습한 모델이 이 브라우저 안에서 계산하며, 글은 어디에도 전송되지 않습니다.",
+      fields: [],
+    },
+    news: {
+      no: "01", skill: 1, kind: "writer",
+      tab: "시사논평",
       desc: "차병직의 절제된 산문 위에 Lee.cord의 구조적 시선을 얹은 정치·시사 칼럼. 소제목 없는 순수 산문.",
       refs: ["references/mode1-cha-byung-jik-leecord.md", VOICE, DEAI],
       range: () => [1200, 1800],
@@ -29,8 +37,14 @@
         { id: "title", label: "제목 (비우면 자동)", type: "text", ph: "예) 이름표의 무게" },
       ],
     },
-    2: {
-      tab: "영화 평론",
+    lit: {
+      no: "02", tab: "문학", kind: "soon",
+      desc: "시·소설·수필 등 문학 원고 작성 기능을 준비하고 있습니다.",
+      fields: [],
+    },
+    film: {
+      no: "03", skill: 2, kind: "writer",
+      tab: "영화평론",
       desc: "이동진식 분석의 뼈대와 비유에 Lee.cord 블로그 문체·형식을 입힌 영화 리뷰.",
       refs: ["references/mode2-film-criticism-leecord.md", VOICE, DEAI],
       range: () => [2500, 4500],
@@ -55,8 +69,9 @@
         ] },
       ],
     },
-    3: {
-      tab: "유소년 기사",
+    youth: {
+      no: "04", skill: 3, kind: "writer",
+      tab: "기사",
       desc: "유·청소년 축구팀 보도·기획 기사. 확인되지 않은 스코어·진학처·인용은 지어내지 않고 슬롯으로 남깁니다.",
       refs: ["references/mode3-youth-football-news.md", DEAI],
       range: (v) => (/C|D/.test(v.kind || "") ? [1300, 1800] : [800, 1200]),
@@ -70,7 +85,13 @@
         { id: "quote", label: "감독 · 지도자 코멘트 (원문)", type: "textarea", rows: 3 },
       ],
     },
-    4: {
+    column: {
+      no: "05", tab: "축구칼럼", kind: "soon",
+      desc: "축구 칼럼 작성 기능을 준비하고 있습니다.",
+      fields: [],
+    },
+    insta: {
+      no: "06", skill: 4, kind: "writer",
       tab: "인스타 원고",
       desc: "인스타그램 게시물의 사진·이미지 속 글자·캡션을 읽어 분량을 맞춘 블로그·웹 원고로 옮깁니다.",
       refs: ["references/mode4-instagram-to-draft.md", VOICE, "references/mode3-youth-football-news.md", DEAI],
@@ -88,8 +109,18 @@
     },
   };
 
+  const ORDER = ["killer", "news", "lit", "film", "youth", "column", "insta"];
+  // 예전 버전(모드 번호 1~4)으로 저장된 값 옮기기
+  const LEGACY = { 1: "news", 2: "film", 3: "youth", 4: "insta" };
+  for (const [n, id] of Object.entries(LEGACY)) {
+    const old = store.get("form." + n, null);
+    if (old && !store.get("form." + id, null)) store.set("form." + id, old);
+  }
+  const fixMode = (m) => (MODES[m] ? m : LEGACY[m] || "news");
+
   /* ── 상태 ──────────────────────────────────────────────── */
-  let mode = store.get("mode", 1);
+  let mode = fixMode(store.get("mode", "news"));
+  const sm = () => MODES[mode].skill || 0; // 스킬 Mode 번호
   let images = []; // {name, mediaType, data(base64), url}
   // 제공사별 모델 목록. 첫 항목이 기본값. Gemini는 유료 전용 모델이 막히면 FREE_FALLBACK 으로 자동 재시도한다.
   const MODEL_OPTIONS = {
@@ -113,9 +144,10 @@
 
   /* ── 렌더링 ────────────────────────────────────────────── */
   function renderTabs() {
-    $("#modes").innerHTML = Object.entries(MODES).map(([k, m]) =>
-      `<button type="button" role="tab" data-mode="${k}" aria-selected="${+k === mode}"><b>0${k}</b>${m.tab}</button>`
-    ).join("");
+    $("#modes").innerHTML = ORDER.map(k => {
+      const m = MODES[k];
+      return `<button type="button" role="tab" data-mode="${k}" aria-selected="${k === mode}"><b>${m.no}</b>${m.tab}${m.kind === "soon" ? "<i>준비중</i>" : ""}</button>`;
+    }).join("");
   }
 
   function fieldHTML(f, values) {
@@ -135,9 +167,17 @@
     const m = MODES[mode];
     const values = store.get("form." + mode, {});
     $("#modeDesc").textContent = m.desc;
-    $("#form").innerHTML = m.fields.map(f =>
-      f.row ? `<div class="row">${f.row.map(x => fieldHTML(x, values)).join("")}</div>` : fieldHTML(f, values)
-    ).join("");
+    $("#form").innerHTML = m.kind === "killer" ? window.KillerUI.formHTML()
+      : m.kind === "soon" ? `<p class="soon">준비중</p>`
+      : m.fields.map(f =>
+        f.row ? `<div class="row">${f.row.map(x => fieldHTML(x, values)).join("")}</div>` : fieldHTML(f, values)
+      ).join("");
+    document.body.dataset.kind = m.kind;
+    $("#generate").textContent = m.kind === "killer" ? "AI 판별" : "원고 작성";
+    $("#generate").disabled = m.kind === "soon";
+    $("#copyPrompt").hidden = m.kind !== "writer";
+    $("#runAudit").textContent = m.kind === "killer" ? "판별" : "점검";
+    window.KillerUI.reset();
     images = [];
     renderThumbs();
   }
@@ -162,7 +202,7 @@
   function buildSystem() {
     const m = MODES[mode];
     const parts = [
-      "너는 아래 auto-editorial-writer 스킬을 그대로 따르는 원고 작성자다. 이번 요청의 모드는 Mode " + mode + "이다.",
+      "너는 아래 auto-editorial-writer 스킬을 그대로 따르는 원고 작성자다. 이번 요청의 모드는 Mode " + sm() + "이다.",
       "=== SKILL.md ===\n" + stripFrontmatter(SKILL["SKILL.md"] || ""),
       ...m.refs.map(r => `=== ${r} ===\n` + (SKILL[r] || "")),
       [
@@ -171,10 +211,10 @@
         "- 셸이 없으므로 스크립트를 실행하지 말고, 스킬의 점검표를 스스로 적용한 뒤 출력한다.",
         "- 자료에 링크(URL)만 있으면 그 페이지를 읽은 것처럼 쓰지 말고, 확인되지 않은 구체적 사실은 [확인 필요]로 남긴다.",
         "- 사용자가 준 자료나 검색으로 확인되지 않은 사실(날짜, 스코어, 인용, 수치)은 지어내지 말고 [확인 필요: 항목]으로 남긴다.",
-        mode === 1 ? "- 첫 줄에 제목 한 줄, 빈 줄, 이어서 소제목 없는 산문 본문을 쓴다." : "",
-        mode === 2 ? "- mode2 템플릿의 블로그 서식을 그대로 쓰되, 마크다운 기호(#, **)는 쓰지 않는다. 소제목은 그냥 한 줄로 쓴다." : "",
-        mode === 3 ? "- 본문 뒤에 '---' 한 줄을 두고 추천 헤드라인 3안, 부제 1안, 요약 리드박스(3줄)를 붙인다." : "",
-        mode === 4 ? "- 첨부 이미지를 직접 읽어 이미지 속 글자와 장면을 반영한다. 이미지가 없으면 캡션과 입력 글자만 근거로 쓴다." : "",
+        sm() === 1 ? "- 첫 줄에 제목 한 줄, 빈 줄, 이어서 소제목 없는 산문 본문을 쓴다." : "",
+        sm() === 2 ? "- mode2 템플릿의 블로그 서식을 그대로 쓰되, 마크다운 기호(#, **)는 쓰지 않는다. 소제목은 그냥 한 줄로 쓴다." : "",
+        sm() === 3 ? "- 본문 뒤에 '---' 한 줄을 두고 추천 헤드라인 3안, 부제 1안, 요약 리드박스(3줄)를 붙인다." : "",
+        sm() === 4 ? "- 첨부 이미지를 직접 읽어 이미지 속 글자와 장면을 반영한다. 이미지가 없으면 캡션과 입력 글자만 근거로 쓴다." : "",
       ].filter(Boolean).join("\n"),
     ];
     return parts.join("\n\n");
@@ -183,13 +223,13 @@
   function buildUser(v) {
     const m = MODES[mode];
     const [lo, hi] = m.range(v);
-    const lines = [`[Mode ${mode} · ${m.tab}] 원고를 작성해 줘.`, ""];
+    const lines = [`[Mode ${sm()} · ${m.tab}] 원고를 작성해 줘.`, ""];
     allFields(m).forEach(f => {
       if (f.type === "file") return;
       if (v[f.id]) lines.push(`${f.label.replace(/\s*\(.*?\)\s*/g, "")}: ${v[f.id]}`);
     });
-    if (mode === 2 && !v.rating) lines.push("평점: 원고 내용에 맞게 제안");
-    if (mode === 4 && images.length) lines.push(`첨부 이미지: ${images.length}장`);
+    if (sm() === 2 && !v.rating) lines.push("평점: 원고 내용에 맞게 제안");
+    if (sm() === 4 && images.length) lines.push(`첨부 이미지: ${images.length}장`);
     lines.push("", `목표 분량: ${lo.toLocaleString()}~${hi.toLocaleString()}자 (공백 포함)`);
     return lines.join("\n");
   }
@@ -199,7 +239,7 @@
     const content = images.map(i => ({ type: "image", source: { type: "base64", media_type: i.mediaType, data: i.data } }));
     content.push({ type: "text", text: user });
     const body = { model: settings.model || "claude-sonnet-5-5", max_tokens: 16000, system, messages: [{ role: "user", content }] };
-    if (settings.webSearch && (mode === 1 || mode === 2 || mode === 3))
+    if (settings.webSearch && (sm() === 1 || sm() === 2 || sm() === 3))
       body.tools = [{ type: "web_search_20250305", name: "web_search", max_uses: 5 }];
     const res = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
@@ -295,7 +335,7 @@
   function validate(v) {
     const miss = allFields(MODES[mode]).filter(f => f.required && !v[f.id]);
     if (miss.length) { status(`'${miss[0].label}'을(를) 입력하세요.`); return false; }
-    if (mode === 4 && !images.length && !v.caption && !v.ocr) { status("사진이나 캡션 중 하나는 있어야 합니다."); return false; }
+    if (sm() === 4 && !images.length && !v.caption && !v.ocr) { status("사진이나 캡션 중 하나는 있어야 합니다."); return false; }
     if (linkOnly(v.facts || v.notes || "")) linkWarning = true; else linkWarning = false;
     return true;
   }
@@ -305,6 +345,8 @@
   function linkOnly(t) { return /https?:\/\//.test(t) && t.replace(/https?:\/\/\S+/g, "").trim().length < 20; }
 
   async function generate() {
+    if (MODES[mode].kind === "killer") return window.KillerUI.run();
+    if (MODES[mode].kind !== "writer") return;
     const v = readForm();
     if (!validate(v)) return;
     if (!settings.apiKey) { status("API 키를 먼저 저장하세요."); openSettings(); return; }
@@ -329,6 +371,7 @@
   }
 
   async function copyPrompt() {
+    if (MODES[mode].kind !== "writer") return;
     const v = readForm();
     if (!validate(v)) return;
     const text = buildSystem() + "\n\n=== 요청 ===\n" + buildUser(v);
@@ -337,9 +380,11 @@
   }
 
   function runAudit() {
+    if (MODES[mode].kind === "killer") return window.KillerUI.run();
+    if (MODES[mode].kind !== "writer") return;
     const text = $("#output").value;
     const range = MODES[mode].range(readForm());
-    const res = window.auditManuscript(text, mode, { range });
+    const res = window.auditManuscript(text, sm(), { range });
     $("#audit").innerHTML = res.map(r => `<li class="${r.level}"><b>${r.level}</b><span>${escapeHTML(r.msg)}</span></li>`).join("");
   }
 
@@ -357,7 +402,7 @@
     const text = $("#output").value;
     if (!text.trim()) return status("저장할 원고가 없습니다.");
     const d = new Date().toISOString().slice(0, 10);
-    const name = `${d}_mode${mode}_${firstLine().replace(/[\\/:*?"<>|]/g, "").trim()}.txt`;
+    const name = `${d}_${MODES[mode].no}${MODES[mode].tab}_${firstLine().replace(/[\\/:*?"<>|]/g, "").trim()}.txt`;
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
     a.download = name; a.click();
@@ -379,7 +424,8 @@
     $("#vaultList").innerHTML = list.map(it => {
       const d = new Date(it.id);
       const ds = `${d.getMonth() + 1}.${String(d.getDate()).padStart(2, "0")}`;
-      return `<li><button type="button" data-open="${it.id}"><time>${ds}</time>0${it.mode} · ${escapeHTML(it.title)}</button><button type="button" data-del="${it.id}" aria-label="삭제">×</button></li>`;
+      const im = MODES[fixMode(it.mode)];
+      return `<li><button type="button" data-open="${it.id}"><time>${ds}</time>${im.no} · ${escapeHTML(it.title)}</button><button type="button" data-del="${it.id}" aria-label="삭제">×</button></li>`;
     }).join("");
   }
 
@@ -432,14 +478,14 @@
   /* ── 이벤트 ────────────────────────────────────────────── */
   $("#modes").addEventListener("click", e => {
     const b = e.target.closest("[data-mode]"); if (!b) return;
-    mode = +b.dataset.mode; store.set("mode", mode);
+    mode = b.dataset.mode; store.set("mode", mode);
     renderTabs(); renderForm(); $("#audit").innerHTML = "";
   });
   $("#form").addEventListener("input", e => {
-    if (e.target.type === "file") return;
+    if (e.target.type === "file" || MODES[mode].kind !== "writer") return;
     store.set("form." + mode, readForm());
   });
-  $("#form").addEventListener("change", e => { if (e.target.type === "file") loadImages(e.target.files); });
+  $("#form").addEventListener("change", e => { if (e.target.name === "images") loadImages(e.target.files); });
   $("#generate").addEventListener("click", generate);
   $("#copyPrompt").addEventListener("click", copyPrompt);
   $("#runAudit").addEventListener("click", runAudit);
@@ -452,7 +498,7 @@
     const list = store.get("vault", []);
     if (o) {
       const it = list.find(x => x.id === +o.dataset.open);
-      if (it) { mode = it.mode; store.set("mode", mode); renderTabs(); renderForm(); $("#output").value = it.text; updateCount(); runAudit(); }
+      if (it) { mode = fixMode(it.mode); store.set("mode", mode); renderTabs(); renderForm(); $("#output").value = it.text; updateCount(); runAudit(); }
     }
     if (d) { store.set("vault", list.filter(x => x.id !== +d.dataset.del)); renderVault(); }
   });
@@ -471,6 +517,14 @@
     const p = e.target.value;
     fillModels(p, (MODEL_OPTIONS[p] || [])[0]?.[0] || "");
   });
+
+  // AI킬러 모듈과 공유: 다른 탭에서 쓴 원고를 바로 판별
+  $("#toKiller").addEventListener("click", () => {
+    mode = "killer"; store.set("mode", mode);
+    renderTabs(); renderForm(); $("#audit").innerHTML = ""; updateCount();
+    window.KillerUI.run();
+  });
+  window.LCW = { status, escapeHTML, updateCount, saveDraft: () => store.set("draft", $("#output").value) };
 
   /* ── 시작 ──────────────────────────────────────────────── */
   renderTabs(); renderForm(); renderVault();

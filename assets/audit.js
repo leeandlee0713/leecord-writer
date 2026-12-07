@@ -1,5 +1,5 @@
-/* 원고 점검기 — skill/auto-editorial-writer/scripts/manuscript_audit.py 의 규칙을 브라우저용으로 옮긴 것.
-   규칙을 바꿀 때는 파이썬 스크립트와 이 파일을 함께 고치세요. */
+/* 원고 점검기 v5 — skill/auto-editorial-writer/scripts/manuscript_audit.py 의 규칙을 브라우저용으로 옮긴 것.
+   규칙을 바꿀 때는 파이썬 스크립트와 이 파일을 함께 고치세요. (mode 는 스킬 Mode 번호 1~4) */
 (function () {
   const MODE1_TRANSLATIONESE = [
     [/을\s*통해|를\s*통해/, "번역투 '~를 통해' → '~로/에서' 또는 동사로 바로 연결"],
@@ -8,20 +8,55 @@
     [/되어지|보여지|만들어지/, "이중 피동 → 단일 피동이나 능동으로"],
   ];
 
+  const HIGH_RISK_EDITORIAL_COLLOCATIONS = [
+    "근간을\\s*흔들", "취지를\\s*무색", "신뢰의\\s*훼손|신뢰를\\s*저해", "훼손을\\s*초래", "갈등을\\s*심화",
+    "심각한\\s*우려를\\s*자아", "면밀히\\s*살펴볼\\s*필요", "새로운\\s*지평을\\s*열", "중대한\\s*기로에\\s*서",
+    "실제\\s*사건들을\\s*돌아보면", "바다\\s*건너\\s*사정도\\s*다르지\\s*않다",
+  ];
+
+  const SOFTENING_HEDGES = [
+    [/에\s*가깝다/, "미세 완충어('~에 가깝다') → 직접 단정 권장"],
+    [/일\s*뿐이다|을\s*뿐이다|ㄹ\s*뿐이다/, "미세 완충어('~뿐이다') → 직설적 서술 권장"],
+    [/점은\s*분명하다|것은\s*분명하다/, "미세 완충어('~분명하다') → 삭제 또는 직접 주장 권장"],
+    [/동시에\s+.+?도\s*함께/, "교과서식 양쪽 균형구('동시에 ~도 함께')"],
+  ];
+
+  const RULE_OF_THREES = [
+    [/[가-힣]+도\s+[가-힣]+도\s+[가-힣]+도/, "3단 나열('A도 B도 C도') → 1~2개로 축소 권장"],
+    [/[가-힣]+(?:과|와)\s+[가-힣\s]{1,12},\s*[가-힣\s]{2,15}(?:이|가|을|를|의|에|로)/, "3항목 명사 나열('A와 B, C') 의심 → 1~2개로 축소 권장"],
+  ];
+
+  const DEFENSIVE_HEDGING = [
+    [/하자는\s*이야기가\s*아니다|하자는\s*뜻이\s*아니다|하자는\s*말이\s*아니다/, "방어적 선제 해명 → 삭제 권장"],
+    [/까지\s*나무랄\s*수는\s*없다|을\s*부정하는\s*것은\s*아니다|를\s*부정하는\s*것은\s*아니다/, "방어적 선제 해명 → 삭제 권장"],
+    [/그렇다고\s+.+?끝낼\s*일도\s*아니다|문제는\s*그다음이다/, "교과서식 모범 토론 전환구"],
+  ];
+
+  const APHORISM = [
+    [/일\s*수는\s*있어도\s+.+?(?:은|는)\s*못\s*된다/, "대구형 경구"],
+    [/출발선과\s+.+?도착점은\s*다르다/, "대구형 경구"],
+    [/(?:은|는)\s*쉽다\.\s*.+?어려울\s*뿐이다/, "대구형 경구 결말"],
+  ];
+
   const COMMON_CLICHES = [
     [/단순한\s+.+?(?:이|가)\s*아니라/, "AI식 부정 대구('단순한 A가 아니라 B')"],
     [/오늘날\s+현대\s*사회에서|급변하는\s+시대에|디지털\s*전환의\s*물결/, "교과서식 AI 서론 상투어"],
     [/결론적으로|요약하자면|시사하는\s*바가\s*크다|앞으로의\s*행보가\s*기대된다|귀추가\s*주목된다/, "AI식 결론 상투어"],
   ];
 
-  const POLITE = /(?:해요|예요|이에요|습니다|군요|네요|까요)[.?!]?(?:\s|$)/;
+  const CONNECTOR_START = /^(?:그러나|하지만|한편|반면|이처럼|결국|즉|또한|따라서|더불어|나아가)(?:\s|,)/;
+  const POLITE = /(?:해요|예요|이에요|습니다|ㅂ니다|군요|네요|까요)[.?!]?(?:\s|$)/;
   const EMOJI = /[\u{1F300}-\u{1FAFF}☀-➿]/u;
 
   function sentences(text) {
-    return text.replace(/\s+/g, " ").trim().split(/(?<=[.?!])\s+/).filter(s => s.trim().length >= 5);
+    return text.replace(/\s+/g, " ").trim().split(/(?<=[.?!])\s+/).map(s => s.trim()).filter(s => s.length >= 3);
   }
   function stripQuotes(text) {
     return text.replace(/"[^"]*"/g, "").replace(/“[^”]*”/g, "");
+  }
+  function pstdev(xs) {
+    const m = xs.reduce((a, b) => a + b, 0) / xs.length;
+    return Math.sqrt(xs.reduce((a, b) => a + (b - m) ** 2, 0) / xs.length);
   }
 
   /** @returns {{level:'FAIL'|'WARN'|'INFO'|'PASS', msg:string}[]} */
@@ -30,6 +65,7 @@
     const out = [];
     const add = (level, msg) => out.push({ level, msg });
     const sents = sentences(text);
+    const paras = text.trim().split(/\n\s*\n/).map(p => p.trim()).filter(p => p.length >= 10);
     const unq = stripQuotes(text);
 
     if (!text.trim()) return [{ level: "INFO", msg: "점검할 원고가 없습니다." }];
@@ -49,9 +85,45 @@
     if (mode === 1) {
       if (sents.length) {
         const ratio = sents.filter(s => s.includes(",")).length / sents.length;
-        if (ratio > 0.35) add("WARN", `쉼표가 든 문장 비율 ${Math.round(ratio * 100)}% (권장 35% 이하).`);
+        if (ratio > 0.30) add("WARN", `쉼표가 든 문장 비율 ${Math.round(ratio * 100)}% (v5 권장 30% 이하).`);
+
+        const lens = sents.map(s => s.length);
+        if (lens.length >= 6) {
+          const sd = pstdev(lens);
+          if (sd < 18) add("WARN", `문장 길이 표준편차가 낮습니다 (${sd.toFixed(1)}자, 권장 18자 이상).`);
+        }
+        for (let i = 0; i < lens.length - 2; i++) {
+          if (lens[i] <= 25 && lens[i + 1] <= 25 && lens[i + 2] <= 25) {
+            add("WARN", "25자 이하 짧은 문장이 3회 연속 이어졌습니다 (AI 리듬 조작 패턴).");
+            break;
+          }
+        }
+        const conn = sents.filter(s => CONNECTOR_START.test(s)).length;
+        if (conn > 1) add("WARN", `문두 논리 접속사가 ${conn}회 쓰였습니다 (v5 기준 0~1회).`);
+        const last = sents[sents.length - 1];
+        if (last.endsWith("?") || /아닐까[.?!]?$/.test(last))
+          add("WARN", "결말이 수사 의문문('~아닐까?')으로 끝납니다. 관찰형 평서문 마무리를 권장합니다.");
       }
+
+      for (const m of text.matchAll(/\(([^)]{20,})\)/g)) {
+        if (m[1].trim().endsWith("다"))
+          add("WARN", `괄호 안 20자 이상 완성형 격언·일반론: '(${m[1].slice(0, 24)}...)' → 짧은 혼잣말·보충으로 축소 권장`);
+      }
+
+      if (paras.length >= 3) {
+        const pl = paras.map(p => p.length);
+        const mx = Math.max(...pl), mn = Math.min(...pl);
+        if (mn > 0 && mx / mn < 2.2) add("WARN", `문단 비대칭 비율이 낮습니다 (최장 ${mx}자 / 최단 ${mn}자).`);
+      }
+
+      if (text.includes("물론")) add("WARN", "Mode 1 v5에서는 방어적 '물론 ~' 양보 구문 삭제를 권장합니다.");
+      [RULE_OF_THREES, SOFTENING_HEDGES, DEFENSIVE_HEDGING, APHORISM].forEach(list =>
+        list.forEach(([re, msg]) => { if (re.test(text)) add("WARN", msg); }));
+      HIGH_RISK_EDITORIAL_COLLOCATIONS.forEach(p => {
+        if (new RegExp(p).test(text)) add("WARN", `고위험 AI 사설 연어·전환구('${p.replace(/\\s\*/g, " ")}')`);
+      });
       MODE1_TRANSLATIONESE.forEach(([re, msg]) => { if (re.test(text)) add("WARN", msg); });
+
       if (/(^|\n)#{1,6}\s+/.test(text)) add("FAIL", "마크다운 소제목(#)이 있습니다. Mode 1은 순수 산문입니다.");
       if (text.includes("**")) add("FAIL", "볼드(**) 강조가 있습니다.");
       if (text.includes("—")) add("WARN", "줄표(—)가 있습니다.");
@@ -60,8 +132,8 @@
 
     if (mode === 2) {
       if (!text.includes("평점")) add("WARN", "말미의 '평점 / x / 5' 블록이 없습니다.");
-      if (!/<[^<>\n]+>/.test(text)) add("WARN", "작품명 표기(<작품명>)가 보이지 않습니다.");
-      if (!/'[^'\n]{1,20}'/.test(text)) add("WARN", "핵심 개념 작은따옴표 강조가 보이지 않습니다.");
+      if (!(text.includes("<") && text.includes(">"))) add("WARN", "작품명 표기(<작품명>)가 보이지 않습니다.");
+      if (!/'[^']{1,20}'/.test(text)) add("WARN", "핵심 개념 작은따옴표 강조가 보이지 않습니다.");
       if (!(text.includes("물론") && (text.includes("그러나") || text.includes("하지만"))))
         add("WARN", "'물론 ~ 그러나/하지만' 양보·전환 구조가 보이지 않습니다.");
     }
