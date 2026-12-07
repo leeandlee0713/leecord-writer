@@ -58,6 +58,31 @@ COMMON_CLICHES = [
     (r"결론적으로|요약하자면|시사하는\s*바가\s*크다|앞으로의\s*행보가\s*기대된다|귀추가\s*주목된다", "AI 상투적 결론 클리셰 발견"),
 ]
 
+MODE5_WATERMARKS = [
+    (r"피식\s*웃", "피식 웃었다"),
+    (r"씁쓸한\s*미소", "씁쓸한 미소"),
+    (r"입꼬리가\s*(?:미세하게|살짝|삐딱하게)?\s*(?:올라갔|말려|비틀)", "입꼬리가 올라갔다/말렸다"),
+    (r"눈빛이\s*(?:흔들렸|차갑게\s*식었|깊어졌)", "눈빛이 흔들렸다/식었다"),
+    (r"서늘한\s*살기", "서늘한 살기"),
+    (r"믿을\s*수\s*없다는\s*듯\s*눈을\s*크게", "믿을 수 없다는 듯 눈을 크게"),
+    (r"순간,\s*정적이\s*흘렀", "순간, 정적이 흘렀다"),
+    (r"차가운\s*공기가\s*감돌", "차가운 공기가 감돌았다"),
+    (r"심장이\s*(?:쿵|격렬하게|미친\s*듯이)", "심장이 쿵/격렬하게"),
+    (r"가느다란\s*한숨", "가느다란 한숨"),
+    (r"전율이\s*등줄기", "전율이 등줄기를"),
+    (r"상황은\s*걷잡을\s*수\s*없이", "상황은 걷잡을 수 없이"),
+    (r"오존\s*냄새", "오존 냄새"),
+    (r"시간이\s*멈춘\s*듯", "시간이 멈춘 듯"),
+]
+
+MODE5_REPORTESE = [
+    (r"중요한\s*것은", "소설 내 보고서식 구문('중요한 것은') → 장면·감각 묘사로 대체"),
+    (r"문제는\s+.+?(?:다는\s*데|다는\s*점)", "소설 내 보고서식 구문('문제는 ~다는 점/데') → 행동·사건으로 대체"),
+    (r"아무런\s*영향도\s*주지\s*못했다", "행동 대신 요약 해설('아무런 영향도 주지 못했다')"),
+    (r"그것은\s*단순한", "AI식 요약 도입('그것은 단순한 ~')"),
+    (r"되어지|보여지|만들어지|되어졌|보여졌|만들어졌", "이중 피동('~되어지다/보여지다/만들어지다') → 단일 피동이나 능동으로"),
+]
+
 CONNECTOR_START_RE = re.compile(
     r"^(?:그러나|하지만|한편|반면|이처럼|결국|즉|또한|따라서|더불어|나아가)(?:\s|,)"
 )
@@ -72,14 +97,19 @@ def split_sentences(text: str) -> list[str]:
 
 
 def strip_quotes(text: str) -> str:
-    return re.sub(r'"[^"]*"', "", text)
+    text = re.sub(r'"[^"]*"', "", text)
+    text = re.sub(r"“[^”]*”", "", text)
+    text = re.sub(r"「[^」]*」", "", text)
+    return text
 
 
-def audit_text(text: str, mode: int) -> list[tuple[str, str]]:
+def audit_text(text: str, mode: int, style: str = "") -> list[tuple[str, str]]:
     findings: list[tuple[str, str]] = []
     sentences = split_sentences(text)
     paragraphs = [p.strip() for p in re.split(r"\n\s*\n", text.strip()) if len(p.strip()) >= 10]
     unquoted = strip_quotes(text)
+    unq_body = re.sub(r"^\s*[^\n.?!。」』\"”']{1,60}\n\s*\n", "", unquoted) if mode == 5 else unquoted
+    unq_sentences = split_sentences(unq_body)
 
     # 웹사이트 검증 설정 유지: 응답이 잘려 문장 중간에서 끝난 원고는 FAIL (assets/audit.js 와 동일)
     stripped = text.strip()
@@ -94,8 +124,9 @@ def audit_text(text: str, mode: int) -> list[tuple[str, str]]:
         if "!" in unquoted:
             findings.append(("WARN", "Lee.cord 규칙 위반: 인용문 밖에 느낌표(!)가 포함되어 있습니다."))
 
+    cliche_target = unquoted if mode == 5 else text
     for pattern, msg in COMMON_CLICHES:
-        if re.search(pattern, text):
+        if re.search(pattern, cliche_target):
             findings.append(("FAIL", msg))
 
     if mode == 1:
@@ -187,13 +218,117 @@ def audit_text(text: str, mode: int) -> list[tuple[str, str]]:
         if not ("물론" in text and ("그러나" in text or "하지만" in text)):
             findings.append(("WARN", "Lee.cord식 양보·전환 구조('물론 ~ 그러나/하지만')가 감지되지 않았습니다."))
 
+    if mode == 5:
+        style_str = str(style or "")
+        # 1. 마크다운·이모지·메타 라벨 오염
+        if re.search(r"(^|\n)#{1,6}\s+", text):
+            findings.append(("FAIL", "마크다운 소제목(#)이 있습니다. 소설 원고는 순수 산문으로 작성합니다."))
+        if "**" in text:
+            findings.append(("FAIL", "볼드(**) 강조가 있습니다."))
+        if re.search(r"(^|\n)\s*[-•]\s+|(^|\n)\s*\*\s+(?!\*)", text):
+            findings.append(("FAIL", "글머리표 목록이 있습니다."))
+        if EMOJI_RE.search(text):
+            findings.append(("FAIL", "이모지가 들어 있습니다."))
+        if re.search(r"(^|\n)\s*(?:작가의\s*말|등장인물|줄거리\s*요약|시놉시스)\s*[:：]", text):
+            findings.append(("FAIL", "본문 외 AI 메타 라벨(작가의 말/등장인물/줄거리 요약/시놉시스)이 포함되어 있습니다."))
+
+        # 2. AI 소설 S1 워터마크 상투어
+        wm_kinds = 0
+        wm_total = 0
+        wm_found = []
+        for pattern, label in MODE5_WATERMARKS:
+            hits = re.findall(pattern, unquoted)
+            if hits:
+                wm_kinds += 1
+                wm_total += len(hits)
+                wm_found.append(f"{label}({len(hits)})")
+        if wm_kinds >= 3 or wm_total >= 4:
+            findings.append((
+                "FAIL",
+                f"AI 소설 워터마크 상투어가 다수 감지되었습니다 ({wm_kinds}종 · 총 {wm_total}회: {', '.join(wm_found[:5])}).",
+            ))
+        elif wm_total >= 1:
+            findings.append((
+                "WARN",
+                f"AI 소설 워터마크 표현 감지 ({', '.join(wm_found)}) → 구체적 신체 반응·행동으로 교체 권장.",
+            ))
+
+        # 3. 소설 보고서체·번역투
+        for pattern, msg in MODE5_REPORTESE:
+            if re.search(pattern, unquoted):
+                findings.append(("WARN", msg))
+        helpless = len(re.findall(r"하지\s*않을\s*수\s*없었다|할\s*수밖에\s*없었다", unquoted))
+        if helpless >= 2:
+            findings.append(("WARN", f"번역투 당위 표현('~하지 않을 수 없었다/~할 수밖에 없었다')이 {helpless}회 쓰였습니다."))
+
+        # 4. 영미식 대사-지문 붙임
+        inline_tag = len(re.findall(
+            r'["”」]\s+[가-힣]{1,12}(?:이|가|은|는)?\s*(?:말했다|물었다|소리쳤다|중얼거렸다|속삭였다|대답했다|웃었다)',
+            text,
+        ))
+        if inline_tag >= 2:
+            findings.append(("WARN", f"영미식 대사-지문 붙임이 {inline_tag}회 있습니다. 한국 소설 문법에 맞게 대사와 지문을 줄바꿈으로 분리하세요."))
+
+        # 5. 연결어미 뒤 기계적 쉼표·과다 쉼표
+        conn_comma = len(re.findall(r"[가-힣](?:고|며|지만|는데|면서),\s", unquoted))
+        if conn_comma >= 3:
+            findings.append(("WARN", f"연결어미 뒤 기계적 쉼표('-고,/-며,/-지만,')가 {conn_comma}회 쓰였습니다."))
+        if unq_sentences:
+            c_ratio = sum(1 for s in unq_sentences if "," in s) / len(unq_sentences)
+            c_limit = 0.55 if "고전" in style_str else 0.45
+            if c_ratio > c_limit:
+                findings.append(("WARN", f"지문 쉼표 포함 문장 비율 {round(c_ratio * 100)}% (권장 {round(c_limit * 100)}% 이하)."))
+
+        # 6. 지문 문두 접속사 과다
+        if unq_sentences:
+            conn_cnt = sum(1 for s in unq_sentences if CONNECTOR_START_RE.match(s))
+            if conn_cnt >= 3:
+                findings.append(("WARN", f"지문 문두 논리 접속사가 {conn_cnt}회 쓰였습니다 (2회 이하 권장)."))
+
+        # 7. 지문 리듬 단조로움
+        if unq_sentences:
+            lens = [len(s) for s in unq_sentences]
+            if len(lens) >= 8:
+                sd = statistics.pstdev(lens)
+                if sd < 12.0:
+                    findings.append(("WARN", f"지문 문장 길이 표준편차가 낮습니다 ({sd:.1f}자, 권장 12자 이상)."))
+            short_run = 4 if ("라이트노벨" in style_str or "하드보일드" in style_str) else 3
+            for i in range(len(lens) - short_run + 1):
+                if all(x <= 25 for x in lens[i:i + short_run]):
+                    findings.append(("WARN", f"25자 이하 짧은 지문이 {short_run}회 이상 연속되었습니다 (단조로운 단문 리듬 주의)."))
+                    break
+
+        # 8. 에세이 성찰 부사 과밀 및 AI 예고편 결말
+        adv_count = len(re.findall(r"(?:어쩌면|비로소|천천히|조용히|문득)", unquoted))
+        if adv_count >= 3 and (adv_count * 1000 / max(len(unquoted), 1)) >= 4:
+            findings.append(("WARN", f"에세이형 성찰·감정 부사(어쩌면/비로소/천천히/조용히/문득) 밀도가 높습니다 ({adv_count}회)."))
+        if sentences:
+            last_sent = sentences[-1]
+            if re.search(r"(?:모든\s*것의\s*시작이었다|아직\s*알지\s*못했다|이제\s*막\s*시작되었을\s*뿐)", last_sent):
+                findings.append(("WARN", "결말이 AI 예고편 상투어('모든 것의 시작이었다/아직 알지 못했다')로 끝납니다."))
+
+        # 9. 스타일별 특화 점검
+        if "라이트노벨" in style_str:
+            brick = [p for p in paragraphs if not re.match(r'^["“「]', p) and len(p) > 260]
+            if brick:
+                findings.append(("WARN", f"라이트노벨·웹소설 스타일에 260자 넘는 장문 지문 블록이 {len(brick)}곳 있습니다 (1~3줄 호흡 권장)."))
+            dlg_count = len(re.findall(r'["“「][^"”」\n]{1,300}["”」]', text))
+            if dlg_count < 2:
+                findings.append(("WARN", "라이트노벨·웹소설 스타일에 대화문이 2회 미만입니다."))
+        if "순문학" in style_str or "하드보일드" in style_str:
+            bang = unquoted.count("!")
+            if bang >= 2:
+                tag = "순문학" if "순문학" in style_str else "하드보일드"
+                findings.append(("WARN", f"{tag} 지문(대사 밖)에 느낌표(!)가 {bang}회 쓰였습니다."))
+
+    end_check_sents = unq_sentences if mode == 5 else sentences
     endings = []
-    for s in sentences:
+    for s in end_check_sents:
         m = re.search(r"([가-힣]{2,3})[.?!]$", s.strip())
         endings.append(m.group(1) if m else "")
     for i in range(len(endings) - 2):
         if endings[i] and endings[i] == endings[i + 1] == endings[i + 2]:
-            findings.append(("WARN", f"동일 종결어미('{endings[i]}')가 3문장 이상 연속 반복되었습니다."))
+            findings.append(("WARN", f"같은 종결어미('{endings[i]}')가 3문장 이상 연속 반복되었습니다."))
             break
 
     return findings
@@ -201,7 +336,8 @@ def audit_text(text: str, mode: int) -> list[tuple[str, str]]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Audit Korean manuscript for v5 forensic anti-AI & Lee.cord rules.")
-    parser.add_argument("--mode", type=int, choices=[1, 2, 3, 4], default=1)
+    parser.add_argument("--mode", type=int, choices=[1, 2, 3, 4, 5], default=1)
+    parser.add_argument("--style", default="", help="Optional Mode 5 writing style label")
     parser.add_argument("file", help="Path to draft text/markdown file")
     args = parser.parse_args()
 
@@ -211,7 +347,7 @@ def main() -> int:
         return 1
 
     text = path.read_text(encoding="utf-8", errors="ignore")
-    findings = audit_text(text, args.mode)
+    findings = audit_text(text, args.mode, style=args.style)
     print(f"=== Manuscript Audit v5 (Mode {args.mode}): {path.name} ({len(text)} chars) ===")
     if not findings:
         print("[PASS] Passed v5 forensic anti-AI and Lee.cord rules.")

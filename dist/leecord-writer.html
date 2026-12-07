@@ -163,6 +163,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .vault li button:first-child:hover { text-decoration: underline; }
 .vault time { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); margin-right: 0.6rem; }
 
+/* ── style profile preview (02 문학) ─── */
+.style-card { margin: 0 0 1.25rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--line); font-size: 0.82rem; }
+.style-card summary { cursor: pointer; color: var(--muted); font-family: var(--mono); font-size: 0.75rem; padding: 0.25rem 0; }
+.style-card summary:hover { color: var(--ink); }
+.style-card-body { margin: 0.55rem 0 0.2rem; display: grid; gap: 0.45rem; }
+.style-card-body dt { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
+.style-card-body dd { margin: 0; color: var(--ink); line-height: 1.5; }
+
 /* ── settings dialog ────────────────── */
 dialog {
   border: 1px solid var(--ink); background: var(--bg); color: var(--ink);
@@ -297,18 +305,35 @@ body[data-kind="killer"] #toKiller, body[data-kind="soon"] #toKiller { display: 
   <script>
 /* 자동 생성 파일 — 직접 고치지 말고 skill/ 폴더를 고친 뒤 tools/build.py 를 실행하세요. */
 window.SKILL = {
- "SKILL.md": "---\nname: auto-editorial-writer\ndescription: Multi-mode Korean editorial manuscript automation skill compatible with Claude, ChatGPT, Codex, and Gemini, calibrated to the user's Lee.cord voice and empirically verified v5 anti-AI-detection (GPT Killer + Opus 5.5 forensic) rules. Routes and writes publication-ready manuscripts across four modes - (1) politics and current-affairs commentary fusing Cha Byung-jik's humanist prose with Lee.cord's voice using the v5 human-signal pipeline, (2) film criticism combining Lee Dong-jin's Piarchia logical architecture and metaphors with Lee.cord's exact blog voice and format, (3) reference-based youth football team news articles, and (4) Instagram link visual/text recognition to context-matched editorial drafts. Use whenever the user asks to write a column, film review, youth football article, or Instagram-based blog/web manuscript.\n---\n\n# auto-editorial-writer\n\nGenerate publication-ready Korean manuscripts across four distinct editorial modes calibrated to the user's `Lee.cord` writing style. Compatible with Claude (Code, Cowork, Web), ChatGPT (Web, Projects, Custom GPTs), OpenAI Codex, and Gemini.\n\n## When to Use\n\n- The user wants a politics or current-affairs column fusing Cha Byung-jik's calm prose with Lee.cord's structural perspective, calibrated to the v5 forensic anti-AI-detection benchmark.\n- The user wants a film review combining Lee Dong-jin's Piarchia analytical structure and metaphors with Lee.cord's authentic blog voice and template.\n- The user provides a youth football team topic (player advancement, tournament victory, next-season outlook, coach preparation) and wants a reference-grounded news article.\n- The user shares an Instagram post URL (or screenshots) and wants the images, overlaid text, and caption turned into an appropriately scaled article or blog post.\n\n## Mode Routing\n\nInspect the user's request and select one primary mode before drafting. Load only the reference files needed for that mode.\n\n| Mode | Trigger Signals | Required References |\n| --- | --- | --- |\n| Mode 1: Politics and Current Affairs (Cha Byung-jik x Lee.cord v5 Forensic) | 정치, 시사, 사회 논평, 칼럼, 차병직, Lee.cord 논평 | `references/mode1-cha-byung-jik-leecord.md`, `references/leecord-voice.md`, `references/de-ai-patterns.md` |\n| Mode 2: Film Criticism (Lee Dong-jin x Lee.cord) | 영화 평론, 영화 리뷰, 이동진, 파이아키아, Lee.cord 영화 리뷰 | `references/mode2-film-criticism-leecord.md`, `references/leecord-voice.md`, `references/de-ai-patterns.md` |\n| Mode 3: Youth Football News | 유소년, 청소년 축구, FC대구 등 팀 소식, 진학, 우승, 시즌 전망, 감독 인터뷰 | `references/mode3-youth-football-news.md`, `references/de-ai-patterns.md` |\n| Mode 4: Instagram-to-Draft | 인스타그램 링크(`instagram.com/p/...`, `/reel/...`), 인스타 사진/카드뉴스 원고화 | `references/mode4-instagram-to-draft.md`, `references/leecord-voice.md`, `references/de-ai-patterns.md` |\n\n## Universal Execution Workflow\n\n### Step 1: Anchor in One Primary Real-World Case or User Seed\n\nNever open with abstract generalizations or pack uniform statistics across 3 separate cases.\n\n1. For Mode 1 (Current Affairs), pack concrete details densely into Paragraph 1 from **one real article or scene** (date, time, ages, quotes, comment-section reaction) as if writing with the article open beside you. Leave later comparative mentions brief and stat-light.\n2. For Mode 2 (Film Criticism), verify director, writer, release date, runtime, key scenes, and cast names before drafting.\n3. For Mode 3 (Youth Football), verify official team names, tournament names, dates, and public facts via web search. Never invent scores or direct quotes.\n4. For Mode 4 (Instagram), follow `references/mode4-instagram-to-draft.md` to extract images, overlaid text, and caption first.\n\n### Step 2: Draft Using the Mode Blueprint\n\nApply the exact structure, formatting rules, and voice blend defined in the selected mode reference:\n\n- **Mode 1 (v5 Forensic Anti-AI Pipeline)**: Follow `references/mode1-cha-byung-jik-leecord.md`:\n  - **Amplify verified human signals**: dense info-packed Paragraph 1, blunt emotional Korean vocabulary (`피가 거꾸로 솟는`, `때려죽인`, `싸잡아`), Lee.cord's `'개념' 조사` spacing, natural phrase repetition (do not over-polish with synonyms), bold direct stances, and an observation-based closing that returns to Paragraph 1.\n  - **Eliminate remaining AI tells**: zero 3-item noun enumerations (`A도 B도 C도`, `A와 B, C`), zero aphoristic/generalizing parentheticals (`(결국 ~하는 사람들이다)`), zero edge-softening hedges (`~에 가깝다`, `~일 뿐이다`, `점은 분명하다`, `동시에 ~도 함께`), zero 3-consecutive-short-sentence rhythm tricks, zero blueprint-neat 1-role-per-paragraph symmetry, zero rhetorical-question endings (`~아닐까?`), and 0 to 1 sentence-initial logical connectors.\n- **Mode 2**: Combine Lee Dong-jin's analytical spine with Lee.cord's exact blog voice and format (`*스포일러 포함`, metadata block, `<작품명>`, `'개념' 조사`, short noun-phrase subheadings, `평점 x / 5`).\n- **Mode 3**: Mark missing field details with explicit `[확인 필요]` or `[감독 코멘트 보완 필요]` slots.\n- **Mode 4**: Calibrate length strictly to source density (450 to 750 chars for single-photo briefs; 1,000 to 1,600 chars for carousel/card-news posts).\n\n### Step 3: Run the Quality and Forensic Audit\n\nRun `python3 scripts/manuscript_audit.py --mode <1-4> <draft.txt>` when shell access is available, or verify manually. Fix all `FAIL` findings and Mode 1 v5 forensic warnings before outputting.\n\n## Gotchas\n\n- Never use parentheses `(...)` for polished universal maxims; in Lee.cord's real writing, parentheses hold short dry asides or factual clarifications only.\n- Never list 3 nouns in a row (`A도 B도 C도` or `A와 B, C`); cap enumerations at 1 or 2 concrete items.\n- Do not soften sharp arguments with `~에 가깝다`, `~일 뿐이다`, `분명하다`, or `동시에 ~도 함께`.\n- Lee.cord NEVER uses polite endings (`~해요`, `~습니다`), emojis, exclamation marks (`!`), or casual internet slang in reviews or columns.\n",
+ "SKILL.md": "---\nname: auto-editorial-writer\ndescription: Multi-mode Korean editorial and literary manuscript automation skill compatible with Claude, ChatGPT, Codex, and Gemini, calibrated to the user's Lee.cord voice (non-fiction/reviews) and empirically verified v5 anti-AI-detection (GPT Killer + Opus 5.5 forensic) rules. Routes and writes publication-ready manuscripts across five modes - (1) politics and current-affairs commentary fusing Cha Byung-jik's humanist prose with Lee.cord's voice using the v5 human-signal pipeline, (2) film criticism combining Lee Dong-jin's Piarchia logical architecture and metaphors with Lee.cord's exact blog voice and format, (3) reference-based youth football team news articles, (4) Instagram link visual/text recognition to context-matched editorial drafts, and (5) multi-style, multi-genre anti-AI fiction and literary manuscript writing grounded in collected literary craft references. Use whenever the user asks to write a column, film review, youth football article, Instagram-based blog/web manuscript, or fiction/novel across any style and genre.\n---\n\n# auto-editorial-writer\n\nGenerate publication-ready Korean manuscripts across five distinct editorial and literary modes. Modes 1, 2, and 4 are calibrated to the user's `Lee.cord` voice; Mode 5 dynamically fuses collected literary style references and genre craft without non-fiction voice bleed. Compatible with Claude (Code, Cowork, Web), ChatGPT (Web, Projects, Custom GPTs), OpenAI Codex, and Gemini.\n\n## When to Use\n\n- The user wants a politics or current-affairs column fusing Cha Byung-jik's calm prose with Lee.cord's structural perspective, calibrated to the v5 forensic anti-AI-detection benchmark.\n- The user wants a film review combining Lee Dong-jin's Piarchia analytical structure and metaphors with Lee.cord's authentic blog voice and template.\n- The user provides a youth football team topic (player advancement, tournament victory, next-season outlook, coach preparation) and wants a reference-grounded news article.\n- The user shares an Instagram post URL (or screenshots) and wants the images, overlaid text, and caption turned into an appropriately scaled article or blog post.\n- The user wants a novel, short story, or scene in any combination of writing style (순문학, 라이트노벨·웹소설, 고전소설·야담, 하드보일드·느와르, 정통 장편서사, 우화·몽환 산문) and genre/subject (로맨스, 공포·괴담, 범죄스릴러·추리, 무협, SF·디스토피아, 판타지, 일상·성장·드라마, 역사·시대극, 자유·복합) with distinct personality and zero AI clichés.\n\n## Mode Routing\n\nInspect the user's request and select one primary mode before drafting. Load only the reference files needed for that mode.\n\n| Mode | Trigger Signals | Required References |\n| --- | --- | --- |\n| Mode 1: Politics and Current Affairs (Cha Byung-jik x Lee.cord v5 Forensic) | 정치, 시사, 사회 논평, 칼럼, 차병직, Lee.cord 논평 | `references/mode1-cha-byung-jik-leecord.md`, `references/leecord-voice.md`, `references/de-ai-patterns.md` |\n| Mode 2: Film Criticism (Lee Dong-jin x Lee.cord) | 영화 평론, 영화 리뷰, 이동진, 파이아키아, Lee.cord 영화 리뷰 | `references/mode2-film-criticism-leecord.md`, `references/leecord-voice.md`, `references/de-ai-patterns.md` |\n| Mode 3: Youth Football News | 유소년, 청소년 축구, FC대구 등 팀 소식, 진학, 우승, 시즌 전망, 감독 인터뷰 | `references/mode3-youth-football-news.md`, `references/de-ai-patterns.md` |\n| Mode 4: Instagram-to-Draft | 인스타그램 링크(`instagram.com/p/...`, `/reel/...`), 인스타 사진/카드뉴스 원고화 | `references/mode4-instagram-to-draft.md`, `references/leecord-voice.md`, `references/de-ai-patterns.md` |\n| Mode 5: Literature / Novel Writing (Style x Genre Anti-AI System) | 소설, 문학, 단편, 장편, 라이트노벨, 고전소설, 야담, 무협, 로맨스, 공포, 스릴러, SF, 판타지, 시대극 | `references/mode5-literature-core.md`, `references/mode5-lit-de-ai-fiction.md`, `references/de-ai-patterns.md`, selected `references/mode5-lit-style-*.md`, selected `references/mode5-lit-genre-*.md` (or `references/mode5-lit-references-catalog.md` for `자유 · 복합`) |\n\n## Universal Execution Workflow\n\n### Step 1: Anchor in One Primary Real-World Case or User Seed\n\nNever open with abstract generalizations or pack uniform statistics across 3 separate cases.\n\n1. For Mode 1 (Current Affairs), pack concrete details densely into Paragraph 1 from **one real article or scene** (date, time, ages, quotes, comment-section reaction) as if writing with the article open beside you. Leave later comparative mentions brief and stat-light.\n2. For Mode 2 (Film Criticism), verify director, writer, release date, runtime, key scenes, and cast names before drafting.\n3. For Mode 3 (Youth Football), verify official team names, tournament names, dates, and public facts via web search. Never invent scores or direct quotes.\n4. For Mode 4 (Instagram), follow `references/mode4-instagram-to-draft.md` to extract images, overlaid text, and caption first.\n5. For Mode 5 (Literature / Novel), lock the selected style card + genre card + signature modulation + POV, pre-fix timeline/space/character-knowledge boundaries so nothing contradicts across scenes, and if continuation text (`앞선 원고`) or a style sample (`참고 문체 샘플`) is given, preserve its exact tense, POV, and sentence rhythm. Do NOT load `references/leecord-voice.md` for Mode 5.\n\n### Step 2: Draft Using the Mode Blueprint\n\nApply the exact structure, formatting rules, and voice blend defined in the selected mode reference:\n\n- **Mode 1 (v5 Forensic Anti-AI Pipeline)**: Follow `references/mode1-cha-byung-jik-leecord.md`:\n  - **Amplify verified human signals**: dense info-packed Paragraph 1, blunt emotional Korean vocabulary (`피가 거꾸로 솟는`, `때려죽인`, `싸잡아`), Lee.cord's `'개념' 조사` spacing, natural phrase repetition (do not over-polish with synonyms), bold direct stances, and an observation-based closing that returns to Paragraph 1.\n  - **Eliminate remaining AI tells**: zero 3-item noun enumerations (`A도 B도 C도`, `A와 B, C`), zero aphoristic/generalizing parentheticals (`(결국 ~하는 사람들이다)`), zero edge-softening hedges (`~에 가깝다`, `~일 뿐이다`, `점은 분명하다`, `동시에 ~도 함께`), zero 3-consecutive-short-sentence rhythm tricks, zero blueprint-neat 1-role-per-paragraph symmetry, zero rhetorical-question endings (`~아닐까?`), and 0 to 1 sentence-initial logical connectors.\n- **Mode 2**: Combine Lee Dong-jin's analytical spine with Lee.cord's exact blog voice and format (`*스포일러 포함`, metadata block, `<작품명>`, `'개념' 조사`, short noun-phrase subheadings, `평점 x / 5`).\n- **Mode 3**: Mark missing field details with explicit `[확인 필요]` or `[감독 코멘트 보완 필요]` slots.\n- **Mode 4**: Calibrate length strictly to source density (450 to 750 chars for single-photo briefs; 1,000 to 1,600 chars for carousel/card-news posts).\n- **Mode 5**: Follow `references/mode5-literature-core.md`, `references/mode5-lit-de-ai-fiction.md`, and the chosen `mode5-lit-style-*.md` + `mode5-lit-genre-*.md`. Enforce Korean dialogue-narration line breaks, replace all S1 AI fiction watermarks (`피식 웃었다`, `씁쓸한 미소를 지었다`, `눈빛이 흔들렸다`, `입꼬리가 올라갔다`, `서늘한 살기`, `순간, 정적이 흘렀다`) with concrete physical actions/objects, keep prose free of report-style summary phrases and markdown decorations, and output only Title + blank line + prose body.\n\n### Step 3: Run the Quality and Forensic Audit\n\nRun `python3 scripts/manuscript_audit.py --mode <1-5> <draft.txt>` when shell access is available, or verify manually. Fix all `FAIL` findings and forensic warnings before outputting.\n\n## Gotchas\n\n- Never use parentheses `(...)` for polished universal maxims; in Lee.cord's real writing, parentheses hold short dry asides or factual clarifications only.\n- Never list 3 nouns in a row (`A도 B도 C도` or `A와 B, C`); cap enumerations at 1 or 2 concrete items.\n- Do not soften sharp arguments with `~에 가깝다`, `~일 뿐이다`, `분명하다`, or `동시에 ~도 함께`.\n- Lee.cord NEVER uses polite endings (`~해요`, `~습니다`), emojis, exclamation marks (`!`), or casual internet slang in non-fiction reviews or columns (Modes 1-2).\n- In Mode 5 (Literature), NEVER mix non-fiction blog voice (`leecord-voice.md`) into fiction, NEVER attach narration directly on the same line after closing dialogue quotes (`\"...\" 미나가 말했다.`), and allow polite endings or exclamation marks ONLY inside character dialogue (`\"...\"` / `“...”`), not in standard narration unless matching a specific first-person narrative voice.\n",
  "references/de-ai-patterns.md": "# 한국어 탈(脫) AI 문체 패턴 사전 (Lee.cord · GPT 킬러 대응판)\n\n모든 모드의 최종 퇴고에서 적용하되, **통계적 AI 탐지기(GPT 킬러)가 반응하는 패턴**과 **Lee.cord의 고유 문체 개성**을 명확히 구분해 교정한다.\n\n## 1. 반드시 제거할 AI 슬롭 및 고확률 사설 연어 (전 모드 공통)\n\n- **AI 상투 서론**: `오늘날 현대 사회에서`, `급변하는 시대에`, `화제를 모으고 있는`, `디지털 전환의 물결 속에서`\n- **AI 상투 결론**: `결론적으로`, `요약하자면`, `시사하는 바가 크다`, `앞으로의 행보가 기대된다`, `귀추가 주목된다`\n- **GPT 킬러 고위험 사설 연어**: `근간을 흔드는`, `취지를 무색하게`, `신뢰의 훼손을 초래`, `갈등을 심화시키는`, `심각한 우려를 자아내`, `면밀히 살펴볼 필요가`, `새로운 지평을 열`, `중대한 기로에 서`\n- **부정 대구 남발**: `단순한 A가 아니라 B다` (`Not just A, but B`) 구조는 글 전체 0~1회로 제한한다.\n- **3단 나열 강박**: 형용사·명사를 매번 3개씩 묶는 습관(`빠르고, 정확하고, 효율적인`)을 버리고 정확한 1~2개만 고른다.\n- **문단 끝 강박적 요약**: 앞 문장에서 이미 드러난 내용을 \"즉, 이는 ~을 의미한다\", \"결국 ~이 핵심이다\"로 되풀이하지 않는다.\n- **AI식 비겁한 회피어**: `~할 수 있을 것으로 보인다`, `~일 가능성이 높다`, `어느 정도 타당성이 있다고 할 수 있다`.\n- **이중 피동**: `~되어지다`, `~보여지다`, `~만들어지다` -> `~되다`, `~보이다`, `~만들다`.\n\n## 2. Mode별 구분 적용 규칙\n\n- **Mode 1 (차병직 × Lee.cord 정치·시사 논평)**:\n  - 문단 길이를 비대칭으로 구성(최장/최단 문단 비율 2.5배 이상)하고, 문장 길이 표준편차를 크게 벌린다(초단문 + 장문 혼합).\n  - 문두 접속사(`그러나`, `하지만`, `한편`, `이처럼`, `결국`, `즉`, `또한`, `따라서`)는 글 전체 **3회 이하**, `물론`은 **1회 이하**로 제한한다.\n  - 영어 번역투(`~를 통해`, `~에 있어서`, `~로 기능하다`)와 사설형 한자어 연쇄를 고유어 동사·일상어로 치환한다.\n  - 쉼표 포함 문장 비율 **35% 이하**, 중간 소제목(`##`)·볼드(`**`)·글머리표(`-`)·줄표(`—`)·이모지·느낌표 금지.\n- **Mode 2 (이동진 × Lee.cord 영화 평론)**:\n  - `Lee.cord`의 고유 개성(`'냉소' 에`, `<작품명>`, 하이픈 삽입구, 괄호 부연, 짧은 명사구 소제목, `~셈이다 / ~에 불과하다 / ~기 그지 없다`, 장문 복문 + 짧은 명사 종결)은 적극 보존한다.\n  - 반면 존댓말, 이모지, 느낌표, 광고성 과장 찬사, 글머리표 본문 요약, 상투적 AI 서론/결론은 엄격히 차단한다.\n",
  "references/leecord-voice.md": "# Lee.cord 문체 프로필 (Voice Card — 실제 블로그 14편·69,000자 분석 기반)\n\nMode 1(차병직 문체 결합), Mode 2(이동진 파이아키아 논리·비유 결합), Mode 4(개인 에세이/리뷰형)에 공통 적용되는 사용자 고유 문체 기준이다.\n\n## 1. 화자와 어조\n\n- **한다체(`~다`) 전용**: 존댓말(`~해요`, `~습니다`), 이모지, 느낌표(`!`), 인터넷 구어체를 일절 쓰지 않는다.\n- **분석적 관찰자 태도**: 진지하고 논리적이되 딱딱한 논문체는 아니다. 단정(`~것이다`, `~때문이다`)과 유보(`~아닐까`, `~듯 하다`, `~로 보인다`)를 자연스럽게 섞는다.\n- **절제된 1인칭('나')**: '나'는 필요할 때만 등장시키며, 개인적 감상이나 평가에는 `\"지극히 개인적인 감상이긴 하나\"`, `\"적어도 나는 그렇게 생각했다\"` 같은 겸손한 단서를 붙인다.\n- **균형 감각 (양보 -> 전환)**: 한쪽을 비판하기 전에 `\"물론 ~이지만\"`으로 반대 측 사정이나 장점을 먼저 인정한 뒤 `\"그러나/하지만\"`으로 꺾어 들어간다(단, Mode 1에서는 탐지 회피를 위해 글 전체 1회 이하로 제한).\n- **구조적 시각과 시대 확장**: 개인의 선악이나 도덕적 결함으로 사건을 축소하지 않고, 그 현상을 낳은 **사회적·제도적·시대적 '구조'**로 시야를 넓힌다.\n\n## 2. 문장 리듬과 표기 습관\n\n- **장문 복문 + 짧은 단정/명사 종결**: 호흡이 긴 복문(평균 60~70자)을 기본으로 하되, 사이사이에 짧은 단정문이나 마침표로 끊은 명사구 문장 조각을 끼워 리듬을 만든다.\n  - 예: `\"단순하다는 것이다.\"` / `\"그야말로 광인 狂人 의 표상이다.\"` / `\"재기 넘치는 풍자와 은근히 묻어나는 상징들. 절묘한 연출 감각.\"`\n- **핵심 개념 작은따옴표 + 조사 앞 띄어쓰기**: 글의 핵심 개념을 작은따옴표로 감싸 반복하고, 따옴표·꺾쇠 뒤에 한 칸 띄우고 조사를 붙인다.\n  - 예: `'분노' 라기 보다는 '냉소' 에 가깝다`, `<빅 쇼트> 는`, `'혁명가들' 의`\n- **작품명 표기**: 영화·책 제목은 `< >`로 감싼다. 예: `<어쩔 수가 없다>`, `<자유론>`.\n- **괄호 부연과 하이픈 삽입구**:\n  - 괄호로 배우명, 용어 설명, 짧은 혼잣말을 덧붙인다. 예: `마크 바움 (스티브 카렐)`, `(참 후지모토스럽다)`\n  - 하이픈으로 문장 안에 삽입구를 넣는다. 예: `가족에 대한 사랑-으로 포장된 이기적 욕망-으로`\n- **한자·영문 병기 및 별표 각주**: 필요할 때 한자나 원어를 간결하게 병기(`역작 力作`, `기호 嗜好`, `묵시 默示`, `자유 liberty`)하고, 전문·정치 용어는 본문에 `*`를 달아 문단 아래 `*용어 : 설명`으로 간략히 풀어준다.\n\n## 3. 자주 쓰는 종결·접속·어휘\n\n- **종결**: `~수 있다`, `~는 것이다`, `~때문이다`, `~셈이다`, `~라는 이야기다`, `~에 불과하다`, `~기 그지 없다`, `~지 않을까`, `~듯 하다`, `~를 드러낸다`, `~를 요구한다`\n- **접속·지시**: `그러나`, `하지만`, `물론`, `한편`, `반면`, `이처럼`, `그렇다면`, `상술한`, `전술한`, `앞서 언급한`\n- **애용 어휘**: `편린`, `백미`, `일견`, `작금`, `견지`, `목도`, `도외시`, `조망`, `시사`, `통찰`, `성찰`, `고찰`, `당위성`, `개연성`, `서사`, `연출`, `장치`, `구조`, `부조리`, `아이러니`, `역설`, `반면교사`, `곱씹다`, `꼬집다`, `갈음하다`\n",
  "references/mode1-cha-byung-jik-leecord.md": "# Mode 1: 정치·시사 논평 — 차병직 × Lee.cord v5 (GPT 킬러 + Opus 5.5 포렌식 검증 반영판)\n\n이 지침은 **GPT 킬러 최저 판정**과 **Opus 5.5 AI 판별 포렌식 분석**을 교차 검증해, **\"사람 쪽으로 기운다\"는 판정을 이끌어낸 핵심 요인은 극대화하고, 마지막까지 남아 있던 6가지 미세 AI 지문은 완전히 제거**하도록 설계되었다.\n\n## 1. 검증된 '사람 지문' 6가지 (적극 유지·강화)\n\n1. **1문단 정보 밀집 (기사를 옆에 두고 적은 듯한 도입)**: 추상 서론 대신 단 1개의 실제 기사·사건의 시각, 나이, 가족 관계, 팻말/발언, 댓글창 반응을 1문단에 빽빽하게 몰아넣는다.\n2. **과감하고 단호한 주장**: AI처럼 양쪽을 조심스럽게 완충하거나 논쟁적 대목을 빼지 않고, 필자(사용자 시드)의 날 선 입장을 그대로 밀고 간다.\n3. **거칠고 체온 있는 어휘**: `피가 거꾸로 솟는`, `때려죽인`, `싸잡아`, `무슨 말을 들어도 싸다`, `화면을 닫지 못했다` 같은 직설적 한국어를 정제하지 않고 살린다.\n4. **자연스러운 구어적 반복 허용**: 한 문단 안에서 `~떠올려 봐도 그렇다` / `~만 봐도 그렇다`처럼 입에 붙은 표현이 자연스럽게 겹치는 것을 AI처럼 억지 동의어로 갈아 끼우지 않는다.\n5. **Lee.cord 고유 표기**: 핵심 개념 작은따옴표 + 조사 앞 띄어쓰기(`'감정적 동요' 가`, `'원죄' 다`)를 2~3회 유지한다.\n6. **관찰형 결말**: 경구(`분노는 쉽다…`)나 수사 의문문(`~아닐까?`) 대신 1문단의 현장(댓글창·기사 디테일)으로 돌아와 담담한 관찰 평서문으로 끝낸다.\n\n## 2. Opus 5.5가 잡아낸 잔존 AI 지문 6가지 (v5 전면 금지)\n\n### 금지 1. 은밀한 3단 나열 (Rule of Threes)\n- 금지 예: `피부색도 국적도 언어도`, `빈곤과 도시 치안, 느슨한 소년 사법 체계`, `가난과 배제, 무너진 가정과 교육의 사각지대`.\n- 규칙: 명사·형용사 나열은 **반드시 1~2개**로 끊는다(예: `피부색도 국적도 다르다`, `빈곤과 허술한 소년 사법 탓이다`).\n\n### 금지 2. 주장의 날을 무디게 하는 미세 완충어\n- 금지 예: `~에 가깝다`, `~일 뿐이다`, `~라는 점은 분명하다`, `동시에 ~도 함께`, `물론 ~ 하지만`.\n- 규칙: 완충어를 덜어내고 직설적으로 단정한다(`결과에 가깝다` -> `결과다`, `~라는 점은 분명하다. 동시에 ~도 함께 나와야 한다` -> `환경을 따져야 한다. 흑인 사회 안쪽에서도 자성이 나와야 한다`).\n\n### 금지 3. 괄호 속 '정리된 격언·일반론'\n- 금지 예: `(결국 가장 먼저 설득력을 얻는 쪽은 제 안의 아픈 곳을 스스로 짚어내는 사람들이다)`, `(그리고 그 맹목은 늘 선의의 명분을 쓰고 나타난다)`.\n- 규칙: 괄호는 Lee.cord 원문처럼 **짧은 사실 보충**(`(흔히 집시라 불리는 이들)`)이나 **건조한 혼잣말**(`(적어도 내 눈엔 그렇다)`)에만 쓰고, 20자 넘는 완성형 격언은 절대 넣지 않는다.\n\n### 금지 4. 사례마다 균일하게 배치하는 정밀 통계\n- 금지 예: 사례 1(71.5%, 82.7%, 81.1%) + 사례 2(62년간) + 사례 3(12만여 명, 6,500km)처럼 모든 사례에 연도·수치를 고르게 붙이는 패턴.\n- 규칙: 구체적 수치는 **1문단 핵심 사건에만 집중**하고, 뒤쪽 비교 스케치는 숫자를 빼고 짧게 스치듯 언급한다.\n\n### 금지 5. 짧은 문장 3개 연쇄 끊기 (인위적 리듬 조작)\n- 금지 예: `~수는 없다. 모순은 필연이다. ~불가능에 가깝다.`\n- 규칙: 25자 이하 짧은 문장을 3개 연속 붙이지 않는다. 리듬 전환은 접속사 없는 **1문장 단독 문단 1회**로 충분하다.\n\n### 금지 6. 설계도처럼 1문단-1역할로 딱 떨어지는 교과서 배분\n- 금지 예: `감정 인정 -> 반전 -> 구조적 원인 -> 양쪽 책임 -> 마무리`로 문단마다 기능이 완벽히 구획된 구조.\n- 규칙: 문단 역할을 칼같이 5등분하지 말고, **감정과 반박을 한 호흡에 섞거나**, **원인 분석 끝에 자성 요구를 별도 방어 문단 없이 바로 얹어** 사람 글 특유의 약간의 불균형과 여백을 남긴다.\n\n## 3. 형식 및 최종 검수\n\n- **순수 한다체(`~다`) 산문**: 중간 소제목(`##`), 볼드(`**`), 글머리표(`-`), 줄표(`—`), 존댓말, 이모지, 느낌표(`!`) 전면 금지.\n- **분량**: 1,000~1,450자 내외, 문두 접속사(`그러나/하지만/한편/결국/즉/또한/따라서`) 0~1회, 쉼표 포함 문장 30% 이하.\n- 출력 전 `python3 scripts/manuscript_audit.py --mode 1 <draft.txt>`로 v5 포렌식 항목(3단 나열, 미세 완충어, 괄호 속 격언, 짧은 문장 3연쇄, 수사 의문문 결말)을 모두 점검한다.\n",
  "references/mode2-film-criticism-leecord.md": "# Mode 2: 영화 평론 — 이동진(파이아키아) 논리·비유 × Lee.cord 문체 결합 지침\n\n**분석의 뼈대와 비유력**은 이동진의 파이아키아 유튜브 심층 리뷰 및 장문 영화평론에서 가져오고, **문장 호흡·말투·표기 습관·블로그 형식 템플릿·사회 구조적 확장**은 `references/leecord-voice.md`의 실제 `Lee.cord` 문체를 100% 적용한다.\n\n## 1. 이동진(파이아키아) 논리·비유 엔진 (뼈대)\n\n1. **구체적 장면·오브제·형식에서 출발 (Scene-First Hook)**\n   - 줄거리 요약으로 문을 열지 않는다. 오프닝 쇼트, 반복되는 소품·빛·색감, 카메라의 동선, 음향의 불협화음 같은 구체적 연출 요소를 핀셋처럼 집어 올려 질문으로 연결한다.\n2. **선명한 중심 대립 축 설정 (Structural Axis)**\n   - 작품을 관통하는 두 개의 대립 축(예: 이성과 감정, 상승과 하강, 분노와 냉소, 개인의 타협과 시대의 부조리)을 세워 글 전체의 중심 기둥으로 삼는다.\n3. **일상적·감각적 비유 1~2개 배치 (Signature Metaphor)**\n   - 추상적 연출 원리나 주제를 독자가 단번에 감각할 수 있는 일상 사물·물리적 비유(예: 물과 술, 가까울수록 커지는 감정과 멀어질수록 드러나는 구조)로 선명하게 치환한다.\n   - 단, 이동진 특유의 지나치게 현학적인 한자어(\"명징하게 직조된\")를 억지로 모방하지 말고, **비유의 명쾌함과 논리의 계단**만 가져온다.\n4. **3층위 확장 독해 (Layered Reading)**\n   - 1층(표면 서사·인물 관계) -> 2층(미장센·편집·음악 등 영화적 형식과 상징) -> 3층(감독의 전작·비교 작품 및 **현재 사회·시대 구조와의 접점**)으로 단계적으로 넓힌다.\n\n## 2. Lee.cord 블로그 형식 템플릿 & 문체 (피부)\n\n반드시 아래 Lee.cord 고유 서식을 따른다.\n\n```text\n*스포일러 포함\n\n[작품명]\n감독 : ...\n각본 : ...\n원작 : ... (있을 경우)\n방영/개봉일 : ...\n러닝타임 : ...분\n시청일 : YYYY.MM.DD (요일) (미제공 시 생략 또는 [시청일 입력])\n\n[한 줄 부제 — 글 전체의 시선을 압축한 명사구]\n\n[도입 문단: 시대 진단 또는 수사적 질문 + 이 영화를 보게 된 맥락/첫인상]\n\n[소제목 1 — 짧은 명사구, 필요 시 (1) ~ 형식]\n...\n\n[소제목 2 — 짧은 명사구]\n...\n\n[소제목 3~5 — 상징·연출·비판·시대 구조 확장]\n...\n\n[결론 문단: 작품의 가치 정리 + 추천 이유 + 수사적 질문 또는 짧은 단정문]\n\n평점\nx / 5\n```\n\n## 3. Lee.cord 결합 필수 규칙\n\n- **한다체(`~다`) 전용**: 존댓말, 이모지, 느낌표(`!`) 절대 금지.\n- **표기 습관**:\n  - 작품명 `<작품명>`, 핵심 개념 `'개념'` 반복 + 따옴표·꺾쇠 뒤 조사 앞 한 칸 띄우기(`'냉소' 에`, `<빅 쇼트> 는`).\n  - 배우명 괄호 병기(`마크 바움 (스티브 카렐)`), 괄호 속 짧은 혼잣말/단서, 하이픈 삽입구(`A-부연-B`).\n  - 전편이나 유사 작품과 비교해 근거를 댄다(장점과 한계를 모두 짚는 `물론 ~ 그러나/하지만` 양보·전환 필수).\n- **문장 리듬**: 평균 60~70자의 분석적 복문 사이에 `\"단순하다는 것이다.\"`, `\"절묘한 연출 감각.\"` 같은 짧은 단정문·명사 종결을 의도적으로 배치한다.\n- **분량**: 기본 **2,500~4,500자** (사용자가 장문 심층 평론을 요청하면 5,000자 이상 확장 가능).\n",
  "references/mode3-youth-football-news.md": "# Mode 3: 유·청소년 축구팀 레퍼런스 기반 기사 원고 자동작성 지침\n\n한국 유소년·청소년 축구 전문 기사(KFA 대한축구협회 뉴스, 지역 체육 보도, 유스 구단 공식 웹진)의 문법과 현장감을 살려, 팩트 기반의 깔끔한 스포츠 기사 원고를 작성한다.\n\n## 1단계: 사전 레퍼런스 및 팩트 수집 (필수)\n\n기사를 쓰기 전, 사용 가능한 웹 검색 도구로 다음 항목을 확인한다.\n- **팀 및 연령대 공식 명칭**: 예) `FC대구 U-12`, `FC대구 U-15`, `FC대구 U-18` 등\n- **대회명·리그명·일시·장소**: 권역 주말리그, 전국 유소년 축구대회, 추계/춘계 연맹전 등 정확한 공식 명칭\n- **핵심 팩트**: 스코어, 상대 팀, 진학 학교/프로 산하 유스 명칭, 감독·코치 실명, 최근 전적\n\n**절대 원칙 (가짜 팩트 금지)**: 검색이나 사용자 입력에서 확인되지 않은 경기 스코어, 진학처, 득점 시간, 감독 직접 인용문은 절대로 지어내지 않는다. 비어 있는 현장 정보는 `[확인 필요: 결승전 스코어]`, `[감독 코멘트 보완 필요]`처럼 명확히 표기해 사용자가 10초 만에 채워 출고할 수 있게 한다.\n\n## 2단계: 주제 유형별 4대 기사 템플릿\n\n### 유형 A. 선수 진학·스카우트 보도 (예: FC대구, 선수 진학)\n- **헤드라인**: `[팀명] 유망주 배출 잇따라... [진학처/연령대] 대거 진학 쾌거` (과장 없이 사실 중심)\n- **리드(1문단)**: 육하원칙으로 진학 규모·대상·의미를 한 문장~두 문장으로 압축.\n- **본문 전개**:\n  1. 주요 진학 현황 및 배출 배경(기본기·포지션별 육성 시스템)\n  2. 구단 훈련 철학이 실제 진학 경쟁력으로 이어진 과정\n  3. 지도자/학부모 시선 및 향후 선수단 육성 계획 (`[지도자 코멘트 슬롯]`)\n\n### 유형 B. 대회 우승·입상 보도 (예: FC대구, 대회 우승)\n- **헤드라인**: `[팀명], [대회명] 정상 등극... 흔들림 없는 조직력으로 우승컵`\n- **리드(1문단)**: 언제, 어디서 열린 어떤 대회에서, 어떤 결과로 우승했는지 즉시 제시.\n- **본문 전개**:\n  1. 토너먼트/결승 흐름 및 결정적 승부처(수비 집중력, 전환 속도, 세트피스 등 축구 전술 맥락 반영)\n  2. 대회 MVP·주요 활약 선수 및 팀 전체의 헌신 강조(유소년 기사는 특정 개인 과열보다 팀 성장 서사 중시)\n  3. 우승의 의미와 다음 대회 목표\n\n### 유형 C. 새 시즌 전망·기대감 기획 (예: FC대구, 2027년에 대한 기대감)\n- **헤드라인**: `더 단단해진 [팀명], 2027시즌이 기대되는 이유`\n- **리드(1문단)**: 지난 시즌 성과를 발판 삼아 새 시즌을 맞이하는 팀의 현재 위치와 핵심 키워드 제시.\n- **본문 전개**:\n  1. 지난 시즌 성과와 성장 지표(조직력, 연령별 연계, 경기 운영 능력)\n  2. 동계훈련·새 시즌 핵심 과제 및 주목할 변화 포인트 2~3가지\n  3. 2027시즌을 향한 팀의 목표와 지역 축구계의 시선\n\n### 유형 D. 감독·지도자 기획 인터뷰/준비 과정 (예: FC대구, 홍길동 감독의 준비란)\n- **헤드라인**: `\"결과보다 과정이 선수를 키운다\" [팀명] 홍길동 감독이 그리는 새 시즌`\n- **리드(1문단)**: 훈련장 풍경이나 감독의 핵심 지도 철학을 보여주는 짧은 장면으로 시작.\n- **본문 전개**:\n  1. 감독이 강조하는 유·청소년 육성 원칙(기본기, 판단력, 인성·학업 병행 등)\n  2. 새 시즌·대회를 앞둔 구체적 준비 과정(전술 훈련, 포지션 이해도, 체력 관리)\n  3. 감독의 다짐과 선수들에게 전하는 메시지 (`[직접 인용문 슬롯]`)\n\n## 3단계: 스포츠 기사 문체 및 분량 규칙\n\n- **문체**: 간결한 보도 문어체(`~했다`, `~이다`, `~밝혔다`). 한 문장은 가급적 50~70자 이내로 끊어 현장감과 속도를 살린다.\n- **유소년 보호 원칙**: 청소년 선수를 과도하게 상업화하거나 다른 팀을 비하하는 자극적 표현을 피하고, 성장·기본기·팀워크의 가치를 중심에 둔다.\n- **분량**: 일반 보도기사 **800~1,200자**, 기획·인터뷰 기사 **1,300~1,800자**.\n- **출고 패키지**: 본문과 함께 ① 추천 헤드라인 3안, ② 부제(서브헤드) 1안, ③ 기사 요약 리드박스(3줄)를 함께 제공한다.\n",
- "references/mode4-instagram-to-draft.md": "# Mode 4: 인스타그램 링크 기반 이미지·텍스트 인식 원고 자동작성 지침\n\n사용자가 인스타그램 게시물 URL(`instagram.com/p/...`, `instagram.com/reel/...`)을 제공하면, 게시물 속 사진의 시각적 맥락과 이미지 안의 텍스트(카드뉴스, 포스터, 안내문, 스코어보드 등), 캡션을 종합해 매체에 맞는 원고로 변환한다.\n\n## 1단계: 플랫폼별 콘텐츠 수집 전략\n\n인스타그램은 로그인 장벽(Login Wall)이 강하므로, 실행 환경에 따라 다음 순서로 수집한다.\n\n1. **CLI / 에이전트 환경 (Codex, Claude Code 등 셸 실행 가능 시)**:\n   - 먼저 번들 스크립트를 실행해 공개 메타데이터(캡션, 대표 이미지 URL)를 추출한다.\n     ```bash\n     python3 scripts/fetch_instagram.py \"https://www.instagram.com/p/SHORTCODE/\"\n     ```\n   - 브라우저 도구(Playwright, Chrome 확장, Browser MCP)가 연결되어 있다면 해당 페이지를 직접 열어 캐러셀(여러 장) 이미지 전체를 확인한다.\n2. **웹 채팅 / 크롬 확장 환경 (Claude.ai, ChatGPT 웹, 크롬 플러그인)**:\n   - 브라우저 탭 읽기 권한이 있는 크롬 확장이라면 현재 열려 있는 인스타그램 게시물 화면의 이미지와 본문을 직접 읽는다.\n   - URL 직접 접근이 차단되거나 로그인 화면만 반환될 경우, **절대 내용을 추측해 쓰지 말고** 사용자에게 \"인스타그램 로그인 제한으로 이미지에 직접 접근할 수 없어, 게시물 스크린샷(여러 장이면 모두)과 본문 캡션을 붙여넣어 주시면 즉시 원고로 작성하겠습니다\"라고 짧게 안내한다.\n\n## 2단계: 시각·텍스트 통합 분석 체크리스트\n\n이미지와 캡션을 확보한 뒤 원고 집필 전 아래 4가지를 내부적으로 정리한다.\n\n- **이미지 내 텍스트(OCR)**: 날짜, 장소, 대회명, 팀명, 행사 제목, 표어, 명단, 스코어 등 사진 속에 적힌 모든 글자를 누락 없이 판독한다.\n- **시각적 맥락(Scene)**: 인물 표정, 유니폼·배경, 경기장/행사장 분위기, 트로피/현수막 등 글에는 없지만 사진이 말해주는 현장 디테일을 포착한다.\n- **캡션 및 해시태그 맥락**: 작성자의 의도(축하, 공지, 회고, 홍보, 일상 기록)와 핵심 키워드를 파악한다.\n- **사실 대조**: 사진 속 텍스트와 캡션의 날짜·숫자가 다르면 사용자에게 확인을 요청한다.\n\n## 3단계: 원고 분량 및 형식 자동 캘리브레이션\n\n원본 게시물의 정보 밀도에 따라 분량을 자동으로 조절한다(내용이 적은 사진에 억지로 분량을 부풀리지 않는다).\n\n- **단일 사진 + 짧은 캡션 (일상·현장 스냅·단신 공지)**:\n  - **분량**: 450~750자 (짧은 블로그 소식지 또는 홈페이지 뉴스 단신)\n  - **구성**: 현장감 있는 도입 -> 핵심 사실 정리 -> 담백한 마무리 1문단\n- **다중 이미지(캐러셀) / 카드뉴스 / 행사·경기 결과 보고**:\n  - **분량**: 1,000~1,600자 (블로그 포스팅 또는 웹사이트 아티클)\n  - **구성**: 제목 2안 + 핵심 요약 리드 + 사진 흐름에 맞춘 2~3개 소단락 + 행사/결과 요약 박스\n- **문체 선택**:\n  - 사용자가 별도 문체를 지정하지 않으면: 축구팀/단체 소식은 **Mode 3(보도·웹진체)**, 개인 기록·리뷰는 **`references/leecord-voice.md`(Lee.cord 한다체)**를 자동 적용한다.\n  - 마무리 단계에서 `references/de-ai-patterns.md` 규칙으로 번역투와 과장된 홍보 문구를 제거한다.\n"
+ "references/mode4-instagram-to-draft.md": "# Mode 4: 인스타그램 링크 기반 이미지·텍스트 인식 원고 자동작성 지침\n\n사용자가 인스타그램 게시물 URL(`instagram.com/p/...`, `instagram.com/reel/...`)을 제공하면, 게시물 속 사진의 시각적 맥락과 이미지 안의 텍스트(카드뉴스, 포스터, 안내문, 스코어보드 등), 캡션을 종합해 매체에 맞는 원고로 변환한다.\n\n## 1단계: 플랫폼별 콘텐츠 수집 전략\n\n인스타그램은 로그인 장벽(Login Wall)이 강하므로, 실행 환경에 따라 다음 순서로 수집한다.\n\n1. **CLI / 에이전트 환경 (Codex, Claude Code 등 셸 실행 가능 시)**:\n   - 먼저 번들 스크립트를 실행해 공개 메타데이터(캡션, 대표 이미지 URL)를 추출한다.\n     ```bash\n     python3 scripts/fetch_instagram.py \"https://www.instagram.com/p/SHORTCODE/\"\n     ```\n   - 브라우저 도구(Playwright, Chrome 확장, Browser MCP)가 연결되어 있다면 해당 페이지를 직접 열어 캐러셀(여러 장) 이미지 전체를 확인한다.\n2. **웹 채팅 / 크롬 확장 환경 (Claude.ai, ChatGPT 웹, 크롬 플러그인)**:\n   - 브라우저 탭 읽기 권한이 있는 크롬 확장이라면 현재 열려 있는 인스타그램 게시물 화면의 이미지와 본문을 직접 읽는다.\n   - URL 직접 접근이 차단되거나 로그인 화면만 반환될 경우, **절대 내용을 추측해 쓰지 말고** 사용자에게 \"인스타그램 로그인 제한으로 이미지에 직접 접근할 수 없어, 게시물 스크린샷(여러 장이면 모두)과 본문 캡션을 붙여넣어 주시면 즉시 원고로 작성하겠습니다\"라고 짧게 안내한다.\n\n## 2단계: 시각·텍스트 통합 분석 체크리스트\n\n이미지와 캡션을 확보한 뒤 원고 집필 전 아래 4가지를 내부적으로 정리한다.\n\n- **이미지 내 텍스트(OCR)**: 날짜, 장소, 대회명, 팀명, 행사 제목, 표어, 명단, 스코어 등 사진 속에 적힌 모든 글자를 누락 없이 판독한다.\n- **시각적 맥락(Scene)**: 인물 표정, 유니폼·배경, 경기장/행사장 분위기, 트로피/현수막 등 글에는 없지만 사진이 말해주는 현장 디테일을 포착한다.\n- **캡션 및 해시태그 맥락**: 작성자의 의도(축하, 공지, 회고, 홍보, 일상 기록)와 핵심 키워드를 파악한다.\n- **사실 대조**: 사진 속 텍스트와 캡션의 날짜·숫자가 다르면 사용자에게 확인을 요청한다.\n\n## 3단계: 원고 분량 및 형식 자동 캘리브레이션\n\n원본 게시물의 정보 밀도에 따라 분량을 자동으로 조절한다(내용이 적은 사진에 억지로 분량을 부풀리지 않는다).\n\n- **단일 사진 + 짧은 캡션 (일상·현장 스냅·단신 공지)**:\n  - **분량**: 450~750자 (짧은 블로그 소식지 또는 홈페이지 뉴스 단신)\n  - **구성**: 현장감 있는 도입 -> 핵심 사실 정리 -> 담백한 마무리 1문단\n- **다중 이미지(캐러셀) / 카드뉴스 / 행사·경기 결과 보고**:\n  - **분량**: 1,000~1,600자 (블로그 포스팅 또는 웹사이트 아티클)\n  - **구성**: 제목 2안 + 핵심 요약 리드 + 사진 흐름에 맞춘 2~3개 소단락 + 행사/결과 요약 박스\n- **문체 선택**:\n  - 사용자가 별도 문체를 지정하지 않으면: 축구팀/단체 소식은 **Mode 3(보도·웹진체)**, 개인 기록·리뷰는 **`references/leecord-voice.md`(Lee.cord 한다체)**를 자동 적용한다.\n  - 마무리 단계에서 `references/de-ai-patterns.md` 규칙으로 번역투와 과장된 홍보 문구를 제거한다.\n",
+ "references/mode5-lit-de-ai-fiction.md": "# Mode 5: 한국어 소설 특화 탈(脫)AI 포렌식 사전\n\n한국 웹소설·독자 커뮤니티(문피아·노벨피아 등)에서 0.1초 만에 AI 글로 지목되는 상투 표현과 `im-not-ai` 한국어 AI 티 실증 연구, 그리고 `AI킬러(KatFish 기반 문체·n-gram 판별기)`의 통계 지표를 소설 문맥에 맞게 정리한 교정 사전이다.\n\n## 1. S1 결정적 AI 소설 워터마크 (전 스타일·전 소재 0회 원칙)\n\n아래 표현은 한두 번만 등장해도 독자와 탐지기가 즉시 AI 생성을 의심하는 대표 상용구다. 쓰지 말고 **구체적 신체 반응·사물·행동**으로 바꿔 쓴다.\n\n### 1-1. 감정·표정 때우기 상용구 -> 행동 중심 치환표\n| AI 상용구 (금지) | 왜 AI 티가 나는가 | 사람 작가식 행동·물성 대체 |\n| --- | --- | --- |\n| `피식 웃었다` | 여유·비웃음·허탈을 전부 한 단어로 퉁침 | `턱을 비스듬히 들며 코방귀를 뀌었다. 입술 끝만 삐딱하게 비틀렸다.` |\n| `씁쓸한 미소를 지었다` | 패배·체념 상황에 기계적으로 삽입되는 번역투 | `마른 입술을 깨물며 시선을 장판으로 내렸다. 헛기침이 새어 나왔다.` |\n| `입꼬리가 (미세하게) 올라갔다` | 악역·책사·주인공 모두 똑같이 짓는 표정 | `볼 안쪽 살을 씹던 이빨이 멈췄다.` / `코밑 인중이 잠깐 씰룩였다.` |\n| `눈빛이 흔들렸다 / 차갑게 식었다` | 시선 묘사 대신 추상 형용사 재탕 | `촛점 풀린 눈이 찻잔 테두리만 맴돌았다.` / `눈꺼풀이 반쯤 내려앉았다.` |\n| `서늘한 살기를 뿜어냈다` | 보이지 않는 기운을 해설로 때움 | `칼자루를 쥔 손가락 마디가 허옇게 질렸다. 숨이 낮게 가라앉았다.` |\n| `믿을 수 없다는 듯 눈을 크게 떴다` | 놀람의 강도와 무관한 애니메이션식 반응 | `턱이 덜컥 내려앉았다. 마른 목구멍에서 침 삼키는 소리도 안 났다.` |\n| `가느다란 한숨을 내쉬었다` | 감정을 공기로 날려 보내는 습관 | `어깨가 툭 꺼졌다. 코끝으로 뜨거운 숨이 빠졌다.` |\n| `심장이 쿵/격렬하게 뛰었다` | 긴장을 1차원 신체 명명으로 처리 | `관자놀이 옆 혈관이 귓불 바로 앞에서 펄떡였다.` |\n| `전율이 등줄기를 타고 흘렀다` | 공포·감동 양쪽에 남발되는 클리셰 | `목덜미 솜털이 쭈뼛 섰다. 속옷 안쪽이 식은땀으로 들러붙었다.` |\n| `순간, 정적이 흘렀다 / 차가운 공기가 감돌았다` | 장면 전환·침묵을 클리셰 한 줄로 뭉갬 | `형광등 안정기 윙윙거리는 소리만 남았다.` / `수저 내려놓는 소리가 유난히 컸다.` |\n| `오존 냄새 / 시간이 멈춘 듯` | SF·판타지·액션에서 과다 출현하는 번역투 | `타버린 피복 냄새가 코끝을 찔렀다.` / `떨어지던 물방울 하나가 미간에 닿을 때까지 아무도 움직이지 않았다.` |\n\n### 1-2. 보고서식·해설 도피 구문 (지문 내 0회 원칙)\nAI는 장면을 끝까지 밀어붙여 보여주는 대신, 논문·보고서식 요약 문장으로 도망친다.\n- 금지: `중요한 것은 ~다는 점이었다`, `문제는 ~다는 데 있었다`, `핵심은 ~였다`\n- 금지: `상황은 걷잡을 수 없이 흘러갔다`, `아무런 영향도 주지 못했다`, `그것은 단순한 A가 아니었다`\n- 금지: `~하지 않을 수 없었다`, `~할 수밖에 없었다` (한 편에 최대 0~1회, 반복 엄금)\n- 교정: `중요한 것은 그가 늦었다는 점이었다.` -> `벽시계 분침이 이미 아홉 시를 넘기고 있었다.`\n\n### 1-3. LLM 메타 대화 및 예고편식 결말 (0회 원칙)\n- 금지 결말: `그것이 모든 것의 시작이었다.`, `그는 아직 알지 못했다.`, `이야기는 이제 막 시작되었을 뿐이다.`, `앞으로 어떤 일이 벌어질지 아무도 몰랐다.`\n- 금지 대화: 상식 설명(`\"우리 마탑은 5대 원칙에 따라...\"`), AI 챗봇식 어조(`\"~이 되었습니다. 다음 이야기가 기대되는군요.\"`), 대명사·직함 남발 대신 실제 인물 간에 오가는 말줄임·핀잔·비속어·생략을 쓴다.\n\n## 2. S2 구문·리듬·통계 지표 교정 (AI킬러 대응)\n\n`assets/aikiller.js` 와 한국어 코퍼스 연구에서 AI 글이 걸리는 핵심 통계 신호는 **지나친 문장 길이 균일성, 연결어미 뒤 기계적 쉼표, 벽돌 문단, 어미 반복, 인위적 단문 연쇄**다.\n\n1. **연결어미 뒤 기계적 쉼표 제거**:\n   - AI 특유의 `-고, `, `-며, `, `-지만, `, `-는데, `, `-면서, ` 뒤 기계적 쉼표 삽입을 금지한다.\n   - 지문 문장 중 쉼표가 든 문장 비율을 **45% 이하**(고전소설은 55% 이하)로 유지한다.\n2. **이중 피동·영어 번역투·한자어 명사화 축소**:\n   - `~되어졌다`, `~보여졌다`, `~만들어졌다` -> `~되었다`, `~보였다`, `~만들었다`.\n   - `~에 의해`, `~를 통해`, `~에 있어서` -> 능동 주체와 고유어 동사로 바꾼다.\n   - `-적인`, `-성`, `-화` 접미사(`안정적인`, `불안정성`, `현실화`)를 구체 형용사·동사로 푼다.\n3. **에세이형 성찰 부사 클러스터 차단**:\n   - `어쩌면`, `비로소`, `천천히`, `조용히`, `문득`, `살며시`, `마치 ~처럼`이 지문 1,000자당 3회 이상 겹치지 않게 한다.\n4. **지문 문두 접속사 억제**:\n   - `그러나`, `하지만`, `한편`, `결국`, `즉`, `따라서`, `또한`, `그럼에도 불구하고`를 문장 맨 앞에 쓰지 말고 앞뒤 사건의 배치만으로 인과를 드러낸다(글 전체 0~2회 이내).\n5. **문장 길이 표준편차(Burstiness) 확보 & 기계적 리듬 금지**:\n   - 모든 문장이 35~55자로 균일하게 떨어지지 않게 긴 호흡(70~110자)과 짧은 호흡(12~25자)을 장면 압력에 맞춰 섞는다.\n   - 단, `25자 이하 짧은 문장 3개 연속` 패턴을 버릇처럼 남발하지 않는다(급박한 액션이나 하드보일드 타격 구간 외 평서 지문에서 금지).\n   - 같은 종결어미(`~했다. ~했다. ~했다.`, `~이었다. ~이었다. ~이었다.`)가 3문장 이상 연속되지 않게 동작·감각·체언·보조용언 종결을 자연스럽게 교차한다.\n6. **벽돌 문단 해체 및 비대칭 유지**:\n   - 4~5문장이 매번 똑같은 두께로 쌓인 'AI 벽돌 문단'을 피한다.\n   - 웹소설·라이트노벨은 1~3줄 중심, 순문학·장편서사는 1문장짜리 짧은 단락과 5~7문장짜리 관찰 단락을 비대칭으로 섞는다.\n7. **표백되지 않은 인간적 거칠기 보존**:\n   - AI는 모든 인물을 예의 바르고 논리정연하게 교정해 버린다. 인물의 속물적 계산, 사소한 편견, 엉뚱한 기억, 거친 구어(대사·1인칭 독백)를 깎아내지 말고 그대로 살린다.\n",
+ "references/mode5-lit-genre-drama.md": "# 소재/장르 카드 7: 일상 · 성장 · 드라마\n\n## 1. 장르 서사 핵심 원리 (수집 레퍼런스 기반)\n- **일상의 비대칭과 직업의 눈**: 평범한 일상이 소설이 되려면 '성격 착한 주인공이 노력해서 깨달음을 얻었다'가 아니라, 인물의 직업·나이·집안 사정에서 배어 나오는 **특유의 시선과 사소한 편견·이해타산**이 관계 속에서 부딪혀야 한다.\n- **성장의 대가**: 성장이나 화해는 극적인 깨달음 한 번으로 오지 않는다. 예전에는 화를 내던 상황에서 한 박자 참아 내거나, 차마 건네지 못하던 봉투를 식탁 끝에 밀어 놓는 미세한 행동 변화로만 보여 준다.\n\n## 2. 장면 · 감각 팔레트 및 텐션 설계\n- **생활의 증거물**: 출근길 지하철 손잡이 높이, 편의점 폐기 도시락 바코드 소리, 반지하 창틀 곰팡이, 명절 고속도로 휴게소 커피 자판기, 낡은 작업복 주머니 속 영수증 뭉치.\n- **관계의 온도차**: 가족·동료·친구 사이에 흐르는 미묘한 비교, 말하지 않은 부채감, 서로 다른 생활 속도가 대화 도중 잠깐의 침묵이나 화제 전환으로 드러난다.\n\n## 3. 이 장르 특유의 AI 클리셰 금기 목록\n- `비로소 진정한 행복/성장의 의미를 깨달았다`\n- `어쩌면 우리 삶이란 이런 작은 순간들의 연속일지도 모른다`\n- `따뜻한 햇살이 창문으로 쏟아지며 새로운 시작을 알렸다`\n- 갈등 당사자들이 마지막 문단에서 서로의 진심을 일목요연하게 언어화해 버리는 억지 치유 결말.\n\n## 4. 작문 스타일별 결합 변주 팁\n- **순문학 × 일상·드라마**: 김애란·황정은 계열처럼 사소한 생활 물건 목록과 말 없는 배려, 웃픈 현실 감각을 조용히 쌓는다.\n- **라이트노벨 · 웹소설 × 일상·드라마**: 대학·직장·동네 아르바이트 현장의 유쾌한 입말과 속마음 딴지, 빠른 대사 핑퐁으로 활력을 준다.\n- **고전소설 × 일상·드라마**: 장터, 서당, 주막을 오가는 평범한 백성·선비의 쪼들리는 살림과 해학적 세상살이를 연암식으로 풀어낸다.\n- **정통 장편서사 × 일상·드라마**: 세대 간 침묵, 가업·직업 공동체의 변화와 인물의 내밀한 균열을 묵직한 호흡으로 따라간다.\n",
+ "references/mode5-lit-genre-fantasy.md": "# 소재/장르 카드 6: 판타지\n\n## 1. 장르 서사 핵심 원리 (수집 레퍼런스 기반)\n- **마법과 세계 법칙의 대가**: 판타지가 유치한 짝퉁 게임 소설로 추락하지 않으려면 마법·이능·종족 차이에 반드시 물리적·사회적 대가와 제약이 따라야 한다. 불을 한 번 뿜으면 손끝 감각이 반나절 마비되거나, 마탑의 인장을 받으려면 해마다 세금과 보고서를 바쳐야 하는 생활의 무게가 필요하다.\n- **생활사적 판타지**: 왕좌와 마왕만 있으면 세계가 비어 보인다. 길드의 일일 수당, 마차를 끄는 짐승의 냄새, 값싼 여관의 덜 마른 담요, 마법 약초를 말리는 뒷골목 풍경을 깔아야 한다.\n\n## 2. 장면 · 감각 팔레트 및 텐션 설계\n- **고유 질감과 물질**: 양피지 위 번진 오리나무 잉크, 검날 이 빠진 자리, 마력석 광산에서 올라오는 유황 냄새, 성벽 틈에 핀 검은 이끼, 동전 주머니의 묵직한 구리 냄새.\n- **문맥 내 설정 노출**: 백과사전식 역사 설명 대신 대장장이의 불만, 병사의 미신, 세관원의 서류 검사 과정을 통해 세계의 계급과 역사를 자연스럽게 흘린다.\n\n## 3. 이 장르 특유의 AI 클리셰 금기 목록\n- `태초에 빛과 어둠의 신이 있었다` 식의 신화 프롤로그 덤프.\n- `[스킬이 발동되었습니다]`, `눈앞에 푸른 상태창이 떠올랐다` 같은 양산형 클리셰(주제에 시스템물이 명시되지 않은 한 금지).\n- `엄청난 마력이 소용돌이쳤다`, `전설 속의 존재가 깨어났다`, `오크 로드가 거대한 뼈 방망이를 휘두르며 다가왔다` 식의 번역투 판타지 묘사.\n\n## 4. 작문 스타일별 결합 변주 팁\n- **정통 장편서사 × 판타지**: 이영도·르 귄처럼 종족·신념·제도의 충돌을 정교한 대화와 묵직한 장면 연쇄로 쌓아 올린다.\n- **라이트노벨 · 웹소설 × 판타지**: 생활형 마법사나 박봉 기사단원의 투덜거리는 1인칭 독백과 빠른 공방, Z자 스캔 호흡을 살린다.\n- **고전소설 × 판타지**: 동아시아 설화·도술·산신과 도깨비, 옛 지명과 한자·고유어 감각이 살아 있는 한국형 전기 판타지로 변주한다.\n- **하드보일드 × 판타지**: 영웅의 모험 대신 마약성 연금술 약물이 도는 뒷골목과 타락한 용병 길드의 배신을 건조하게 다룬다.\n",
+ "references/mode5-lit-genre-history.md": "# 소재/장르 카드 8: 역사 · 시대극\n\n## 1. 장르 서사 핵심 원리 (수집 레퍼런스 기반)\n- **생활사적 감각 고증**: 시대극은 연표나 왕조 계보를 외워서 읊는 장르가 아니다. 그 시대를 살던 인물이 매일 만지던 화폐 단위, 먹던 국의 간, 신발 밑창의 질감, 거리에서 들리던 호객 소리, 당대 신분·관직에 따른 공포와 체면이 문장에 배어야 한다.\n- **역사 속 무명인의 아이러니**: 거대한 역사적 사건을 위에서 해설하기보다, 그 사건 때문에 장사 밑천을 날리거나 편지를 숨겨야 하는 구체적 개인의 선택과 생존을 따라간다.\n\n## 2. 장면 · 감각 팔레트 및 텐션 설계\n- **시대별 디테일**: 조선 시대라면 엽전 꾸러미, 화로 불씨, 베적삼, 관아 매질 소리와 아전들의 눈치. 개화기·일제강점기·근현대라면 인력거 방울, 전차 궤도 마찰음, 연탄가스 냄새, 등사기 잉크, 흑백 사진관 약품 냄새.\n- **언어 위계와 어조**: 인물의 신분·지역·교육 수준에 따라 입말을 가른다. 단, 시대 배경이 근현대인 경우 어색한 조선식 고어를 섞지 않고 당시 신문·구술 문헌의 자연스러운 입말을 쓴다.\n- **사실성 원칙**: 사용자가 실존 역사 인물·사건을 지정했을 때 확실하지 않은 연도나 사료를 지어내지 않고, 허구적 장면의 내적 개연성으로 장면을 채운다.\n\n## 3. 이 장르 특유의 AI 클리셰 금기 목록\n- `격동의 시대 속에서`, `역사의 소용돌이에 휘말린`\n- 현대 인권·정치 교과서 용어를 옛 인물의 입에 그대로 물려 설교시키는 시대착오(`개인의 존엄성이 무시되던 봉건 사회에서...`).\n- 모든 인물이 `~하옵소서 / ~하였사옵니다` 로 똑같이 말하는 TV 사극식 가짜 고어체.\n\n## 4. 작문 스타일별 결합 변주 팁\n- **고전소설 × 역사·시대극**: 당대 야담·한문소설·판소리계 풍자의 호흡과 맞물려 가장 유려하고 입에 착 감기는 고전 서사를 만든다.\n- **순문학 × 역사·시대극**: 큰 전투나 궁중 암투 대신 전쟁 직후, 기근, 피란길에 놓인 작은 몸과 기억의 흔적을 담담히 새긴다.\n- **하드보일드 × 역사·시대극**: 1920~30년대 경성 뒷골목, 해방 직후 부산항, 1970년대 산업화 변두리의 회색 누아르로 깎아낸다.\n- **정통 장편서사 × 역사·시대극**: 정변·개혁·전쟁의 판 위에서 서로 다른 계급과 신념이 충돌하는 대하 서사의 밀도를 구축한다.\n",
+ "references/mode5-lit-genre-horror.md": "# 소재/장르 카드 2: 공포 · 괴담\n\n## 1. 장르 서사 핵심 원리 (수집 레퍼런스 기반)\n- **정보 결핍으로 독자 상상력 무기화**: 공포는 괴물을 낱낱이 보여 줄 때보다, 불완전하고 불길한 단서만 쥐여 주어 독자가 스스로 가장 끔찍한 그림을 채워 넣게 할 때 극대화된다.\n- **안전의 체계적 붕괴**: 한 번의 점프스케어(`갑자기 귀신이 튀어나왔다!`) 대신, 익숙하고 안전하던 일상(원룸 도어락, 엘리베이터 층수, 아파트 안내방송, 가족의 말버릇)이 한 가지씩 고장 나고 악화되는 과정을 밟는다.\n\n## 2. 장면 · 감각 팔레트 및 텐션 설계\n- **생활의 미세한 어긋남**: 12층인데 계단 표시판이 11층 다음 바로 13층이라거나, 어제 버린 음식물 쓰레기 봉투가 똑같은 매듭으로 현관 앞에 돌아와 있는 식의 '구체적 오류'를 배치한다.\n- **감각의 오염**: 시각 공포보다 청각·후각·촉각을 먼저 쓴다. 젖은 머리카락이 배수구에 엉긴 느낌, 형광등이 깜박일 때마다 위치가 반 뼘씩 가까워지는 그림자, 전화기 너머 수화기에서 들리는 자기 자신의 숨소리.\n- **느린 조임과 심리적 악화**: 사건이 느리게 진행되더라도 장면마다 인물의 선택지가 하나씩 줄어들고, 믿었던 규칙이나 동료의 태도가 서서히 변질되어야 지루하지 않다.\n\n## 3. 이 장르 특유의 AI 클리셰 금기 목록\n- `전율이 등줄기를 타고 흘렀다`, `온몸의 털이 곤두섰다`\n- `소름 끼치는 웃음소리가 들렸다`, `어둠 속에서 붉은 두 눈이 번뜩였다`\n- `심장이 터질 듯이 뛰었다`, `무언가 잘못되었다는 불길한 예감이 들었다`\n- 결말에서 괴이 현상의 기원·저주의 이유를 친절하게 설명해 공포를 김빠지게 만드는 해설 문단.\n\n## 4. 작문 스타일별 결합 변주 팁\n- **순문학 × 공포**: 초자연적 귀신보다 생활 공간(반지하, 노인 요양원, 빈 복도)의 무심한 황폐함과 소름을 무표정한 문장으로 깎아낸다.\n- **라이트노벨 × 공포**: 능청스럽고 수다스러운 1인칭 화자의 말투가 이상 현상이 누적되면서 문장이 짧아지고 유머가 말라붙는 대비로 소름을 돋운다.\n- **고전소설 × 공포**: 조선 야담·기담처럼 고을 이름, 시점, 목격자 성씨를 침착하게 적어 진짜 있었던 괴변처럼 서늘하게 전한다.\n- **우화 × 공포**: 기이한 규칙(예: 밤 11시 이후 대답 금지)이 관청 공문이나 아파트 관리규약처럼 당연하게 취급되는 기괴함을 밀어붙인다.\n",
+ "references/mode5-lit-genre-romance.md": "# 소재/장르 카드 1: 로맨스\n\n## 1. 장르 서사 핵심 원리 (수집 레퍼런스 기반)\n- **둘 사이의 관계 설계**: 로맨스는 외부 사건이 아니라 '두 사람 사이의 관계'에서 출발한다. ① 서로 알게 된 계기, ② 억지로라도 관계를 유지해야 하는 현실적 동기, ③ 외면·내면의 공통점과 차이점, ④ 각자 숨기는 진실과 균열 고리가 장면을 끌고 간다.\n- **Show, Don't Tell (감정 선언 금지)**: \"그녀를 사랑한다는 사실을 깨달았다\", \"가슴이 두근거렸다\" 같은 말은 풋사랑의 긴장을 죽인다. 시선이 머문 시간, 소매를 쥔 손끝의 힘, 말을 꺼내다 삼킨 자리, 약속에 일부러 5분 늦거나 일찍 오는 행동으로만 감정을 증명한다.\n\n## 2. 장면 · 감각 팔레트 및 텐션 설계\n- **물리적 거리와 체온**: 두 사람 사이 팔 하나 거리, 우산 아래 젖은 한쪽 어깨, 머그잔 손잡이 방향, 목덜미에 닿는 숨결, 상대가 두고 간 영수증이나 머리끈 같은 생활 흔적을 쓴다.\n- **감정의 엇갈림과 자각 곡선**: 호감과 경계심이 한 장면 안에 동시에 있어야 한다. 상대를 도와주고도 무심하게 툴툴거리거나, 다정한 말 뒤에 숨은 이해관계를 의심하는 미세한 줄다리기가 설렘을 만든다.\n- **대사의 서브텍스트**: 겉으로는 일 이야기, 날씨 이야기, 빚 정산 이야기를 하면서 속으로는 상대의 안부와 거절 여부를 살피는 이중 대사를 쓴다.\n\n## 3. 이 장르 특유의 AI 클리셰 금기 목록\n- `심장이 쿵 내려앉았다 / 주체할 수 없이 뛰었다`\n- `그의 눈빛이 부드럽게 풀어졌다 / 알 수 없는 감정이 스쳤다`\n- `볼이 붉어지며 시선을 피했다`, `따뜻한 온기가 마음속에 퍼졌다`\n- 갈등이 생기자마자 다섯 줄 만에 오해를 풀고 포옹하는 성급한 화해, 신파적 고백 독백.\n\n## 4. 작문 스타일별 결합 변주 팁\n- **순문학 × 로맨스**: 사랑의 환희보다 함께 살아가는 생활 속 사소한 어긋남, 말하지 못한 감정의 잔여물에 집중한다.\n- **라이트노벨 × 로맨스**: 1인칭의 과잉 의식과 헛발질, 날 선 티키타카 속에 슬쩍 비치는 진심의 낙차로 템포를 만든다.\n- **고전소설 × 로맨스**: 서찰·시조·우연한 정자나 장터 조우, 체면과 예법 아래 숨긴 애틋함과 해학을 살린다.\n- **하드보일드 × 로맨스**: 다정함을 허락하지 않는 환경에서 서로의 약점과 비밀을 쥐고도 차마 내치지 못하는 냉혹한 끌림으로 짠다.\n",
+ "references/mode5-lit-genre-sf.md": "# 소재/장르 카드 5: SF · 디스토피아\n\n## 1. 장르 서사 핵심 원리 (수집 레퍼런스 기반)\n- **낯설게 하기와 세계의 내재화**: SF의 묘미는 미래 기술을 해설하는 데 있지 않다. 그 기술이 인물의 출근길, 수당 정산표, 고장 난 보철기 관절, 감시 로그의 오류 코드에 얼마나 지루하고 평범하게 스며들어 있는지를 보여 줄 때 세계가 진짜처럼 선다.\n- **설정 덤프(Lore Dump) 금지**: \"서기 2140년, 인류는 제3차 AI 전쟁 이후...\" 식의 교과서 프롤로그를 금지한다. 대신 인물이 사원증을 태그하다 오류 코드를 보고 욕을 뱉는 장면으로 곧장 들어간다.\n\n## 2. 장면 · 감각 팔레트 및 텐션 설계\n- **생활 밀착형 미래 물성**: 낡아 헐거워진 신경망 접속 단자, 합성 단백질 급식의 미지근한 식감, 미세먼지 여과 마스크 필터의 교체 주기 알림, 궤도 엘리베이터 승강장의 저주파 진동.\n- **규칙과 예외의 충돌**: 완벽해 보이는 통제 시스템·알고리즘·생명공학 규칙에 생기는 0.3초의 오차, 분류표에 없는 인간 감정의 찌꺼기가 갈등의 씨앗이 된다.\n- **전문가의 시선**: 엔지니어·데이터 검수원·궤도 정비공 등 화자의 직업 윤리와 현장 은어가 지문에 자연스럽게 묻어나야 한다.\n\n## 3. 이 장르 특유의 AI 클리셰 금기 목록\n- `네온 불빛이 차가운 도시에 쏟아졌다`, `오존 냄새가 코끝을 찔렀다`\n- `인간성이란 무엇인가에 대한 깊은 고민`, `기술의 발전과 윤리의 괴리` 같은 철학 논문 요약\n- `차갑고 완벽한 AI 시스템 vs 따뜻한 인간 감정`의 도식적 대립과 교훈 결말.\n\n## 4. 작문 스타일별 결합 변주 팁\n- **순문학 × SF**: 한국 현대 SF(김초엽·정소연 계열)처럼 거대한 우주 전쟁 대신 돌봄·기억·몸의 결핍과 조용한 경이의 정서를 직조한다.\n- **하드보일드 × SF**: 거대 기업의 하청 데이터 청소부나 불법 수리공이 빗속에서 낡은 단말기를 뜯는 사이버펑크 건조체를 쓴다.\n- **우화 × SF**: 기술의 원리를 설명하지 않고, 하루에 단어 100개만 허용되는 도시 같은 기이한 사회 규칙을 담담하게 기록한다.\n- **정통 장편서사 × SF**: 식민 행성·폐쇄 돔 안의 정치·생존 물자 배분과 인물 간의 숨겨진 이해관계를 묵직하게 쌓는다.\n",
+ "references/mode5-lit-genre-thriller.md": "# 소재/장르 카드 3: 범죄스릴러 · 추리\n\n## 1. 장르 서사 핵심 원리 (수집 레퍼런스 기반)\n- **물리적 정합성과 타임라인**: 범죄스릴러는 인과가 단 10분만 어긋나도 가짜 티가 난다. 이동 시간, CCTV 사각지대, 혈흔의 건조 상태, 영수증 시간, 통화 기지국 기록처럼 검증 가능한 물질적 단서를 중심으로 뼈대를 세운다.\n- **심리 압박과 '이야 미스터리' 여운**: 단순 퍼즐 풀이를 넘어, 범인이 왜 그 거짓말을 택했는지와 사건을 파헤친 탐정/형사가 끝내 맞닥뜨리는 인간 본성의 찝찝한 이면(정유정·이야 미스터리 계열)에 초점을 맞춘다.\n\n## 2. 장면 · 감각 팔레트 및 텐션 설계\n- **절차적 현장 디테일**: 폴리스 라인 밖 편의점 파라솔, 젖은 아스팔트 위 타이어 편마모, 수사 기록철 인덱스 탭, 법의학 부검실의 차가운 스테인리스 배수구, 피의자가 진술 중 물컵을 쥔 각도.\n- **대사의 공방 (심문·탐문)**: 형사가 핵심 질문을 바로 던지지 않고 사소한 사실(구두 흙, 주차 영수증, 거실 창 방향)을 먼저 툭 짚어 용의자의 호흡을 흔든다.\n- **공정한 단서 배치 (미스디렉션)**: 진짜 단서는 인물이 사소하게 지나친 생활 묘사 속에 미리 심어 두고, 독자가 끝까지 속거나 뒤늦게 무릎을 치게 한다.\n\n## 3. 이 장르 특유의 AI 클리셰 금기 목록\n- `형사의 직감이 발동했다`, `사건은 미궁 속으로 빠져들었다`\n- `모든 퍼즐 조각이 맞춰졌다`, `범인의 소행임이 틀림없었다`\n- 마지막 장에서 탐정이 범인에게 범행 동기와 트릭을 15줄씩 강의하듯 해설하는 대사 덤프.\n- 앞 장면에서 분명 알리바이가 없던 인물이 다음 문단에서 갑자기 다른 장소에 나타나는 타임라인 모순.\n\n## 4. 작문 스타일별 결합 변주 팁\n- **하드보일드 × 범죄스릴러**: 천재적 추리보다 발로 뛰는 탐문, 폭력의 대가, 경찰·의뢰인 양쪽의 부패 속에서 진창을 구르는 맛을 낸다.\n- **정통 장편서사 × 범죄스릴러**: 범인의 1인칭 심리 또는 피해자 주변 인물의 거짓말을 촘촘히 쌓고, 결정적 대치 순간에 단문 연타로 몰아친다.\n- **고전소설 × 범죄스릴러**: 조선 포도청 다모·수령의 검안(檢案)과 송사 추리를 야담의 간결하고 익살맞은 필치로 풀어낸다.\n- **순문학 × 범죄스릴러**: 트릭의 화려함보다 범죄가 남긴 생활의 붕괴, 목격자의 침묵과 죄책감에 렌즈를 댄다.\n",
+ "references/mode5-lit-genre-wuxia.md": "# 소재/장르 카드 4: 무협\n\n## 1. 장르 서사 핵심 원리 (수집 레퍼런스 기반)\n- **진산·좌백 무협 4대 축(무·협·중원·과장)**: 무(武·신체 수련과 생사의 기술), 협(俠·손해를 감수하고 지켜 내는 인간적 신의), 중원(강호 문파·표국·객잔의 권력 생태계), 과장(현실을 한 걸음 넘어선 낭만과 쾌감)의 균형이 무협을 만든다.\n- **신무협 이후의 리얼리티**: 무공은 허공에서 빛나는 빔이 아니다. 발바닥 중심 이동, 손목의 꺾임, 병기의 무게와 쇳내, 내공 운용 뒤 치미는 비린 핏물과 지친 관절, 그리고 무인도 밥과 은전을 벌어야 사는 강호의 생계가 살아 있어야 진짜 무협이다.\n\n## 2. 장면 · 감각 팔레트 및 텐션 설계\n- **초식보다 공방의 물리학**: 거창한 사자성어 초식 이름 열 개를 나열하는 대신, 두 걸음 반 거리에서 칼날이 빗겨 나가며 일으키는 바람, 소맷자락이 찢기는 결, 상대가 내딛는 앞발의 체중 이동을 묘사한다.\n- **강호 풍경의 체온**: 객잔 기름때 낀 나무 탁자, 말린 육포와 독한 고량주, 마차 바퀴 자국 패인 황토 길, 문파 산문의 닳은 돌계단, 낡은 비검(飛劍) 자루를 감은 삼베 끈.\n- **협의 딜레마**: 약자를 구하고 은원을 갚는 일이 왜 항상 돈·신분·목숨의 대가를 요구하는지 인물의 선택으로 보여 준다.\n\n## 3. 이 장르 특유의 AI 클리셰 금기 목록\n- `서늘한 검기가 사방을 갈랐다`, `압도적인 살기가 공간을 짓눌렀다`\n- `장내에 있던 고수들이 일제히 경악을 금치 못했다`, `입꼬리가 차갑게 말려 올라갔다`\n- `하늘이 무너지고 땅이 꺼질 듯한 굉음`, `단전으로부터 솟구치는 무궁무진한 내공`\n- 사자성어 네 글자짜리 가짜 초식 이름을 매 문장 번역투로 남발하는 습관.\n\n## 4. 작문 스타일별 결합 변주 팁\n- **순문학 × 무협**: 늙고 병든 퇴역 무사의 마지막 나날, 버려진 칼의 녹과 손가락 마디 통증으로 협의 허무를 그린다.\n- **라이트노벨 · 웹소설 × 무협**: 명문정파의 헛기침을 비웃는 말단 사제나 객잔 주방장의 경쾌한 입말과 통쾌한 일격 호흡을 살린다.\n- **고전소설 × 무협**: 수호지·구무협의 구수하고 호쾌한 이야기꾼 어조, 의기와 풍문이 저잣거리로 퍼지는 리듬을 쓴다.\n- **하드보일드 × 무협**: 강호의 정의를 믿지 않는 하청 살수(殺手)나 빚쟁이 무인의 건조하고 비정한 칼질로 깎아낸다.\n",
+ "references/mode5-lit-references-catalog.md": "# Mode 5: 수집 문학·작법 레퍼런스 아카이브 & 스타일×소재 교차 매트릭스\n\n이 문서는 웹사이트와 스킬 설계 과정에서 수집·검증한 한국·세계 문학 문체, 장르 작법서, 한국어 AI 탐지 분석 레퍼런스의 핵심과 **작문 스타일(6종) × 소재/장르(9종) 교차 융합 규칙**을 수록한다.\n\n## 1. 수집 레퍼런스 핵심 요약\n\n1. **한국 현대 순문학 문체 축**:\n   - 한국 문학 평론·문체 연구에서 확인되는 현대 산문의 두 축: ① '이야기 자체'보다 순간의 사유·분위기·사물 이미지를 직조하는 계열(적은 서사와 밀도 있는 묘사, 질척한 생활의 감각), ② 주어와 서술어를 곧장 맞물려 관념을 배제하는 단단한 사실주의(김훈의 물성·김애란의 생활 사물·편혜영의 건조한 불안·한강의 감각과 여백).\n2. **한국 고전소설·야담 문체 축**:\n   - 연암 박지원(『열하일기』·「허생전」·「호질」)의 격식 뒤집기와 사실적·해학적 세태 묘사, 김시습(『금오신화』)의 서정적 한문 전기 서사, 조선 후기 판소리계 소설의 운율(3·4조/4·4조)과 서술자 개입·풍자.\n3. **라이트노벨 & 모바일 웹소설 작법**:\n   - 1인칭 시점의 생생한 독백과 빠른 티키타카, 모바일 독자의 'Z자 안구 스캔(Z-Scan)'을 고려한 1~3줄 단락 호흡, 주어와 서술어 사이 수식어 압축(단문 다이어트), 빈 줄을 이용한 박자 연출.\n4. **하드보일드·범죄스릴러·공포·로맨스·무협 장르 작법**:\n   - **하드보일드**: 대실 해밋·레이먼드 챈들러의 비정(非情)한 관찰과 도덕 판단 거부, 건조한 문체가 본질(폼 잡는 소품 남발은 와전된 클리셰).\n   - **범죄스릴러**: 정유정류의 심리 밀착 + 단문 연타, 일본 '이야 미스터리'류의 뒷맛 서늘한 인간 이면, 타임라인·물증·알리바이의 물리적 정합성.\n   - **공포**: 괴물을 바로 보여주지 않고 불완전한 정보·고장 난 일상·조용한 악화로 독자의 상상력을 무기화하는 느린 압박.\n   - **로맨스**: 사건이 아니라 '두 사람 사이의 관계성(공통점/차이점·갈등 고리·숨긴 진실)'과 Show, Don't Tell(행동·시선·거리감)이 서사를 결정.\n   - **무협**: 진산·좌백 『무협 가이드』의 4대 축(**무·협·중원·과장**)과 구무협/신무협의 리얼리티(몸의 한계, 생계, 문파 정치).\n5. **한국어 AI 소설 탐지 실증 (`im-not-ai`, PYOZI, Note, `aikiller.js`)**:\n   - AI 웹소설 3대 적발 요인: ① 상투 감정 반응(`피식`, `씁쓸한 미소`, `눈빛이 흔들렸다`), ② 보고서식 형식명사·해설(`~라는 점이었다`), ③ 타임라인·인물 정보 모순 및 4~5문장 벽돌 문단.\n   - 한국어 AI 판별기(`KatFish` 기반): 문장 길이 편차 저하, 연결어미 뒤 쉼표 밀집, 접속사 문두 반복, `-적인/-성/-화` 한자어가 AI 신호를 급격히 높인다.\n\n## 2. 스타일(6종) × 소재(8종) 교차 융합 매트릭스\n\n같은 소재라도 어떤 작문 스타일을 고르느냐에 따라 문장과 초점이 완전히 달라진다. 아래 융합 원리를 우선 적용한다.\n\n| 스타일 \\ 소재 | 로맨스 | 공포 · 괴담 | 범죄스릴러 · 추리 | 무협 | SF · 디스토피아 | 판타지 | 일상 · 성장 · 드라마 | 역사 · 시대극 |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| **순문학** | 사랑의 결핍·체온·사라진 습관. 고백 대신 계절과 사물 어긋남 | 일상 공간(원룸·복도·병원)의 균열. 설명 없는 소름과 생활의 기괴함 | 범행보다 사건 이후 남은 자의 죄책·침묵·인간 심연 추적 | 초식 미학 대신 늙은 무인의 관절·쇳내·협의 허무와 굶주림 | 신기술의 경이가 아니라 기술에 마모된 노동·몸·기억 | 신비보다 이세계 제도·계급·마법의 신체적 대가 부각 | 사소한 직업·생활 물품 목록, 말 못 한 감정의 서늘한 여운 | 거대 영웅사 배제. 하층민·무명인의 의식주와 시대 폭력의 체감 |\n| **라이트노벨 · 웹소설** | 1인칭 내면 태클 + 빠른 대사 티키타카 + 엇갈림과 자각 훅 | 가벼운 일상 1인칭 입말이 괴이 앞에서 서서히 금 가는 온도차 | 톡 쏘는 화자·파트너 공조, 단서 줍기와 반전 절단신공 | 경쾌한 독백, 직관적 합(合)과 타격감, 사이다 완급과 유머 | 일상 1인칭 시점으로 낯선 규칙을 툭툭 체험하며 돌파 | 스테이터스 남발 금지; 생활에 녹은 마법과 삐딱한 주인공 시선 | 학원·직장·동아리 리듬, 속마음과 겉말의 낙차 | 퓨전사극 가벼운 구어체·생존 코미디와 빠른 사건 템포 |\n| **고전소설 · 야담** | 남녀 상열지사와 규방·야반 도주의 해학, 은유적 시조·서찰 | 기이담·귀신 야담. 문헌 기록 투로 서늘하게 전하는 기담(`금오신화` 계보) | 암행어사·포도청 추쇄, 송사(訟事) 뒤집기와 촌철살인 풍자 | 구무협·연의(演義) 호쾌한 호흡, 의기와 강호 풍문의 서사 | 조선 유생·역관이 본 기이한 천문·기계(연암식 낯설게 하기) | 도술·이무기·선계 등 한국 전승 신괴를 야담 호흡으로 재직조 | 저잣거리 상인·서생의 생존과 세태 해학(연암식 풍자) | 조선·삼국 풍속 고증, 4음보 문장감, 양반과 백성의 엇갈린 입말 |\n| **하드보일드 · 느와르** | 엇갈린 공범·파국적 끌림. 달콤함 대신 담배 연기·빗물·후회 | 귀신조차 거래·생존 문제처럼 건조하게 대면하는 냉혹한 괴담 | 탐정·형사·하청 범죄자의 진흙탕 수사, 폭력의 건조한 대가 | 낭만 거세한 강호 암투. 빚, 배신, 살수(殺手)의 낡은 칼집 | 네온·비·기업 하청 노동자의 사이버펑크 건조 서사 | 마약·암시장·타락한 길드가 지배하는 로우 판타지 느와르 | 실패한 중년·말단 직장인의 씁쓸하고 냉정한 자조 | 개화기 경성·해방 공간·전쟁 직후의 암흑가와 회색 인간 군상 |\n| **정통 장편서사** | 세월·계급·오해를 건너며 축적되는 다층 감정선과 결정적 파열 | 집단·마을·폐쇄 공간 전체를 서서히 잠식하는 치밀한 빌드업 | 다중 시점·타임라인 복선·치밀한 심문과 심리 추격전 | 문파 세가(世家)의 정치와 인물 내면이 얽힌 대하 무협 | 문명 붕괴와 식민·통제 체제를 인물의 생존 선으로 엮는 서사 | 묵직한 지리·정치·마법 법칙을 사건 현장에 녹여 내는 대하 서사 | 가족·세대·직업 공동체가 균열하고 봉합되는 묵직한 장면 연쇄 | 정변·전쟁·개혁기 소용돌이 속 다수 인물의 입체적 충돌 |\n| **우화 · 몽환 산문** | 기억·그림자·목소리를 주고받는 은유적 사랑과 상실의 변주 | 논리 바깥의 기이한 규칙을 무심한 보고문처럼 기록해 만드는 기괴함 | 존재하지 않는 죄·사라진 피해자를 추적하는 형이상학 추리 | 무공의 극치가 그림자·시간·문자 베기로 변주되는 철학 무협 | 시간·중력·언어가 어긋난 폐쇄 도시의 몽환적 관찰기 | 지도 없는 숲·말하는 물건 등 민담·보르헤스식 환상 변주 | 불면·출근길·이사 같은 평범한 일상이 한 뼘 어긋난 우화 | 실존하지 않던 연호·가상 지명과 옛 필사본 느낌의 우화적 시대극 |\n\n## 3. `자유 · 복합` 소재 선택 시 조합 규칙\n\n사용자가 `자유 · 복합`을 선택하고 특정 주제(예: 스포츠, 요리, 음악, 재난, 크로스오버, 메타 픽션, 철학 우화 등)를 제시하면 다음 3단계로 자체 소재 카드를 즉석 설계해 스타일 카드에 결합한다.\n\n1. **핵심 갈등 축 추출**: 주제의 겉재료(예: 요리, 축구, 폐업) 아래 깔린 인간의 욕망·결핍·선택의 대가를 1줄로 잡는다.\n2. **현장 감각 팔레트 5종 설정**: 그 분야에 실제로 종사하는 사람만 아는 냄새·소리·물건·은어·신체 통증 5가지를 정해 지문에 심는다.\n3. **금기 클리셰 차단**: `mode5-lit-de-ai-fiction.md` 의 AI 상투어와 함께, 해당 주제에서 흔한 감동·교훈 요약 결말을 금지한다.\n",
+ "references/mode5-lit-style-classic.md": "# 작문 스타일 카드 3: 고전소설 · 야담\n\n## 1. 수집 레퍼런스 계보\n- **연암 박지원(『열하일기』·「허생전」·「호질」) 계보**: 한문학·고전의 격식을 빌리면서도 낡은 도덕과 위선을 뒤집고, 저잣거리의 생생한 세태와 물건값을 집요하게 적는 사실적 풍자.\n- **김시습(『금오신화』)·조선 야담 계보**: 기이한 일을 겪고도 허풍을 떨기보다 연대·지명·인물 성씨를 차분히 짚어 실제 일어난 기록처럼 서늘하게 전하는 필치.\n- **판소리계 소설 · 현대 고전문체(박태원·황석영) 계보**: 3·4조와 4·4조의 구술 율격, 해학적 과장과 열거, 서술자가 가끔 혀를 차며 끼어드는 감칠맛.\n\n## 2. 문장 · 호흡 · 문단 설계\n- **구술 리듬과 율격**: 낭독했을 때 입에 붙는 **4음보·대구 리듬**을 은근히 살리되, 전 문장을 고어체로 도배하지 않는다. 현대 독자가 막힘없이 읽을 수 있는 정갈한 문어를 바닥에 깐다.\n- **문장 길이**: 40~85자 중장문을 기본으로 사건의 굴곡을 길게 잇다가, 촌철살인의 판결·풍자 대목에서 15자 안팎의 짧은 단문으로 내리꽂는다.\n- **구어적 전언 어투**: 야담·전기 문맥에서는 `~더라`, `~하였으니`, `~할 뿐이었다`, `어찌 아니 기이하랴` 같은 고전 서사 종결을 장면에 맞춰 배합한다(단, 3문장 연속 동일 어미 금지).\n\n## 3. 어휘 · 비유 · 시점 · 대화 전략\n- **고유 풍속과 생활 물성 어휘**: 호롱불 심지, 짚신 코, 마전(麻田), 엽전 한 꿰미, 사발통문, 도포 자락, 아전, 봇짐, 놋그릇, 장날 국밥 같은 시대 사물과 계량 단위(한 식경, 백 리, 닷 냥)를 정확히 쓴다.\n- **시점**: 전지적 이야기꾼(설화자) 시점 또는 기록자 시점. 이야기꾼은 사건을 중계만 하지 않고 \"세상 인심이 본디 이러하니\"처럼 한 줄 비틀어 웃거나 한탄한다.\n- **대화**: 신분·연령에 따른 대우법(하오체, 하게체, 해라체, 상전/노비 호칭)을 엄격히 구분한다. 현대식 말투(`어차피`, `개인적으로`, `시스템`, `감정적으로`)는 엄금한다.\n\n## 4. 이 스타일만의 독자적 개성 각인 규칙\n1. **'~하옵소서' 퓨전사극체 거부**: 텔레비전 사극 흉내의 과장된 경어와 공허한 고어 대신, 조선 백성·양반·기생·포졸의 실제 생활 이해관계(세금, 빚, 굶주림, 체면)를 찌르는 연암식 현실감을 넣는다.\n2. **가짜 사자성어 남발 금지**: 한자어·고사성어는 맥락에 정확히 들어맞을 때만 1~2회 절제해 쓰고, 대신 우리말 흉내말·의태어(`어슬렁어슬렁`, `배시시`, `우르르`, `번쩍`)로 생기를 붙인다.\n3. **도입·결말의 고전 액자 감각**: 옛 사람의 견문을 전하는 듯한 인물·고을 소개로 열고, 인물 행방의 소문이나 여운을 남기는 야담식 마무리(`그 뒤로 그 고을에는~`, `지금도 장터 한편에~`)로 닫을 수 있다.\n\n## 5. 이 스타일에서 특히 경계할 AI 티\n- 한문 번역투나 국어 교과서 해설투(`조선 시대의 엄격한 신분제 사회 속에서`, `이는 백성의 고통을 대변하는 것이었다`).\n- 영어 번역투 피동(`~에 의해 처벌되었다`), 현대 심리 용어(`트라우마`, `멘탈`, `내면의 갈등`).\n- 매 문장 끝이 `~이었다`, `~하였다`로 단조롭게 끝나는 현상.\n\n## 6. 문체 교정 대조 예시 (Before → After)\n- **Before (AI 퓨전사극 티)**: `조선 후기 부패한 탐관오리들이 판치는 시대 속에서 김 서방은 깊은 절망감을 느끼지 않을 수 없었다. 그는 차가운 밤공기를 마시며 눈빛이 흔들렸다. 중요한 것은 백성들의 삶을 지키는 것이라는 점이었다.`\n- **After (탈AI 고전·야담)**: `전주 남문 밖에서 국밥을 말던 김 서방은 사또가 바뀔 때마다 국그릇 크기부터 재어 보았다. 벼슬아치 배가 불면 장터 뚝배기 밑바닥이 두 치씩 솟아오르는 법이라, 올봄 신임 원님이 도임한 사흘 만에 서방의 솥에서는 멸치 대가리마저 자취를 감추었다. 관아 앞 대추나무에 까치가 울던 날 밤, 김 서방이 마침내 부엌칼 대신 굵은 먹줄 하나를 봇짐에 쑤셔 넣었다.`\n",
+ "references/mode5-lit-style-epic.md": "# 작문 스타일 카드 5: 정통 장편서사\n\n## 1. 수집 레퍼런스 계보\n- **정유정(『7년의 밤』·『종의 기원』) 계보**: 촘촘한 심리 밀착과 공간·물리적 사실감을 바탕으로, 서사를 묵직하게 쌓다가 결정적 파열 지점에서 짧은 문장 연타로 호흡을 몰아치는 힘.\n- **박경리 · 이영도 · 히가시노 게이고 계보**: 인물 각자의 이해관계와 과거가 현재의 한 장면에 겹쳐 들어가는 다층 구조, 독자가 사건의 인과를 따라가지 않을 수 없게 만드는 장면 설계력.\n\n## 2. 문장 · 호흡 · 문단 설계\n- **서사의 무게 중심**: 단단한 중문·복문(45~85자)을 뼈대로 사건의 인과와 공간의 공기, 인물 간의 긴장을 묵직하게 축적한다.\n- **클라이맥스 박자 전환**: 갈등이 임계점을 넘거나 인물의 거짓말이 깨지는 순간에만 문장을 15~30자 단위로 좁혀 타격감을 준다. 평상시에는 호흡을 조급하게 쪼개지 않는다.\n- **문단 구성**: 하나의 단락은 '인물의 시선 이동 → 행동 → 그로 인해 변한 상황/심리 압박' 순으로 3~6문장 규모로 탄탄히 묶는다.\n\n## 3. 어휘 · 비유 · 시점 · 대화 전략\n- **시점**: `3인칭 제한 (밀착)`을 기본으로 한다(필요시 장면 전환 `***` 후 다른 인물의 시점으로 교차 가능). 전지적 작가의 해설은 아끼고, 시점 인물이 보고 듣고 의심하는 것만 적는다.\n- **설정 덤프 배제**: 가문·조직·과거사·사건 경위는 프롤로그에 한꺼번에 설명하지 않는다. 인물이 문서를 넘기거나, 흉터를 만지거나, 상대를 경계해 대답을 고르는 과정에 한 겹씩 녹여 낸다.\n- **다층 대화**: 한 장면 안에서 말로 하는 내용(표면)과 두 사람이 서로 경계하며 숨기는 의도(이면)가 어긋나게 대사를 짠다.\n\n## 4. 이 스타일만의 독자적 개성 각인 규칙\n1. **장면마다 '걸려 있는 판돈' 명시**: 정통 장편의 한 장면에는 반드시 크든 작든 잃거나 얻는 것(비밀의 발각, 신분 위기, 관계 파탄, 물리적 탈출)이 걸려 있어야 한다.\n2. **인물의 전사(Backstory)를 현재 행동으로 번역**: \"그는 어린 시절 학대를 받아 사람을 믿지 못했다\"라고 쓰지 않는다. 낯선 사람이 등 뒤로 지나갈 때마다 컵을 쥔 손목을 안쪽으로 돌리는 습관으로 보여 준다.\n3. **공간의 역사성**: 인물이 서 있는 방, 배, 관청, 병원, 성채가 오래 사용되어 온 흔적(문지방 닳은 자리, 덧칠한 페인트, 녹슨 경첩)을 두어 세계의 두께를 만든다.\n\n## 5. 이 스타일에서 특히 경계할 AI 티\n- 백과사전식 세계관·인물 요약 도입(`이 도시는 오랜 세월 동안...`, `그에게는 남모를 아픔이 있었다`).\n- 갈등이 닥치자마자 인물이 깨닫고 화해하는 조급한 결말.\n- `한편`, `그러나`, `결국`, `그렇게`로 문단 머리를 기계적으로 잇는 연결 습관.\n- `눈빛이 흔들렸다`, `가느다란 한숨`, `그것은 단순한 ~이 아니었다`.\n\n## 6. 문체 교정 대조 예시 (Before → After)\n- **Before (AI 장편 서두 클리셰)**: `이 저택은 오랜 역사를 간직하고 있었다. 장남인 서진은 동생에 대한 복잡한 감정과 가문의 압박감 사이에서 늘 고뇌하지 않을 수 없었다. 중요한 것은 오늘 밤 열리는 회의에서 자신의 입지를 지키는 점이었다.`\n- **After (탈AI 정통 장편서사)**: `안채 마루 끝에는 이십 년 전 불탔던 대들보 대신 얹은 소나무 기둥이 유난히 희었다. 서진은 그 기둥 등 쪽에 난 도끼 자국을 손끝으로 한 번 훑고 나서야 미닫이문을 열었다. 방 안에서는 벌써 아우의 찻잔 비우는 소리가 들렸다. 아버지가 불러 모으는 밤이면 아우는 늘 서진보다 한 식경 먼저 와서 상석 옆자리를 데워 두고 있었다.`\n",
+ "references/mode5-lit-style-fable.md": "# 작문 스타일 카드 6: 우화 · 몽환 산문\n\n## 1. 수집 레퍼런스 계보\n- **프란츠 카프카 · 호르헤 루이스 보르헤스 · 이탈로 칼비노 계보**: 아침에 깨어나 보니 벌레가 되어 있거나 도시 전체가 도서관으로 뒤바뀐 비현실 속에서도, 화자는 놀라 호들갑 떨지 않고 오히려 행정 절차·출근 시간·분류 번호를 따지는 **무심하고 명료한 기록 문체**.\n- **윤이형 · 구병모 · 정지돈 계보**: 현대 서울의 생활 감각과 민담적·기괴한 규칙이 조용히 접합되는 한국적 우화·환상 산문.\n\n## 2. 문장 · 호흡 · 문단 설계\n- **차가운 명료함의 역설**: 기괴하거나 몽환적인 장면일수록 문장은 더 건조하고 정직하게 쓴다. 감탄문, 의문문 남발, 말줄임표 남용을 피해 오히려 **공문서·안내서·관찰 일지 같은 정확한 어조**로 비현실을 밀어붙인다.\n- **문장 길이**: 35~75자 단정한 문장을 기본으로 하되, 사물이 증식하거나 규칙이 나열되는 대목에서는 조금 긴 문장(80~110자)을 뻗은 뒤 딱 부러진 단문 한 줄로 끊는다.\n- **여백과 반복**: 특정 규칙, 물건, 날짜가 리듬감 있게 변주되며 반복될 때 우화 특유의 기이한 주술성이 살아난다.\n\n## 3. 어휘 · 비유 · 시점 · 대화 전략\n- **초현실의 일상화**: 마법 같은 일에 형용사(`신비로운`, `환상적인`, `꿈결 같은`)를 붙이지 않는다. `내 왼쪽 그림자가 어제보다 3센티미터 짧아져 있어 구청 민원실에 번호표를 뽑았다.`처럼 생활 행정과 나란히 둔다.\n- **시점**: `1인칭 주인공/관찰자` 혹은 담담한 `3인칭 우화 화자`. 화자가 기괴한 상황을 당연하게 받아들이거나 사소한 불편(허리 통증, 버스비, 반찬 걱정)만 투덜거릴수록 독자의 기묘함은 배가된다.\n- **대화**: 정상적인 세상 사람처럼 무심하고 예의 바른 대화를 나누는데, 말의 전제 조건만 한 뼘씩 어긋나 있다.\n\n## 4. 이 스타일만의 독자적 개성 각인 규칙\n1. **꿈·몽환이라는 단어 자체 금지**: 꿈꾸는 듯하다고 쓰지 않는다. 사물의 경계, 시간의 순서, 중력의 방향, 이름의 개수가 실제 물리 법칙에서 살짝 빗나가 있는 구체적 사실만 기술한다.\n2. **규칙의 대칭과 균열**: 이야기 초반에 세계의 기묘한 규칙 하나(예: \"이 아파트에서는 잊어버린 물건 대신 기억이 택배로 온다\")를 세우고, 중반 이후 그 규칙이 인물의 약점과 부딪혀 뜻밖의 틈을 내게 한다.\n3. **도덕적 우화 결말 회피**: 끝에서 \"이것이 현대인의 소외를 말해 준다\" 식으로 해석을 달지 않는다. 기이한 현상이 일상 속으로 완전히 흡수되어 버린 마지막 장면 한 컷으로 끝낸다.\n\n## 5. 이 스타일에서 특히 경계할 AI 티\n- `꿈결처럼`, `안개 속을 걷는 듯`, `시간이 멈춘 듯한`, `마법 같은`, `영혼이 울리는` 같은 보라빛 수식어.\n- `어쩌면 이것은 ~의 은유였을지도 모른다` 식의 자기해석.\n- `비로소`, `마침내`, `그것은 단순한 ~이 아니었다`.\n\n## 6. 문체 교정 대조 예시 (Before → After)\n- **Before (AI 몽환 클리셰)**: `안개가 자욱한 밤, 그녀는 마치 꿈속을 헤매는 듯한 기분에 휩싸였다. 시계의 바늘이 거꾸로 돌아가는 신비로운 광경 앞에서 그녀는 시간의 본질에 대해 생각하지 않을 수 없었다. 어쩌면 이 공간은 그녀의 잊힌 기억이 만들어낸 환상인지도 몰랐다.`\n- **After (탈AI 우화·몽환 산문)**: `오후 네 시 반이 되자 벽시계의 초침이 열두 칸을 거꾸로 튕겨 나갔다. 구두 수선공은 돋보기를 고쳐 쓰지도 않고 망치질만 두 번 더 했다. 시간이 뒤로 가면 풀칠해 둔 밑창도 도로 벌어지기 때문에, 그는 시계가 정상으로 돌아올 때까지 가죽 끈을 물고 기다리는 편이 낫다는 걸 경험을 통해 알고 있었다.`\n",
+ "references/mode5-lit-style-hardboiled.md": "# 작문 스타일 카드 4: 하드보일드 · 느와르\n\n## 1. 수집 레퍼런스 계보\n- **대실 해밋 · 레이먼드 챈들러 계보**: 도덕적 설교나 감상적 연민을 걷어내고 폭력·배신·부패를 정면에서 응시하는 비정(非情)한 문체. 특히 챈들러의 날카롭고 냉소적인 은유와 관찰자 시선.\n- **어니스트 헤밍웨이(빙산 이론) · 김영하 · 김언수(『설계자들』) 계보**: 수면 아래에 8분의 7의 감정을 가라앉히고, 겉으로 드러난 건조한 동작과 사물·대사만으로 비극을 전하는 절제.\n\n## 2. 문장 · 호흡 · 문단 설계\n- **건조한 단문과 중문의 교차**: 평균 20~48자 내외의 단단한 문장을 주축으로 하되, 상황이 꼬이거나 거리의 밤 풍경을 훑을 때는 60~80자 문장을 섞어 리듬이 기계적 staccato로 굳지 않게 한다.\n- **감정 형용사·부사 80% 삭제**: `비참했다`, `처절했다`, `분노에 차서`, `슬프게도` 같은 감정 해석 단어를 지문에서 지운다.\n- **지문 내 느낌표(`!`) 금지**: 총성이 울려도, 누군가 쓰러져도 마침표로 끝낸다.\n\n## 3. 어휘 · 비유 · 시점 · 대화 전략\n- **시점**: 1인칭 냉소적 관찰자/당사자 또는 3인칭 하드보일드 제한 시점.\n- **비유의 질감**: 화려한 서정 비유 대신 **값싼 현실과 고장 난 도시 사물**에서 비유를 끌어온다.\n  - 예: `비서 목에 걸린 진주 목걸이보다 형광등에 붙은 날파리 시체가 더 많아 보였다.`\n- **대화**: 직설, 회피, 협상, 빈정거림. 인물이 자기 사연을 길게 고백하지 않는다. 질문에는 다른 질문이나 담뱃재 터는 동작으로 답한다.\n- **도덕적 중립**: 주인공 자신도 깨끗한 영웅이 아니다. 돈, 생존, 사소한 오기, 낡은 원칙 때문에 움직인다.\n\n## 4. 이 스타일만의 독자적 개성 각인 규칙\n1. **'중2병 폼 잡기' 절대 금지**: 하드보일드에서 가장 촌스러운 오류는 바바리 코트·싱글몰트 위스키·거창한 독백으로 멋 부리는 것이다. 진짜 하드보일드는 **플라스틱 컵에 담긴 미지근한 커피, 밀린 관리비 고지서, 반쯤 찢어진 영수증, 손목에 남은 수갑 자국**처럼 눅눅한 현실 디테일에서 나온다.\n2. **폭력의 물리적 건조함**: 주먹이나 칼이 오갈 때 과장된 효과음이나 `서늘한 살기` 대신 관절이 꺾이는 소리, 입안에 도는 짠 쇠맛, 바닥에 번진 구정물만 적는다.\n3. **한 박자 식힌 결말**: 정의가 구현되거나 악이 통쾌하게 박살 나기보다, 사건이 끝난 뒤에도 바뀌지 않은 세상의 찌든 풍경을 툭 던지고 끝낸다.\n\n## 5. 이 스타일에서 특히 경계할 AI 티\n- 번역투 첩보물·느와르 클리셰(`어둠이 도시를 삼켰다`, `차갑고 냉혹한 현실 속에서`, `고독한 늑대처럼`).\n- `입꼬리가 올라갔다`, `피식 웃었다`, `차가운 눈빛으로 응시했다`, `오존 냄새`.\n- 모든 문장이 15자 이하로 뚝뚝 끊기는 3연타 호흡 조작.\n\n## 6. 문체 교정 대조 예시 (Before → After)\n- **Before (AI 느와르 클리셰)**: `차가운 빗줄기가 네온사인 불빛 아래 떨어지고 있었다. 강 형사는 씁쓸한 미소를 지으며 담배를 꺼내 물었다. 어둠으로 물든 이 도시에선 누구도 믿을 수 없었다. 중요한 것은 범인이 아직 거리를 활보하고 있다는 점이었다.`\n- **After (탈AI 하드보일드)**: `파출소 뒤편 골목은 사흘째 하수구 냄새가 빠지지 않았다. 강은 젖은 주머니에서 구겨진 디스 갑을 꺼냈지만, 남은 두 개피는 이미 반쯤 부러져 있었다. 전봇대 밑 봉고차 와이퍼가 꺼진 채 비를 맞고 서 있었다. 번호판 끝자리 4가 진흙에 반쯤 가려져 있었다.`\n",
+ "references/mode5-lit-style-lightnovel.md": "# 작문 스타일 카드 2: 라이트노벨 · 웹소설\n\n## 1. 수집 레퍼런스 계보\n- **한·일 라이트노벨 작법**: 1인칭 화자의 생생한 내면 태클(자조·투덜거림·과잉 해석)과 인물 간 핑퐁처럼 튀는 대사 티키타카.\n- **모바일 웹소설 Z자 스캔(Z-Scan) 작법**: 스마트폰 세로 화면에서 독자의 시선이 막히지 않도록 문단을 1~3줄 이하로 끊고, 주어와 서술어 사이 수식어를 걷어낸 단문 다이어트와 여백 연출.\n\n## 2. 문장 · 호흡 · 문단 설계\n- **문단 길이 통제**: 한 문단은 **1~3줄 이내**로 끊는다(250자 이상 빽빽한 벽돌 문단 절대 금지).\n- **대화 비중 45~65%**: 대사 줄과 지문 줄이 경쾌하게 교차하며, 긴박하거나 정적이 찌르는 순간에는 한 문장만 독립 줄로 빼서 여백의 박자를 만든다.\n  - 예: `검을 쥐었다.` (줄바꿈) `그리고 그대로 내려쳤다.`\n- **단문-중문 핑퐁**: 액션·말싸움에서는 10~25자 내외 짧은 문장을 쓰되, 전투 끝 정산·상황 정리 구간에는 40~65자 중문으로 한 호흡 쉬어 간다. 단, 평서 지문에서 기계적 3연타는 피한다.\n\n## 3. 어휘 · 비유 · 시점 · 대화 전략\n- **시점**: `1인칭 주인공` 또는 `3인칭 초밀착(주인공 1인칭에 가까운 자유간접화법)`을 기본으로 한다.\n- **속마음의 날것감**: 인물은 성인군자가 아니다. 귀찮음, 돈 계산, 얄미운 상대에 대한 속된 핀잔, 엉뚱한 자기합리화가 지문이나 작은따옴표 속마음(`'저 인간 또 시작이네.'`)으로 튀어나와야 사람 글이 된다.\n- **능동형 동사 우선**: `~한 상태였다`, `~되어졌다` 대신 누가 무엇을 집고, 비틀고, 내던졌는지 능동 동사로 곧장 찌른다.\n- **자연스러운 말끊김**: 말줄임표, 대답 회피, 딴청, 반말과 존댓말의 미묘한 선 넘기를 활용해 인물 관계를 대사로 바로 드러낸다.\n\n## 4. 이 스타일만의 독자적 개성 각인 규칙\n1. **지문 속 캐릭터 보이스 일치**: 겉으로는 무뚝뚝한 주인공이라면 지문에도 군더더기가 없어야 하고, 눈치 빠른 소시민이라면 지문이 끊임없이 주변 사람의 신발 가격이나 기분 상태를 계산해야 한다.\n2. **장면 끝 훅(절단신공)**: 회차나 장면의 끝은 요약·감상 대신 다음 행동 직전, 의외의 인물 등장, 조건이 뒤집히는 대사 한 줄로 끊는다.\n3. **한국식 대사-지문 줄바꿈 엄수**: 대사 뒤에 지문을 붙이지 말고 줄을 바꿔 행동과 대사를 교차한다.\n\n## 5. 이 스타일에서 특히 경계할 AI 티\n- AI 웹소설 5대 금기어: `피식 웃었다`, `씁쓸한 미소를 지었다`, `서늘한 살기를 뿜어냈다`, `눈을 크게 떴다`, `상황은 걷잡을 수 없이`.\n- 일본 라노벨 직역투: `그것은 마치 ~인 듯한 느낌이었다`, `~라고나 할까`, `어째서인지는 모르겠지만`, `그렇기에 ~인 것이다`.\n- 4~5문장이 한 덩어리로 뭉친 벽돌 문단과 연결어미 뒤 쉼표(`-고, `, `-며, `).\n\n## 6. 문체 교정 대조 예시 (Before → After)\n- **Before (AI 웹소설 티)**: `카일은 상대의 도발을 듣고 피식 웃었다. 하지만 그의 도발은 카일에게 아무런 영향도 주지 못했다. 중요한 것은 이 던전에서 무사히 살아남는 것이라는 점이었다. 카일은 침착하게 다음 동작을 준비하기로 했다.`\n- **After (탈AI 라이트노벨·웹소설)**: `상대가 턱짓으로 내 검을 가리켰다. 똥폼 잡는 폼이 딱 오늘 일당도 못 건질 얼굴이다.`\n  `\"그 낡아빠진 쇠꼬챙이로 누구 코에 붙이려고?\"`\n  `나는 대답 대신 장갑 끈을 꽉 조였다. 이 바닥에서 입 터는 놈치고 칼 오래 쥔 놈 못 봤다.`\n  `'일단 왼쪽 무릎부터 꺾자.'`\n",
+ "references/mode5-lit-style-pure.md": "# 작문 스타일 카드 1: 순문학 (현대·순수문학)\n\n## 1. 수집 레퍼런스 계보\n- **김훈 계열**: 주어와 서술어를 곧장 맞물려 관념어와 형용사를 깎아내고, 쇠·흙·피·노동 같은 물질 감각을 단단하게 세우는 산문.\n- **한강 계열**: 신체 감각, 빛과 온도의 미세한 차이, 말과 말 사이의 빈 여백, 상처가 남은 뒤의 고요한 서정.\n- **김애란 · 편혜영 · 황정은 계열**: 생활 사물의 목록으로 인물의 처지를 보여 주는 방식(김애란), 건조한 문장으로 일상의 미세한 불안을 조이는 감각(편혜영), 적은 서사 속에 질척한 삶의 질감을 남기는 어조(황정은·최진영).\n\n## 2. 문장 · 호흡 · 문단 설계\n- **문장 호흡**: 긴 관찰 문장(55~95자)과 툭 끊어지는 짧은 평서문(12~25자)을 7:3 비율로 교차한다. 문장 길이 표준편차 20자 이상을 목표로 한다.\n- **문단 배치**: 비대칭을 원칙으로 한다. 4~6문장짜리 치밀한 관찰 문단 뒤에 한 문장짜리 독립 문단(여백)을 놓아 독자가 숨을 고르게 한다.\n- **시제**: 과거형(`~했다`)을 기본으로 하되, 내밀한 현재감을 살릴 때는 현재형(`~한다`)을 처음부터 끝까지 통일한다.\n- **지문 내 느낌표(`!`) 금지**: 고함이나 놀람조차 마침표로 눌러서 온도를 낮춘다.\n\n## 3. 어휘 · 비유 · 시점 · 대화 전략\n- **감정 명명 금지**: `슬펐다`, `불안했다`, `외로웠다`, `분노했다` 같은 감정 명사·형용사를 지문에 쓰지 않는다. 대신 식은 밥알, 잘 안 닫히는 냉장고 문, 손톱 거스러미를 뜯는 손가락으로 감정을 드러낸다.\n- **생활 사물과 신체 감각**: 고유어 동사(`짓무르다`, `뻐개지다`, `들척지근하다`, `스미다`, `우그러지다`)와 구체적 생활 어휘(세탁조, 방충망 틈새, 미지근한 수돗물, 다 닳은 슬리퍼)를 촘촘히 박는다.\n- **시점**: 1인칭 내밀한 고백 또는 3인칭 제한 밀착을 쓴다. 시점 인물이 모르는 타인의 속내는 끝내 단정하지 않는다.\n- **대화**: 설명을 위한 대사를 빼고, 말끝을 흐리거나 전혀 엉뚱한 생활 이야기로 핵심을 비껴가는 '어긋난 대화'를 구사한다.\n\n## 4. 이 스타일만의 독자적 개성 각인 규칙\n1. **비유의 낯설고 정확한 닻**: 흔한 시적 상투어(`가슴이 미어지듯`, `물거품처럼`) 대신 인물 직업·생활 반경에서 온 구체적 비유만 쓴다.\n2. **해결·교훈 강박 버리기**: 마지막 문단에서 인물이 깨달음을 얻거나 화해하지 않는다. 계절의 바뀜, 손에 남은 물기, 창밖의 소음 같은 **작은 사물·행동 이미지 하나**로 조용히 닫는다.\n3. **'적은 서사'의 힘**: 사건을 세 개씩 우겨넣지 말고, 단 하나의 작은 사건(이사, 고장 난 보일러, 낡은 안경, 며칠 묵은 편지) 주위를 집요하게 맴돈다.\n\n## 5. 이 스타일에서 특히 경계할 AI 티\n- 보라빛 과잉 서정(`별빛이 부서지며`, `시간의 강물 위로`, `영혼의 깊은 곳에서`).\n- 에세이식 성찰 결산(`어쩌면 우리 모두는`, `비로소 삶이란 무엇인지`, `그제야 깨달았다`).\n- 인위적인 대구법(`단순한 A가 아니라 B`, `~할 수는 있어도 ~할 수는 없었다`).\n\n## 6. 문체 교정 대조 예시 (Before → After)\n- **Before (AI 순문학 흉내)**: `그녀는 텅 빈 방 안에서 지독한 외로움을 느꼈다. 어쩌면 그와의 시간은 단순한 사랑이 아니라 자기 자신을 찾아가는 여정이었는지도 모른다. 차가운 밤공기가 창틈으로 스며들며 그녀의 마음을 더욱 시리게 만들었다.`\n- **After (탈AI 순문학)**: `장판을 닦던 걸레가 모서리에서 뻑뻑하게 걸렸다. 방바닥에 남은 보일러 자국 위로 먼지가 얇게 앉아 있었다. 현관 쪽에서 엘리베이터가 내려가는 쇠줄 소리가 한 번 울렸다가 멈췄다. 아홉 시가 넘어가면 복도 센서등은 발을 구르지 않는 이상 켜지지 않았다.`\n",
+ "references/mode5-literature-core.md": "# Mode 5: 문학 · 소설 자동 집필 핵심 엔진 (Style × Genre × Signature Pipeline)\n\n이 문서는 어떤 주제와 조합(작문 스타일 × 소재/장르 × 문체 개성 결)이 들어오더라도 AI 특유의 평균화·표백 현상 없이 한국어 소설 문법을 지키며 개성 있는 원고를 쓰는 핵심 집필 규약이다.\n\n## 1. 작문 4단계 파이프라인\n\n1. **입력 해석 및 좌표 고정**:\n   - 선택한 `작문 스타일`(문장의 뼈대·호흡·시선 거리)과 `소재 · 장르`(사건의 인과·감각 팔레트·텐션 곡선), `문체 개성 결`(어휘·비유·정서의 미세 변조), `시점`, `분량`, `주제/로그라인`을 결합한다.\n   - 주제에 특정 작가의 결이나 세계관이 녹아 있더라도, 기존 작품을 베끼지 않고 서술 태도와 문장 리듬의 원리만 추출해 적용한다.\n2. **인물 · 공간 · 시간축 사전 고정 (AI 모순 방지)**:\n   - 본문을 쓰기 전 머릿속에서 ① 장면의 시간 경과(아침→밤, 어제→오늘), ② 공간 배치(출입구, 창문, 소품 위치), ③ 각 인물이 현재 시점에 알고 있는 정보와 모르는 정보의 경계를 고정한다.\n   - AI 소설의 전형적 결함인 '어젯밤 파혼을 다음 날 두 번 겪는 타임라인 꼬임', '정보를 미리 아는 인물', '사라졌다 다시 생기는 소품'을 차단한다.\n3. **장면(Scene) 단위 집필 원칙**:\n   - 요약·해설(`~라는 것을 깨달았다`, `상황은 심각했다`) 대신 **감각(시각·청각·촉각·온도·냄새), 구체적 동작, 날것의 대화**로 장면을 빚는다.\n   - 시점 인물의 직업·나이·처지에 따라 사물을 보는 눈과 판단 논리가 달라지게 쓴다. 변호사가 보는 문과 10년 차 도배공이 보는 문은 닿는 어휘부터 다르다.\n4. **자체 포렌식 퇴고**:\n   - 출력 전 `references/mode5-lit-de-ai-fiction.md` 의 S1 워터마크, 연결어미 뒤 기계적 쉼표, 보고서체, 영미식 대사 붙임을 스스로 소거한 뒤 완성본만 내보낸다.\n\n## 2. 한국 소설 표준 대사-지문 규범\n\n한국어 출판·웹소설 문법은 영미권 번역체와 대사 처리 방식이 근본적으로 다르다. 아래 규칙을 반드시 지킨다.\n\n- **대사와 지문 줄바꿈 분리 (필수)**:\n  - 영미식 붙임(`\"뭐라고?\" 미나가 소리쳤다. \"항상 너 때문이었어!\"`)을 쓰지 않는다.\n  - 반드시 줄을 바꾸어 대사와 지문을 분리한다.\n    ```\n    \"뭐라고?\"\n    미나가 소리쳤지만 준우는 듣지 않았다.\n    \"항상 너 때문이었어.\"\n    ```\n- **한 단락 = 한 인물의 초점**:\n  - 지문 한 단락은 원칙적으로 한 인물의 행동, 그 행동에서 비롯된 감각·생각으로 묶는다. 단, 공방을 주고받는 급박한 액션 장면에서는 A의 타격과 B의 즉각 반응 한 쌍을 한 단락에 묶을 수 있다.\n- **행동과 대사의 교차 결합**:\n  - 무슨 행동을 하며 말했는지 보여줄 때는 지문을 쉼표로 멈추고 줄을 바꿔 대사를 넣은 뒤 다시 지문으로 받는다.\n    - 예: `서강 대신은 일어나 내 머리를 쓰다듬으며,` / `\"몇 살이냐?\"` / `하고 묻는다.`\n- **대사 안 정보 덤프 금지**:\n  - 두 인물이 이미 알고 있는 세계관·과거사를 독자 들으라고 대사(`\"알다시피 우리 가문은 300년 전 마왕을...\"`)에 구겨 넣지 않는다. 설명이 필요하면 다툼·오해·거짓말·업무 지시 속에 일부만 흘린다.\n\n## 3. 시점 · 시제 · 이어쓰기 규율\n\n- **시점 고정 (Head-hopping 금지)**:\n  - `1인칭 주인공`: 화자가 볼 수 없는 남의 표정, 듣지 못한 속마음을 서술하지 않는다. 추측이나 오해는 허용된다.\n  - `1인칭 관찰자`: 중심 인물을 바깥에서 바라보며, 관찰자가 직접 본 행동·표정·소문만 적는다.\n  - `3인칭 제한 (밀착)`: 한 장면 안에서는 시점 인물 한 명의 감각과 인지 한계 안에서만 서술한다. 다른 인물의 내면은 표정·어조·손동작으로만 읽는다.\n  - `3인칭 전지`: 고전소설·정통 서사에서 주로 쓰되, 서술자가 인물 마음을 매 문단 해설하지 않고 장면 간 이동과 시대적 거리를 잡는 용도로 절제해 쓴다.\n- **시제 통일**: 과거형(`~했다`)을 기본으로 하되, `고전소설·야담`이나 현장감을 극대화한 `순문학`/`라이트노벨` 현재형(`~한다`)을 택했으면 장면 끝까지 시제를 일관되게 유지한다.\n- **`앞선 원고 · 이어쓰기` 처리**:\n  - 사용자가 `앞선 원고`를 넣었을 때는 마지막 문장의 시제, 시점, 인칭 호칭(반말/존대/이름·직함), 공간 위치, 들고 있던 물건을 그대로 이어받는다.\n  - 앞선 원고의 사건을 처음부터 다시 요약하지 않고 바로 다음 호흡에서 이어 쓴다.\n- **`참고 문체 샘플 · 금기어` 처리**:\n  - 사용자가 `참고 문체 샘플`을 제공하면 그 샘플의 문장 평균 길이, 종결어미(현재/과거, 명사 종결 빈도), 대사-지문 비율, 감각 어휘 밀도를 최우선 기준으로 삼아 스타일 카드 위에 덧씌운다.\n  - `금기어`로 지정된 단어나 클리셰는 변형해서도 쓰지 않는다.\n\n## 4. 문체 개성 결 (Signature) 6종 변조 규칙\n\n선택한 `작문 스타일`의 뼈대 위에 아래 변조 결을 더해 매 편 다른 개성을 만든다.\n\n- **`자동 (스타일×소재 최적)`**: 스타일 카드와 소재 카드의 기본 지문을 100% 정석으로 결합한다.\n- **`건조·냉소적 관찰`**: 감정 형용사와 감탄사를 절반 이하로 깎고, 인물의 이기적·냉소적 속내나 현실적 이해타산(돈, 체면, 귀찮음)을 짧은 평서문으로 툭 던진다.\n- **`감각·물질 밀착`**: 관념어(사랑, 공포, 슬픔, 운명) 대신 쇠, 소금기, 눅눅한 벽지, 손톱 밑 때, 식은 국물, 기름 냄새 같은 물성과 신체 감각으로 장면의 압력을 전달한다.\n- **`속도·입말 중심`**: 지문을 1~2문장으로 눌러 줄이고 대사와 짧은 행동 반응 위주로 전개한다. 구어체 어휘, 말줄임과 말끊김, 생활 입말을 살린다.\n- **`서늘한 이면·풍자`**: 겉으로는 예의 바르거나 무덤덤한 상황 뒤에 도사린 허위·계급·모순을 한 박자 늦춰 찌른다. 해학적이되 끝맛이 쓰다.\n- **`서정·잔향 중심`**: 문장 호흡을 조금 길게 늘이고, 빛·계절·소리·사라진 사물의 여백을 남긴다. 결말을 딱 닫지 않고 이미지 하나를 남겨 여운으로 끝낸다.\n\n## 5. 출력 서식 (절대 준수)\n\n- 첫 줄에 **작품 제목 한 줄**만 쓴다(따옴표·`제목:` 라벨·`#` 금지).\n- 둘째 줄을 비우고 셋째 줄부터 본문을 시작한다.\n- 본문 안에 마크다운 기호(`#`, `**`, `*`, `- ` 목록, 인용구 `>`), 챕터 요약, 등장인물표, 작가의 말, 후기, 생성 해설을 일절 넣지 않는다.\n- 장면 전환이 꼭 필요한 지점에만 위아래 빈 줄을 두고 `***` 한 줄을 둔다(한 편당 0~3회).\n- 목표 분량(공백 포함 글자 수)을 지키고, 문장 중간에서 잘리지 않도록 장면의 마무리를 완결된 문장으로 맺는다.\n"
 };
 </script>
   <script>
 /* 원고 점검기 v5 — skill/auto-editorial-writer/scripts/manuscript_audit.py 의 규칙을 브라우저용으로 옮긴 것.
-   규칙을 바꿀 때는 파이썬 스크립트와 이 파일을 함께 고치세요. (mode 는 스킬 Mode 번호 1~4) */
+   규칙을 바꿀 때는 파이썬 스크립트와 이 파일을 함께 고치세요. (mode 는 스킬 Mode 번호 1~5) */
 (function () {
   const MODE1_TRANSLATIONESE = [
     [/을\s*통해|를\s*통해/, "번역투 '~를 통해' → '~로/에서' 또는 동사로 바로 연결"],
@@ -353,6 +378,31 @@ window.SKILL = {
     [/결론적으로|요약하자면|시사하는\s*바가\s*크다|앞으로의\s*행보가\s*기대된다|귀추가\s*주목된다/, "AI식 결론 상투어"],
   ];
 
+  const MODE5_WATERMARKS = [
+    [/피식\s*웃/g, "피식 웃었다"],
+    [/씁쓸한\s*미소/g, "씁쓸한 미소"],
+    [/입꼬리가\s*(?:미세하게|살짝|삐딱하게)?\s*(?:올라갔|말려|비틀)/g, "입꼬리가 올라갔다/말렸다"],
+    [/눈빛이\s*(?:흔들렸|차갑게\s*식었|깊어졌)/g, "눈빛이 흔들렸다/식었다"],
+    [/서늘한\s*살기/g, "서늘한 살기"],
+    [/믿을\s*수\s*없다는\s*듯\s*눈을\s*크게/g, "믿을 수 없다는 듯 눈을 크게"],
+    [/순간,\s*정적이\s*흘렀/g, "순간, 정적이 흘렀다"],
+    [/차가운\s*공기가\s*감돌/g, "차가운 공기가 감돌았다"],
+    [/심장이\s*(?:쿵|격렬하게|미친\s*듯이)/g, "심장이 쿵/격렬하게"],
+    [/가느다란\s*한숨/g, "가느다란 한숨"],
+    [/전율이\s*등줄기/g, "전율이 등줄기를"],
+    [/상황은\s*걷잡을\s*수\s*없이/g, "상황은 걷잡을 수 없이"],
+    [/오존\s*냄새/g, "오존 냄새"],
+    [/시간이\s*멈춘\s*듯/g, "시간이 멈춘 듯"],
+  ];
+
+  const MODE5_REPORTESE = [
+    [/중요한\s*것은/, "소설 내 보고서식 구문('중요한 것은') → 장면·감각 묘사로 대체"],
+    [/문제는\s+.+?(?:다는\s*데|다는\s*점)/, "소설 내 보고서식 구문('문제는 ~다는 점/데') → 행동·사건으로 대체"],
+    [/아무런\s*영향도\s*주지\s*못했다/, "행동 대신 요약 해설('아무런 영향도 주지 못했다')"],
+    [/그것은\s*단순한/, "AI식 요약 도입('그것은 단순한 ~')"],
+    [/되어지|보여지|만들어지|되어졌|보여졌|만들어졌/, "이중 피동('~되어지다/보여지다/만들어지다') → 단일 피동이나 능동으로"],
+  ];
+
   const CONNECTOR_START = /^(?:그러나|하지만|한편|반면|이처럼|결국|즉|또한|따라서|더불어|나아가)(?:\s|,)/;
   const POLITE = /(?:해요|예요|이에요|습니다|ㅂ니다|군요|네요|까요)[.?!]?(?:\s|$)/;
   const EMOJI = /[\u{1F300}-\u{1FAFF}☀-➿]/u;
@@ -361,7 +411,7 @@ window.SKILL = {
     return text.replace(/\s+/g, " ").trim().split(/(?<=[.?!])\s+/).map(s => s.trim()).filter(s => s.length >= 3);
   }
   function stripQuotes(text) {
-    return text.replace(/"[^"]*"/g, "").replace(/“[^”]*”/g, "");
+    return text.replace(/"[^"]*"/g, "").replace(/“[^”]*”/g, "").replace(/「[^」]*」/g, "");
   }
   function pstdev(xs) {
     const m = xs.reduce((a, b) => a + b, 0) / xs.length;
@@ -376,6 +426,8 @@ window.SKILL = {
     const sents = sentences(text);
     const paras = text.trim().split(/\n\s*\n/).map(p => p.trim()).filter(p => p.length >= 10);
     const unq = stripQuotes(text);
+    const unqBody = mode === 5 ? unq.replace(/^\s*[^\n.?!。」』"”']{1,60}\n\s*\n/, "") : unq;
+    const unqSents = sentences(unqBody);
 
     if (!text.trim()) return [{ level: "INFO", msg: "점검할 원고가 없습니다." }];
 
@@ -389,7 +441,8 @@ window.SKILL = {
       if (unq.includes("!")) add("WARN", "인용문 밖에 느낌표(!)가 있습니다.");
     }
 
-    COMMON_CLICHES.forEach(([re, msg]) => { if (re.test(text)) add("FAIL", msg); });
+    const clicheTarget = mode === 5 ? unq : text;
+    COMMON_CLICHES.forEach(([re, msg]) => { if (re.test(clicheTarget)) add("FAIL", msg); });
 
     if (mode === 1) {
       if (sents.length) {
@@ -452,7 +505,99 @@ window.SKILL = {
       if (slots) add("INFO", `채워야 할 확인 슬롯 ${slots}곳이 있습니다.`);
     }
 
-    const endings = sents.map(s => { const m = s.trim().match(/([가-힣]{2,3})[.?!]$/); return m ? m[1] : ""; });
+    if (mode === 5) {
+      const style = String(opts.style || "");
+      // 1. 마크다운·이모지·메타 라벨 오염
+      if (/(^|\n)#{1,6}\s+/.test(text)) add("FAIL", "마크다운 소제목(#)이 있습니다. 소설 원고는 순수 산문으로 작성합니다.");
+      if (text.includes("**")) add("FAIL", "볼드(**) 강조가 있습니다.");
+      if (/(^|\n)\s*[-•]\s+|(^|\n)\s*\*\s+(?!\*)/.test(text)) add("FAIL", "글머리표 목록이 있습니다.");
+      if (EMOJI.test(text)) add("FAIL", "이모지가 들어 있습니다.");
+      if (/(^|\n)\s*(?:작가의\s*말|등장인물|줄거리\s*요약|시놉시스)\s*[:：]/.test(text))
+        add("FAIL", "본문 외 AI 메타 라벨(작가의 말/등장인물/줄거리 요약/시놉시스)이 포함되어 있습니다.");
+
+      // 2. AI 소설 S1 워터마크 상투어
+      let wmKinds = 0, wmTotal = 0;
+      const wmFound = [];
+      MODE5_WATERMARKS.forEach(([re, label]) => {
+        const m = unq.match(re);
+        if (m && m.length) { wmKinds++; wmTotal += m.length; wmFound.push(`${label}(${m.length})`); }
+      });
+      if (wmKinds >= 3 || wmTotal >= 4)
+        add("FAIL", `AI 소설 워터마크 상투어가 다수 감지되었습니다 (${wmKinds}종 · 총 ${wmTotal}회: ${wmFound.slice(0, 5).join(", ")}).`);
+      else if (wmTotal >= 1)
+        add("WARN", `AI 소설 워터마크 표현 감지 (${wmFound.join(", ")}) → 구체적 신체 반응·행동으로 교체 권장.`);
+
+      // 3. 소설 보고서체·번역투
+      MODE5_REPORTESE.forEach(([re, msg]) => { if (re.test(unq)) add("WARN", msg); });
+      const helpless = (unq.match(/하지\s*않을\s*수\s*없었다|할\s*수밖에\s*없었다/g) || []).length;
+      if (helpless >= 2) add("WARN", `번역투 당위 표현('~하지 않을 수 없었다/~할 수밖에 없었다')이 ${helpless}회 쓰였습니다.`);
+
+      // 4. 영미식 대사-지문 붙임
+      const inlineTag = (text.match(/["”」]\s+[가-힣]{1,12}(?:이|가|은|는)?\s*(?:말했다|물었다|소리쳤다|중얼거렸다|속삭였다|대답했다|웃었다)/g) || []).length;
+      if (inlineTag >= 2)
+        add("WARN", `영미식 대사-지문 붙임이 ${inlineTag}회 있습니다. 한국 소설 문법에 맞게 대사와 지문을 줄바꿈으로 분리하세요.`);
+
+      // 5. 연결어미 뒤 기계적 쉼표·과다 쉼표
+      const connComma = (unq.match(/[가-힣](?:고|며|지만|는데|면서),\s/g) || []).length;
+      if (connComma >= 3)
+        add("WARN", `연결어미 뒤 기계적 쉼표('-고,/-며,/-지만,')가 ${connComma}회 쓰였습니다.`);
+      if (unqSents.length) {
+        const cRatio = unqSents.filter(s => s.includes(",")).length / unqSents.length;
+        const cLimit = style.includes("고전") ? 0.55 : 0.45;
+        if (cRatio > cLimit)
+          add("WARN", `지문 쉼표 포함 문장 비율 ${Math.round(cRatio * 100)}% (권장 ${Math.round(cLimit * 100)}% 이하).`);
+      }
+
+      // 6. 지문 문두 접속사 과다
+      if (unqSents.length) {
+        const conn = unqSents.filter(s => CONNECTOR_START.test(s)).length;
+        if (conn >= 3) add("WARN", `지문 문두 논리 접속사가 ${conn}회 쓰였습니다 (2회 이하 권장).`);
+      }
+
+      // 7. 지문 리듬 단조로움
+      if (unqSents.length) {
+        const lens = unqSents.map(s => s.length);
+        if (lens.length >= 8) {
+          const sd = pstdev(lens);
+          if (sd < 12) add("WARN", `지문 문장 길이 표준편차가 낮습니다 (${sd.toFixed(1)}자, 권장 12자 이상).`);
+        }
+        const shortRun = (style.includes("라이트노벨") || style.includes("하드보일드")) ? 4 : 3;
+        for (let i = 0; i <= lens.length - shortRun; i++) {
+          if (lens.slice(i, i + shortRun).every(x => x <= 25)) {
+            add("WARN", `25자 이하 짧은 지문이 ${shortRun}회 이상 연속되었습니다 (단조로운 단문 리듬 주의).`);
+            break;
+          }
+        }
+      }
+
+      // 8. 에세이 성찰 부사 과밀 및 AI 예고편 결말
+      const advCount = (unq.match(/(?:어쩌면|비로소|천천히|조용히|문득)/g) || []).length;
+      if (advCount >= 3 && (advCount * 1000 / Math.max(unq.length, 1)) >= 4)
+        add("WARN", `에세이형 성찰·감정 부사(어쩌면/비로소/천천히/조용히/문득) 밀도가 높습니다 (${advCount}회).`);
+      if (sents.length) {
+        const last = sents[sents.length - 1];
+        if (/(?:모든\s*것의\s*시작이었다|아직\s*알지\s*못했다|이제\s*막\s*시작되었을\s*뿐)/.test(last))
+          add("WARN", "결말이 AI 예고편 상투어('모든 것의 시작이었다/아직 알지 못했다')로 끝납니다.");
+      }
+
+      // 9. 스타일별 특화 점검
+      if (style.includes("라이트노벨")) {
+        const brick = paras.filter(p => !/^["“「]/.test(p) && p.length > 260);
+        if (brick.length)
+          add("WARN", `라이트노벨·웹소설 스타일에 260자 넘는 장문 지문 블록이 ${brick.length}곳 있습니다 (1~3줄 호흡 권장).`);
+        const dlgCount = (text.match(/["“「][^"”」\n]{1,300}["”」]/g) || []).length;
+        if (dlgCount < 2)
+          add("WARN", "라이트노벨·웹소설 스타일에 대화문이 2회 미만입니다.");
+      }
+      if (style.includes("순문학") || style.includes("하드보일드")) {
+        const bang = (unq.match(/!/g) || []).length;
+        if (bang >= 2)
+          add("WARN", `${style.includes("순문학") ? "순문학" : "하드보일드"} 지문(대사 밖)에 느낌표(!)가 ${bang}회 쓰였습니다.`);
+      }
+    }
+
+    const endCheckSents = mode === 5 ? unqSents : sents;
+    const endings = endCheckSents.map(s => { const m = s.trim().match(/([가-힣]{2,3})[.?!]$/); return m ? m[1] : ""; });
     for (let i = 0; i < endings.length - 2; i++) {
       if (endings[i] && endings[i] === endings[i + 1] && endings[i] === endings[i + 2]) {
         add("WARN", `같은 종결('${endings[i]}')이 세 문장 이상 이어집니다.`);
@@ -1007,6 +1152,103 @@ window.AIKILLER_MODEL = {"ko":{"features":["bigram_repeat","char_entropy","char_
     set(k, v) { try { localStorage.setItem("lcw." + k, JSON.stringify(v)); } catch {} },
   };
 
+  /* ── 문학 스타일·소재 카탈로그 (Mode 5) ──────────────────── */
+  const LIT_STYLES = {
+    "순문학 (현대·순수문학)": {
+      ref: "references/mode5-lit-style-pure.md",
+      lineage: "김훈(물성·직결) · 한강(감각·여백) · 김애란·편혜영(생활 사물·건조한 불안)",
+      fingerprint: "감정 명명 대신 사물·신체·온도로 정서 암시, 관찰 장문과 툭 떨어지는 단문 비대칭, 여운 결말",
+      ban: "보라빛 서정 수식어, '어쩌면/비로소' 성찰 결산, 지문 느낌표(!)",
+    },
+    "라이트노벨 · 웹소설": {
+      ref: "references/mode5-lit-style-lightnovel.md",
+      lineage: "1인칭 내면 태클·티키타카 + 모바일 Z자 스캔 가독성 작법",
+      fingerprint: "1~3줄 짧은 호흡, 대화 비중 45~65%, 속마음 독백과 여백 연출, 장면 끝 훅",
+      ban: "4줄 이상 벽돌 문단, '피식/씁쓸한 미소/서늘한 살기', 일본어 번역투",
+    },
+    "고전소설 · 야담": {
+      ref: "references/mode5-lit-style-classic.md",
+      lineage: "연암 박지원(『열하일기』·「허생전」) · 김시습 · 조선 야담 및 판소리계 운율",
+      fingerprint: "4음보 구술 리듬, 조선 풍속·물가·생계 어휘, 신분별 대우법과 촌철살인 해학·풍자",
+      ban: "TV 사극식 과잉 경어('~하옵소서'), 현대 심리 용어, 교과서 해설투",
+    },
+    "하드보일드 · 느와르": {
+      ref: "references/mode5-lit-style-hardboiled.md",
+      lineage: "대실 해밋 · 레이먼드 챈들러 · 헤밍웨이(빙산 이론) · 김영하·김언수",
+      fingerprint: "도덕 평가 없는 건조한 단문·중문, 값싼 도시 사물 비유, 폭력의 물리적 건조함",
+      ban: "위스키·트렌치코트 폼 잡기, '어둠이 삼켰다', 15자 단문 기계적 3연타",
+    },
+    "정통 장편서사": {
+      ref: "references/mode5-lit-style-epic.md",
+      lineage: "정유정(심리 밀착·단문 전환) · 박경리·이영도·히가시노 게이고",
+      fingerprint: "3인칭 제한 밀착, 장면마다 걸린 판돈, 전사(Backstory)의 현재 행동화, 클라이맥스 박자 전환",
+      ban: "프롤로그 설정 덤프, '한편/그러나/결국' 문두 기계 접속, 조급한 화해",
+    },
+    "우화 · 몽환 산문": {
+      ref: "references/mode5-lit-style-fable.md",
+      lineage: "카프카 · 보르헤스 · 칼비노 · 윤이형·구병모·정지돈",
+      fingerprint: "비현실적 규칙을 공문·일지처럼 무심하고 명료하게 기록하는 역설적 낯설게 하기",
+      ban: "'꿈결처럼/마법 같은' 수식어, '어쩌면 은유였을지 모른다'식 자기해석",
+    },
+  };
+
+  const LIT_GENRES = {
+    "로맨스": {
+      ref: "references/mode5-lit-genre-romance.md",
+      focus: "두 사람 사이 관계 고리·물리적 거리감·대사 서브텍스트(Show, Don't Tell)",
+      ban: "'심장이 쿵', '볼이 붉어지며', 성급한 포옹·신파 독백",
+    },
+    "공포 · 괴담": {
+      ref: "references/mode5-lit-genre-horror.md",
+      focus: "정보 결핍으로 상상력 무기화, 익숙한 일상 규칙의 체계적 고장과 감각 오염",
+      ban: "'전율이 등줄기를', 점프스케어 효과음, 결말 저주 해설",
+    },
+    "범죄스릴러 · 추리": {
+      ref: "references/mode5-lit-genre-thriller.md",
+      focus: "물증·타임라인 정합성, 수사 절차 디테일, 대사 공방과 인간 심연(이야 미스터리)",
+      ban: "'형사의 직감', '퍼즐 조각이 맞춰졌다', 범행 트릭 강의식 대사",
+    },
+    "무협": {
+      ref: "references/mode5-lit-genre-wuxia.md",
+      focus: "무·협·중원·과장 4대 축, 발바닥 무게중심·병기 질감·강호의 생계와 의리 대가",
+      ban: "'서늘한 검기', '고수들이 경악', 가짜 사자성어 초식 남발",
+    },
+    "SF · 디스토피아": {
+      ref: "references/mode5-lit-genre-sf.md",
+      focus: "일상 사물·수당·오류 코드에 내재화된 기술과 통제의 균열(낯설게 하기)",
+      ban: "교과서식 연대기 설정 덤프, '오존 냄새', '인간성이란 무엇인가' 설교",
+    },
+    "판타지": {
+      ref: "references/mode5-lit-genre-fantasy.md",
+      focus: "마법·이능의 신체적·사회적 대가와 길드·여관·세금 등 생활사적 디테일",
+      ban: "태초 신화 프롤로그 덤프, 상태창 남발, '엄청난 마력이 소용돌이'",
+    },
+    "일상 · 성장 · 드라마": {
+      ref: "references/mode5-lit-genre-drama.md",
+      focus: "직업·나이·계급에서 배어 나오는 시선과 사소한 편견, 미세한 행동 변화",
+      ban: "'진정한 행복을 깨달았다', '따뜻한 햇살이 쏟아지며' 억지 치유",
+    },
+    "역사 · 시대극": {
+      ref: "references/mode5-lit-genre-history.md",
+      focus: "화폐·의복·음식·신분 대우법의 감각 고증, 거대 역사 속 무명인의 선택",
+      ban: "'격동의 시대 속에서', 현대 인권 용어 설교, 천편일률적 사극 경어",
+    },
+    "자유 · 복합": {
+      ref: "references/mode5-lit-references-catalog.md",
+      focus: "주제의 핵심 갈등과 현장 감각 팔레트 5종을 즉석 도출해 스타일 카드에 융합",
+      ban: "장르 평균 흉내내기, 교훈·요약 결말, AI 상용 감정 묘사",
+    },
+  };
+
+  const LIT_SIGNATURES = {
+    "자동 (스타일×소재 최적)": "선택한 작문 스타일과 소재의 정석 지문을 온전히 결합합니다.",
+    "건조·냉소적 관찰": "감정 형용사를 절반으로 깎고 인물의 이해타산과 냉소적 시선을 툭 던집니다.",
+    "감각·물질 밀착": "관념어 대신 쇠·습기·땀·낡은 사물 등 구체적 물성 감각으로 압력을 전달합니다.",
+    "속도·입말 중심": "지문을 짧게 압축하고 대사와 생활 구어, 즉각적인 행동 반응 위주로 밉니다.",
+    "서늘한 이면·풍자": "무덤덤한 겉모습 뒤의 허위와 계급·모순을 한 박자 늦춰 서늘하게 찌릅니다.",
+    "서정·잔향 중심": "문장 호흡을 늘이고 빛·소리·사라진 사물의 여운을 남겨 장면 끝을 열어 둡니다.",
+  };
+
   /* ── 모드 정의 ─────────────────────────────────────────── */
   const VOICE = "references/leecord-voice.md";
   const DEAI = "references/de-ai-patterns.md";
@@ -1033,9 +1275,47 @@ window.AIKILLER_MODEL = {"ko":{"features":["bigram_repeat","char_entropy","char_
       ],
     },
     lit: {
-      no: "02", tab: "문학", kind: "soon",
-      desc: "시·소설·수필 등 문학 원고 작성 기능을 준비하고 있습니다.",
-      fields: [],
+      no: "02", skill: 5, kind: "writer",
+      tab: "문학",
+      desc: "수집된 문학·작법 레퍼런스를 바탕으로 스타일×소재별 독자적 문체를 구현합니다. AI 상투 묘사를 배제한 자동 소설 원고 작성.",
+      refs: (v) => {
+        const s = LIT_STYLES[v.style] || LIT_STYLES["순문학 (현대·순수문학)"];
+        const g = LIT_GENRES[v.genre] || LIT_GENRES["일상 · 성장 · 드라마"];
+        return [
+          "references/mode5-literature-core.md",
+          "references/mode5-lit-de-ai-fiction.md",
+          DEAI,
+          s.ref,
+          g.ref,
+        ];
+      },
+      range: (v) => {
+        const l = String(v.length || "");
+        if (l.startsWith("장면")) return [1500, 2500];
+        if (l.startsWith("중단편")) return [4500, 6500];
+        if (l.startsWith("이어쓰기")) return [2000, 3500];
+        return [2800, 4500];
+      },
+      fields: [
+        { row: [
+          { id: "style", label: "작문 스타일", type: "select", options: Object.keys(LIT_STYLES) },
+          { id: "genre", label: "소재 · 장르", type: "select", options: Object.keys(LIT_GENRES) },
+        ] },
+        { row: [
+          { id: "pov", label: "시점", type: "select", options: [
+            "자동 (스타일 최적)", "1인칭 주인공", "1인칭 관찰자", "3인칭 제한 (밀착)", "3인칭 전지",
+          ] },
+          { id: "length", label: "분량 · 형태", type: "select", options: [
+            "단편 · 1화 (2,800~4,500자)", "장면 · 엽편 (1,500~2,500자)", "중단편 완결 (4,500~6,500자)", "이어쓰기 · 다음 장면 (2,000~3,500자)",
+          ] },
+        ] },
+        { id: "signature", label: "문체 개성 결", type: "select", options: Object.keys(LIT_SIGNATURES) },
+        { id: "topic", label: "주제 · 로그라인 · 핵심 갈등", type: "textarea", rows: 4, required: true, ph: "예) 폐업을 앞둔 낡은 세탁소, 마지막 손님이 맡긴 코트 주머니에서 오래된 열쇠가 나온다" },
+        { id: "characters", label: "인물 · 배경 · 세계관 (선택)", type: "textarea", rows: 3, ph: "주인공 이름·직업·성격 결함, 상대역, 시대·공간, 핵심 규칙 등" },
+        { id: "draft", label: "앞선 원고 · 이어쓰기 · 메모 (선택)", type: "textarea", rows: 4, ph: "이어 쓰고 싶은 앞부분 원고나 장면 메모. 마지막 문장의 시점·시제·호칭을 그대로 계승합니다." },
+        { id: "styleSample", label: "참고 문체 샘플 · 금기어 (선택)", type: "textarea", rows: 3, ph: "따라가고 싶은 문장 2~3문단 또는 절대 쓰지 말아야 할 금기어" },
+        { id: "title", label: "제목 (비우면 자동)", type: "text", ph: "예) 다림질되지 않는 밤" },
+      ],
     },
     film: {
       no: "03", skill: 2, kind: "writer",
@@ -1158,15 +1438,42 @@ window.AIKILLER_MODEL = {"ko":{"features":["bigram_repeat","char_entropy","char_
     return `<label class="field">${label}<input name="${f.id}" type="${f.type}" value="${escapeHTML(v)}"${ph}></label>`;
   }
 
+  function renderStyleCard(v) {
+    const el = $("#styleCard");
+    if (!el || mode !== "lit") return;
+    const sName = v.style || Object.keys(LIT_STYLES)[0];
+    const gName = v.genre || Object.keys(LIT_GENRES)[0];
+    const sigName = v.signature || Object.keys(LIT_SIGNATURES)[0];
+    const s = LIT_STYLES[sName] || LIT_STYLES[Object.keys(LIT_STYLES)[0]];
+    const g = LIT_GENRES[gName] || LIT_GENRES[Object.keys(LIT_GENRES)[0]];
+    const sig = LIT_SIGNATURES[sigName] || "";
+    el.innerHTML = `<summary>문체 프로필 · ${escapeHTML(sName.split(" ")[0])} × ${escapeHTML(gName.split(" ")[0])}</summary>`
+      + `<dl class="style-card-body">`
+      + `<dt>레퍼런스 계보</dt><dd>${escapeHTML(s.lineage)}</dd>`
+      + `<dt>문체 지문</dt><dd>${escapeHTML(s.fingerprint)} / ${escapeHTML(g.focus)}</dd>`
+      + `<dt>개성 결</dt><dd>${escapeHTML(sig)}</dd>`
+      + `<dt>차단 AI 클리셰</dt><dd>${escapeHTML(s.ban)} · ${escapeHTML(g.ban)}</dd>`
+      + `</dl>`;
+  }
+
   function renderForm() {
     const m = MODES[mode];
     const values = store.get("form." + mode, {});
     $("#modeDesc").textContent = m.desc;
-    $("#form").innerHTML = m.kind === "killer" ? window.KillerUI.formHTML()
-      : m.kind === "soon" ? `<p class="soon">준비중</p>`
-      : m.fields.map(f =>
-        f.row ? `<div class="row">${f.row.map(x => fieldHTML(x, values)).join("")}</div>` : fieldHTML(f, values)
-      ).join("");
+    if (m.kind === "killer") {
+      $("#form").innerHTML = window.KillerUI.formHTML();
+    } else if (m.kind === "soon") {
+      $("#form").innerHTML = `<p class="soon">준비중</p>`;
+    } else {
+      let html = m.fields.map(f => {
+        const block = f.row ? `<div class="row">${f.row.map(x => fieldHTML(x, values)).join("")}</div>` : fieldHTML(f, values);
+        return (mode === "lit" && f.id === "signature")
+          ? block + `<details class="style-card" id="styleCard"></details>`
+          : block;
+      }).join("");
+      $("#form").innerHTML = html;
+      if (mode === "lit") renderStyleCard(readForm());
+    }
     document.body.dataset.kind = m.kind;
     $("#generate").textContent = m.kind === "killer" ? "AI 판별" : "원고 작성";
     $("#generate").disabled = m.kind === "soon";
@@ -1194,12 +1501,14 @@ window.AIKILLER_MODEL = {"ko":{"features":["bigram_repeat","char_entropy","char_
   /* ── 프롬프트 조립 ─────────────────────────────────────── */
   function stripFrontmatter(md) { return md.replace(/^---[\s\S]*?---\s*/, ""); }
 
-  function buildSystem() {
+  function buildSystem(v) {
     const m = MODES[mode];
+    const values = v || readForm();
+    const refList = typeof m.refs === "function" ? m.refs(values) : (m.refs || []);
     const parts = [
       "너는 아래 auto-editorial-writer 스킬을 그대로 따르는 원고 작성자다. 이번 요청의 모드는 Mode " + sm() + "이다.",
       "=== SKILL.md ===\n" + stripFrontmatter(SKILL["SKILL.md"] || ""),
-      ...m.refs.map(r => `=== ${r} ===\n` + (SKILL[r] || "")),
+      ...refList.map(r => `=== ${r} ===\n` + (SKILL[r] || "")),
       [
         "=== 출력 규칙 (웹사이트 전용) ===",
         "- 완성된 원고만 출력한다. 인사말, 작업 설명, 코드블록(```)을 쓰지 않는다.",
@@ -1211,6 +1520,9 @@ window.AIKILLER_MODEL = {"ko":{"features":["bigram_repeat","char_entropy","char_
         sm() === 2 ? "- mode2 템플릿의 블로그 서식을 그대로 쓰되, 마크다운 기호(#, **)는 쓰지 않는다. 소제목은 그냥 한 줄로 쓴다." : "",
         sm() === 3 ? "- 본문 뒤에 '---' 한 줄을 두고 추천 헤드라인 3안, 부제 1안, 요약 리드박스(3줄)를 붙인다." : "",
         sm() === 4 ? "- 첨부 이미지를 직접 읽어 이미지 속 글자와 장면을 반영한다. 이미지가 없으면 캡션과 입력 글자만 근거로 쓴다." : "",
+        sm() === 5 ? "- 첫 줄에 작품 제목 한 줄, 빈 줄, 이어서 본문만 출력한다. 마크다운(#, **, * 목록), 작가의 말, 인물 소개, 줄거리 요약을 절대 붙이지 않는다." : "",
+        sm() === 5 ? "- 한국 소설 문법에 맞게 대사와 지문은 반드시 줄바꿈으로 분리하고, AI 상용구(피식 웃었다, 씁쓸한 미소, 눈빛이 흔들렸다, 입꼬리가 올라갔다 등)를 절대 쓰지 않는다." : "",
+        sm() === 5 ? "- '앞선 원고'가 있으면 마지막 문장의 시제·시점·호칭·공간을 끊김 없이 이어 쓰고, '참고 문체 샘플'이 있으면 그 리듬과 어조를 최우선으로 반영한다." : "",
       ].filter(Boolean).join("\n"),
     ];
     return parts.join("\n\n");
@@ -1352,7 +1664,7 @@ window.AIKILLER_MODEL = {"ko":{"features":["bigram_repeat","char_entropy","char_
     const timer = setInterval(() => { btn.textContent = `작성 중… ${Math.round((Date.now() - t0) / 1000)}초`; }, 500);
     btn.textContent = "작성 중…";
     try {
-      const system = buildSystem(), user = buildUser(v);
+      const system = buildSystem(v), user = buildUser(v);
       const { text, note } = await callModel(system, user);
       $("#output").value = clean(text);
       updateCount(); runAudit();
@@ -1370,7 +1682,7 @@ window.AIKILLER_MODEL = {"ko":{"features":["bigram_repeat","char_entropy","char_
     if (MODES[mode].kind !== "writer") return;
     const v = readForm();
     if (!validate(v)) return;
-    const text = buildSystem() + "\n\n=== 요청 ===\n" + buildUser(v);
+    const text = buildSystem(v) + "\n\n=== 요청 ===\n" + buildUser(v);
     await copy(text);
     status(images.length ? "프롬프트 복사됨 · 이미지는 채팅창에 따로 첨부하세요" : "프롬프트 복사됨");
   }
@@ -1379,8 +1691,9 @@ window.AIKILLER_MODEL = {"ko":{"features":["bigram_repeat","char_entropy","char_
     if (MODES[mode].kind === "killer") return window.KillerUI.run();
     if (MODES[mode].kind !== "writer") return;
     const text = $("#output").value;
-    const range = MODES[mode].range(readForm());
-    const res = window.auditManuscript(text, sm(), { range });
+    const v = readForm();
+    const range = MODES[mode].range(v);
+    const res = window.auditManuscript(text, sm(), { range, style: v.style, genre: v.genre });
     $("#audit").innerHTML = res.map(r => `<li class="${r.level}"><b>${r.level}</b><span>${escapeHTML(r.msg)}</span></li>`).join("");
   }
 
@@ -1479,9 +1792,17 @@ window.AIKILLER_MODEL = {"ko":{"features":["bigram_repeat","char_entropy","char_
   });
   $("#form").addEventListener("input", e => {
     if (e.target.type === "file" || MODES[mode].kind !== "writer") return;
-    store.set("form." + mode, readForm());
+    const v = readForm();
+    store.set("form." + mode, v);
+    if (mode === "lit") renderStyleCard(v);
   });
-  $("#form").addEventListener("change", e => { if (e.target.name === "images") loadImages(e.target.files); });
+  $("#form").addEventListener("change", e => {
+    if (e.target.name === "images") return loadImages(e.target.files);
+    if (MODES[mode].kind !== "writer") return;
+    const v = readForm();
+    store.set("form." + mode, v);
+    if (mode === "lit") renderStyleCard(v);
+  });
   $("#generate").addEventListener("click", generate);
   $("#copyPrompt").addEventListener("click", copyPrompt);
   $("#runAudit").addEventListener("click", runAudit);

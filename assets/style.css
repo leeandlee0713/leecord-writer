@@ -152,6 +152,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .vault li button:first-child:hover { text-decoration: underline; }
 .vault time { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); margin-right: 0.6rem; }
 
+/* ── style profile preview (02 문학) ─── */
+.style-card { margin: 0 0 1.25rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--line); font-size: 0.82rem; }
+.style-card summary { cursor: pointer; color: var(--muted); font-family: var(--mono); font-size: 0.75rem; padding: 0.25rem 0; }
+.style-card summary:hover { color: var(--ink); }
+.style-card-body { margin: 0.55rem 0 0.2rem; display: grid; gap: 0.45rem; }
+.style-card-body dt { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
+.style-card-body dd { margin: 0; color: var(--ink); line-height: 1.5; }
+
 /* ── settings dialog ────────────────── */
 dialog {
   border: 1px solid var(--ink); background: var(--bg); color: var(--ink);
