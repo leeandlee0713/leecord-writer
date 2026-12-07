@@ -9,6 +9,7 @@
 사용법:  python3 tools/build.py
 """
 
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -31,6 +32,21 @@ def build_skill_data() -> Path:
     return out
 
 
+def stamp_versions() -> None:
+    """index.html 의 assets/ 링크에 ?v=내용해시 를 붙인다.
+    GitHub Pages·브라우저가 예전 JS/CSS를 캐시해 수정 사항이 안 보이는 문제를 막는다."""
+    path = ROOT / "index.html"
+    html = path.read_text(encoding="utf-8")
+
+    def stamp(m: re.Match) -> str:
+        f = ROOT / m.group(2)
+        v = hashlib.sha1(f.read_bytes()).hexdigest()[:8]
+        return f'{m.group(1)}="{m.group(2)}?v={v}"'
+
+    html = re.sub(r'(href|src)="(assets/[^"?]+)(?:\?v=[0-9a-f]+)?"', stamp, html)
+    path.write_text(html, encoding="utf-8")
+
+
 def build_single_file() -> Path:
     html = (ROOT / "index.html").read_text(encoding="utf-8")
 
@@ -42,8 +58,8 @@ def build_single_file() -> Path:
         js = (ROOT / m.group(1)).read_text(encoding="utf-8").replace("</script", "<\\/script")
         return f"<script>\n{js}</script>"
 
-    html = re.sub(r'<link rel="stylesheet" href="(assets/[^"]+)">', inline_css, html)
-    html = re.sub(r'<script src="(assets/[^"]+)"></script>', inline_js, html)
+    html = re.sub(r'<link rel="stylesheet" href="(assets/[^"?]+)(?:\?v=[0-9a-f]+)?">', inline_css, html)
+    html = re.sub(r'<script src="(assets/[^"?]+)(?:\?v=[0-9a-f]+)?"></script>', inline_js, html)
     out = ROOT / "dist" / "leecord-writer.html"
     out.parent.mkdir(exist_ok=True)
     out.write_text(html, encoding="utf-8")
@@ -52,6 +68,7 @@ def build_single_file() -> Path:
 
 if __name__ == "__main__":
     a = build_skill_data()
+    stamp_versions()
     b = build_single_file()
     print(f"[ok] {a.relative_to(ROOT)}  ({a.stat().st_size:,} bytes)")
     print(f"[ok] {b.relative_to(ROOT)}  ({b.stat().st_size:,} bytes)")
