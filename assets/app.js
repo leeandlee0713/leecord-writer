@@ -12,6 +12,103 @@
     set(k, v) { try { localStorage.setItem("lcw." + k, JSON.stringify(v)); } catch {} },
   };
 
+  /* ── 문학 스타일·소재 카탈로그 (Mode 5) ──────────────────── */
+  const LIT_STYLES = {
+    "순문학 (현대·순수문학)": {
+      ref: "references/mode5-lit-style-pure.md",
+      lineage: "김훈(물성·직결) · 한강(감각·여백) · 김애란·편혜영(생활 사물·건조한 불안)",
+      fingerprint: "감정 명명 대신 사물·신체·온도로 정서 암시, 관찰 장문과 툭 떨어지는 단문 비대칭, 여운 결말",
+      ban: "보라빛 서정 수식어, '어쩌면/비로소' 성찰 결산, 지문 느낌표(!)",
+    },
+    "라이트노벨 · 웹소설": {
+      ref: "references/mode5-lit-style-lightnovel.md",
+      lineage: "1인칭 내면 태클·티키타카 + 모바일 Z자 스캔 가독성 작법",
+      fingerprint: "1~3줄 짧은 호흡, 대화 비중 45~65%, 속마음 독백과 여백 연출, 장면 끝 훅",
+      ban: "4줄 이상 벽돌 문단, '피식/씁쓸한 미소/서늘한 살기', 일본어 번역투",
+    },
+    "고전소설 · 야담": {
+      ref: "references/mode5-lit-style-classic.md",
+      lineage: "연암 박지원(『열하일기』·「허생전」) · 김시습 · 조선 야담 및 판소리계 운율",
+      fingerprint: "4음보 구술 리듬, 조선 풍속·물가·생계 어휘, 신분별 대우법과 촌철살인 해학·풍자",
+      ban: "TV 사극식 과잉 경어('~하옵소서'), 현대 심리 용어, 교과서 해설투",
+    },
+    "하드보일드 · 느와르": {
+      ref: "references/mode5-lit-style-hardboiled.md",
+      lineage: "대실 해밋 · 레이먼드 챈들러 · 헤밍웨이(빙산 이론) · 김영하·김언수",
+      fingerprint: "도덕 평가 없는 건조한 단문·중문, 값싼 도시 사물 비유, 폭력의 물리적 건조함",
+      ban: "위스키·트렌치코트 폼 잡기, '어둠이 삼켰다', 15자 단문 기계적 3연타",
+    },
+    "정통 장편서사": {
+      ref: "references/mode5-lit-style-epic.md",
+      lineage: "정유정(심리 밀착·단문 전환) · 박경리·이영도·히가시노 게이고",
+      fingerprint: "3인칭 제한 밀착, 장면마다 걸린 판돈, 전사(Backstory)의 현재 행동화, 클라이맥스 박자 전환",
+      ban: "프롤로그 설정 덤프, '한편/그러나/결국' 문두 기계 접속, 조급한 화해",
+    },
+    "우화 · 몽환 산문": {
+      ref: "references/mode5-lit-style-fable.md",
+      lineage: "카프카 · 보르헤스 · 칼비노 · 윤이형·구병모·정지돈",
+      fingerprint: "비현실적 규칙을 공문·일지처럼 무심하고 명료하게 기록하는 역설적 낯설게 하기",
+      ban: "'꿈결처럼/마법 같은' 수식어, '어쩌면 은유였을지 모른다'식 자기해석",
+    },
+  };
+
+  const LIT_GENRES = {
+    "로맨스": {
+      ref: "references/mode5-lit-genre-romance.md",
+      focus: "두 사람 사이 관계 고리·물리적 거리감·대사 서브텍스트(Show, Don't Tell)",
+      ban: "'심장이 쿵', '볼이 붉어지며', 성급한 포옹·신파 독백",
+    },
+    "공포 · 괴담": {
+      ref: "references/mode5-lit-genre-horror.md",
+      focus: "정보 결핍으로 상상력 무기화, 익숙한 일상 규칙의 체계적 고장과 감각 오염",
+      ban: "'전율이 등줄기를', 점프스케어 효과음, 결말 저주 해설",
+    },
+    "범죄스릴러 · 추리": {
+      ref: "references/mode5-lit-genre-thriller.md",
+      focus: "물증·타임라인 정합성, 수사 절차 디테일, 대사 공방과 인간 심연(이야 미스터리)",
+      ban: "'형사의 직감', '퍼즐 조각이 맞춰졌다', 범행 트릭 강의식 대사",
+    },
+    "무협": {
+      ref: "references/mode5-lit-genre-wuxia.md",
+      focus: "무·협·중원·과장 4대 축, 발바닥 무게중심·병기 질감·강호의 생계와 의리 대가",
+      ban: "'서늘한 검기', '고수들이 경악', 가짜 사자성어 초식 남발",
+    },
+    "SF · 디스토피아": {
+      ref: "references/mode5-lit-genre-sf.md",
+      focus: "일상 사물·수당·오류 코드에 내재화된 기술과 통제의 균열(낯설게 하기)",
+      ban: "교과서식 연대기 설정 덤프, '오존 냄새', '인간성이란 무엇인가' 설교",
+    },
+    "판타지": {
+      ref: "references/mode5-lit-genre-fantasy.md",
+      focus: "마법·이능의 신체적·사회적 대가와 길드·여관·세금 등 생활사적 디테일",
+      ban: "태초 신화 프롤로그 덤프, 상태창 남발, '엄청난 마력이 소용돌이'",
+    },
+    "일상 · 성장 · 드라마": {
+      ref: "references/mode5-lit-genre-drama.md",
+      focus: "직업·나이·계급에서 배어 나오는 시선과 사소한 편견, 미세한 행동 변화",
+      ban: "'진정한 행복을 깨달았다', '따뜻한 햇살이 쏟아지며' 억지 치유",
+    },
+    "역사 · 시대극": {
+      ref: "references/mode5-lit-genre-history.md",
+      focus: "화폐·의복·음식·신분 대우법의 감각 고증, 거대 역사 속 무명인의 선택",
+      ban: "'격동의 시대 속에서', 현대 인권 용어 설교, 천편일률적 사극 경어",
+    },
+    "자유 · 복합": {
+      ref: "references/mode5-lit-references-catalog.md",
+      focus: "주제의 핵심 갈등과 현장 감각 팔레트 5종을 즉석 도출해 스타일 카드에 융합",
+      ban: "장르 평균 흉내내기, 교훈·요약 결말, AI 상용 감정 묘사",
+    },
+  };
+
+  const LIT_SIGNATURES = {
+    "자동 (스타일×소재 최적)": "선택한 작문 스타일과 소재의 정석 지문을 온전히 결합합니다.",
+    "건조·냉소적 관찰": "감정 형용사를 절반으로 깎고 인물의 이해타산과 냉소적 시선을 툭 던집니다.",
+    "감각·물질 밀착": "관념어 대신 쇠·습기·땀·낡은 사물 등 구체적 물성 감각으로 압력을 전달합니다.",
+    "속도·입말 중심": "지문을 짧게 압축하고 대사와 생활 구어, 즉각적인 행동 반응 위주로 밉니다.",
+    "서늘한 이면·풍자": "무덤덤한 겉모습 뒤의 허위와 계급·모순을 한 박자 늦춰 서늘하게 찌릅니다.",
+    "서정·잔향 중심": "문장 호흡을 늘이고 빛·소리·사라진 사물의 여운을 남겨 장면 끝을 열어 둡니다.",
+  };
+
   /* ── 모드 정의 ─────────────────────────────────────────── */
   const VOICE = "references/leecord-voice.md";
   const DEAI = "references/de-ai-patterns.md";
@@ -38,9 +135,47 @@
       ],
     },
     lit: {
-      no: "02", tab: "문학", kind: "soon",
-      desc: "시·소설·수필 등 문학 원고 작성 기능을 준비하고 있습니다.",
-      fields: [],
+      no: "02", skill: 5, kind: "writer",
+      tab: "문학",
+      desc: "수집된 문학·작법 레퍼런스를 바탕으로 스타일×소재별 독자적 문체를 구현합니다. AI 상투 묘사를 배제한 자동 소설 원고 작성.",
+      refs: (v) => {
+        const s = LIT_STYLES[v.style] || LIT_STYLES["순문학 (현대·순수문학)"];
+        const g = LIT_GENRES[v.genre] || LIT_GENRES["일상 · 성장 · 드라마"];
+        return [
+          "references/mode5-literature-core.md",
+          "references/mode5-lit-de-ai-fiction.md",
+          DEAI,
+          s.ref,
+          g.ref,
+        ];
+      },
+      range: (v) => {
+        const l = String(v.length || "");
+        if (l.startsWith("장면")) return [1500, 2500];
+        if (l.startsWith("중단편")) return [4500, 6500];
+        if (l.startsWith("이어쓰기")) return [2000, 3500];
+        return [2800, 4500];
+      },
+      fields: [
+        { row: [
+          { id: "style", label: "작문 스타일", type: "select", options: Object.keys(LIT_STYLES) },
+          { id: "genre", label: "소재 · 장르", type: "select", options: Object.keys(LIT_GENRES) },
+        ] },
+        { row: [
+          { id: "pov", label: "시점", type: "select", options: [
+            "자동 (스타일 최적)", "1인칭 주인공", "1인칭 관찰자", "3인칭 제한 (밀착)", "3인칭 전지",
+          ] },
+          { id: "length", label: "분량 · 형태", type: "select", options: [
+            "단편 · 1화 (2,800~4,500자)", "장면 · 엽편 (1,500~2,500자)", "중단편 완결 (4,500~6,500자)", "이어쓰기 · 다음 장면 (2,000~3,500자)",
+          ] },
+        ] },
+        { id: "signature", label: "문체 개성 결", type: "select", options: Object.keys(LIT_SIGNATURES) },
+        { id: "topic", label: "주제 · 로그라인 · 핵심 갈등", type: "textarea", rows: 4, required: true, ph: "예) 폐업을 앞둔 낡은 세탁소, 마지막 손님이 맡긴 코트 주머니에서 오래된 열쇠가 나온다" },
+        { id: "characters", label: "인물 · 배경 · 세계관 (선택)", type: "textarea", rows: 3, ph: "주인공 이름·직업·성격 결함, 상대역, 시대·공간, 핵심 규칙 등" },
+        { id: "draft", label: "앞선 원고 · 이어쓰기 · 메모 (선택)", type: "textarea", rows: 4, ph: "이어 쓰고 싶은 앞부분 원고나 장면 메모. 마지막 문장의 시점·시제·호칭을 그대로 계승합니다." },
+        { id: "styleSample", label: "참고 문체 샘플 · 금기어 (선택)", type: "textarea", rows: 3, ph: "따라가고 싶은 문장 2~3문단 또는 절대 쓰지 말아야 할 금기어" },
+        { id: "title", label: "제목 (비우면 자동)", type: "text", ph: "예) 다림질되지 않는 밤" },
+      ],
     },
     film: {
       no: "03", skill: 2, kind: "writer",
@@ -163,15 +298,42 @@
     return `<label class="field">${label}<input name="${f.id}" type="${f.type}" value="${escapeHTML(v)}"${ph}></label>`;
   }
 
+  function renderStyleCard(v) {
+    const el = $("#styleCard");
+    if (!el || mode !== "lit") return;
+    const sName = v.style || Object.keys(LIT_STYLES)[0];
+    const gName = v.genre || Object.keys(LIT_GENRES)[0];
+    const sigName = v.signature || Object.keys(LIT_SIGNATURES)[0];
+    const s = LIT_STYLES[sName] || LIT_STYLES[Object.keys(LIT_STYLES)[0]];
+    const g = LIT_GENRES[gName] || LIT_GENRES[Object.keys(LIT_GENRES)[0]];
+    const sig = LIT_SIGNATURES[sigName] || "";
+    el.innerHTML = `<summary>문체 프로필 · ${escapeHTML(sName.split(" ")[0])} × ${escapeHTML(gName.split(" ")[0])}</summary>`
+      + `<dl class="style-card-body">`
+      + `<dt>레퍼런스 계보</dt><dd>${escapeHTML(s.lineage)}</dd>`
+      + `<dt>문체 지문</dt><dd>${escapeHTML(s.fingerprint)} / ${escapeHTML(g.focus)}</dd>`
+      + `<dt>개성 결</dt><dd>${escapeHTML(sig)}</dd>`
+      + `<dt>차단 AI 클리셰</dt><dd>${escapeHTML(s.ban)} · ${escapeHTML(g.ban)}</dd>`
+      + `</dl>`;
+  }
+
   function renderForm() {
     const m = MODES[mode];
     const values = store.get("form." + mode, {});
     $("#modeDesc").textContent = m.desc;
-    $("#form").innerHTML = m.kind === "killer" ? window.KillerUI.formHTML()
-      : m.kind === "soon" ? `<p class="soon">준비중</p>`
-      : m.fields.map(f =>
-        f.row ? `<div class="row">${f.row.map(x => fieldHTML(x, values)).join("")}</div>` : fieldHTML(f, values)
-      ).join("");
+    if (m.kind === "killer") {
+      $("#form").innerHTML = window.KillerUI.formHTML();
+    } else if (m.kind === "soon") {
+      $("#form").innerHTML = `<p class="soon">준비중</p>`;
+    } else {
+      let html = m.fields.map(f => {
+        const block = f.row ? `<div class="row">${f.row.map(x => fieldHTML(x, values)).join("")}</div>` : fieldHTML(f, values);
+        return (mode === "lit" && f.id === "signature")
+          ? block + `<details class="style-card" id="styleCard"></details>`
+          : block;
+      }).join("");
+      $("#form").innerHTML = html;
+      if (mode === "lit") renderStyleCard(readForm());
+    }
     document.body.dataset.kind = m.kind;
     $("#generate").textContent = m.kind === "killer" ? "AI 판별" : "원고 작성";
     $("#generate").disabled = m.kind === "soon";
@@ -199,12 +361,14 @@
   /* ── 프롬프트 조립 ─────────────────────────────────────── */
   function stripFrontmatter(md) { return md.replace(/^---[\s\S]*?---\s*/, ""); }
 
-  function buildSystem() {
+  function buildSystem(v) {
     const m = MODES[mode];
+    const values = v || readForm();
+    const refList = typeof m.refs === "function" ? m.refs(values) : (m.refs || []);
     const parts = [
       "너는 아래 auto-editorial-writer 스킬을 그대로 따르는 원고 작성자다. 이번 요청의 모드는 Mode " + sm() + "이다.",
       "=== SKILL.md ===\n" + stripFrontmatter(SKILL["SKILL.md"] || ""),
-      ...m.refs.map(r => `=== ${r} ===\n` + (SKILL[r] || "")),
+      ...refList.map(r => `=== ${r} ===\n` + (SKILL[r] || "")),
       [
         "=== 출력 규칙 (웹사이트 전용) ===",
         "- 완성된 원고만 출력한다. 인사말, 작업 설명, 코드블록(```)을 쓰지 않는다.",
@@ -216,6 +380,9 @@
         sm() === 2 ? "- mode2 템플릿의 블로그 서식을 그대로 쓰되, 마크다운 기호(#, **)는 쓰지 않는다. 소제목은 그냥 한 줄로 쓴다." : "",
         sm() === 3 ? "- 본문 뒤에 '---' 한 줄을 두고 추천 헤드라인 3안, 부제 1안, 요약 리드박스(3줄)를 붙인다." : "",
         sm() === 4 ? "- 첨부 이미지를 직접 읽어 이미지 속 글자와 장면을 반영한다. 이미지가 없으면 캡션과 입력 글자만 근거로 쓴다." : "",
+        sm() === 5 ? "- 첫 줄에 작품 제목 한 줄, 빈 줄, 이어서 본문만 출력한다. 마크다운(#, **, * 목록), 작가의 말, 인물 소개, 줄거리 요약을 절대 붙이지 않는다." : "",
+        sm() === 5 ? "- 한국 소설 문법에 맞게 대사와 지문은 반드시 줄바꿈으로 분리하고, AI 상용구(피식 웃었다, 씁쓸한 미소, 눈빛이 흔들렸다, 입꼬리가 올라갔다 등)를 절대 쓰지 않는다." : "",
+        sm() === 5 ? "- '앞선 원고'가 있으면 마지막 문장의 시제·시점·호칭·공간을 끊김 없이 이어 쓰고, '참고 문체 샘플'이 있으면 그 리듬과 어조를 최우선으로 반영한다." : "",
       ].filter(Boolean).join("\n"),
     ];
     return parts.join("\n\n");
@@ -357,7 +524,7 @@
     const timer = setInterval(() => { btn.textContent = `작성 중… ${Math.round((Date.now() - t0) / 1000)}초`; }, 500);
     btn.textContent = "작성 중…";
     try {
-      const system = buildSystem(), user = buildUser(v);
+      const system = buildSystem(v), user = buildUser(v);
       const { text, note } = await callModel(system, user);
       $("#output").value = clean(text);
       updateCount(); runAudit();
@@ -375,7 +542,7 @@
     if (MODES[mode].kind !== "writer") return;
     const v = readForm();
     if (!validate(v)) return;
-    const text = buildSystem() + "\n\n=== 요청 ===\n" + buildUser(v);
+    const text = buildSystem(v) + "\n\n=== 요청 ===\n" + buildUser(v);
     await copy(text);
     status(images.length ? "프롬프트 복사됨 · 이미지는 채팅창에 따로 첨부하세요" : "프롬프트 복사됨");
   }
@@ -384,8 +551,9 @@
     if (MODES[mode].kind === "killer") return window.KillerUI.run();
     if (MODES[mode].kind !== "writer") return;
     const text = $("#output").value;
-    const range = MODES[mode].range(readForm());
-    const res = window.auditManuscript(text, sm(), { range });
+    const v = readForm();
+    const range = MODES[mode].range(v);
+    const res = window.auditManuscript(text, sm(), { range, style: v.style, genre: v.genre });
     $("#audit").innerHTML = res.map(r => `<li class="${r.level}"><b>${r.level}</b><span>${escapeHTML(r.msg)}</span></li>`).join("");
   }
 
@@ -484,9 +652,17 @@
   });
   $("#form").addEventListener("input", e => {
     if (e.target.type === "file" || MODES[mode].kind !== "writer") return;
-    store.set("form." + mode, readForm());
+    const v = readForm();
+    store.set("form." + mode, v);
+    if (mode === "lit") renderStyleCard(v);
   });
-  $("#form").addEventListener("change", e => { if (e.target.name === "images") loadImages(e.target.files); });
+  $("#form").addEventListener("change", e => {
+    if (e.target.name === "images") return loadImages(e.target.files);
+    if (MODES[mode].kind !== "writer") return;
+    const v = readForm();
+    store.set("form." + mode, v);
+    if (mode === "lit") renderStyleCard(v);
+  });
   $("#generate").addEventListener("click", generate);
   $("#copyPrompt").addEventListener("click", copyPrompt);
   $("#runAudit").addEventListener("click", runAudit);
