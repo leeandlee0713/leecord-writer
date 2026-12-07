@@ -8,12 +8,15 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/gowun-batang@5/index.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/index.css">
-  <link rel="stylesheet" href="assets/style.css?v=1bb7977f">
+  <link rel="stylesheet" href="assets/style.css?v=f6025f5e">
 </head>
 <body>
   <header class="top">
     <a class="brand" href="#">Lee.cord <span>Writer</span></a>
-    <button class="link" id="openSettings" type="button">설정</button>
+    <div class="top-actions">
+      <button class="link sync-btn" id="syncBtn" type="button">기기 동기화</button>
+      <button class="link" id="openSettings" type="button">설정</button>
+    </div>
   </header>
 
   <nav class="modes" id="modes" aria-label="원고 모드"></nav>
@@ -42,6 +45,7 @@
         <button class="link" id="copyOut" type="button">복사</button>
         <button class="link" id="download" type="button">.txt 저장</button>
         <button class="link" id="archive" type="button">보관</button>
+        <button class="link lit-only" id="saveSeries" type="button">시리즈로 저장</button>
         <button class="link" id="toKiller" type="button">AI킬러 판별</button>
         <span class="status" id="status" role="status" aria-live="polite"></span>
       </div>
@@ -75,6 +79,28 @@
       <label class="check" id="fallbackRow"><input id="fallback" type="checkbox" checked> 모델이 유료 전용이라 막히면 무료 모델(gemini-3.5-flash)로 자동 작성</label>
       <label class="check" id="searchRow"><input id="webSearch" type="checkbox"> 웹 검색으로 사실 확인 (Anthropic · 별도 요금)</label>
       <p class="hint">키는 이 브라우저의 localStorage에만 저장되고, 선택한 제공사 API로만 전송됩니다.</p>
+
+      <div class="settings-sep"></div>
+      <h3>기기 간 실시간 동기화 (GitHub 비공개 Gist)</h3>
+      <label>GitHub 토큰 (gist 권한)
+        <input id="syncToken" type="password" placeholder="ghp_… 또는 github_pat_…">
+      </label>
+      <p class="hint sync-hint">
+        PC·휴대폰에 같은 토큰을 넣으면 시리즈·위키·보관함·영화 정보·설정이 자동 동기화됩니다.
+        <a href="https://github.com/settings/tokens/new?scopes=gist&description=Lee.cord%20Writer%20Sync" target="_blank" rel="noopener noreferrer">토큰 만들기 ↗</a>
+      </p>
+      <label class="check"><input id="syncApiKey" type="checkbox" checked> AI API 키도 암호화해 함께 동기화 (비공개 Gist에만 저장)</label>
+      <div class="sync-actions">
+        <button class="btn" id="connectSync" type="button">동기화 연결 / 지금 동기화</button>
+        <button class="link" id="disconnectSync" type="button">연결 해제</button>
+      </div>
+      <div class="sync-actions">
+        <button class="link" id="exportBackup" type="button">백업 내보내기 (.json)</button>
+        <button class="link" id="importBackup" type="button">백업 불러오기</button>
+        <input id="importFile" type="file" accept=".json,application/json" hidden>
+      </div>
+      <p class="hint" id="syncStatusHint"></p>
+
       <div class="actions">
         <button class="btn primary" id="saveSettings" value="save">저장</button>
         <button class="btn" value="cancel">닫기</button>
@@ -82,11 +108,40 @@
     </form>
   </dialog>
 
-  <script src="assets/skill-data.js?v=cc9090b2"></script>
+  <dialog id="seriesDialog">
+    <form method="dialog" class="settings">
+      <h2>시리즈로 저장</h2>
+      <label>저장할 시리즈
+        <select id="sdSeries"></select>
+      </label>
+      <label id="sdNewTitleRow">새 시리즈 제목
+        <input id="sdNewTitle" type="text" placeholder="예) 남문 객잔의 칼">
+      </label>
+      <div class="row">
+        <label>장 번호
+          <input id="sdChapterNo" type="number" min="1" value="1">
+        </label>
+        <label>장 제목
+          <input id="sdChapterTitle" type="text" placeholder="예) 1장 · 비 오는 소전 어귀">
+        </label>
+      </div>
+      <label class="check"><input id="sdAutoWiki" type="checkbox" checked> 저장 후 시리즈 개요(위키) 자동 갱신</label>
+      <p class="hint">시리즈와 위키(스토리 구성·챕터별 스토리·진행상황·인물·배경·인물관계도)가 함께 저장됩니다.</p>
+      <div class="actions">
+        <button class="btn primary" id="saveSeriesConfirm" value="save">저장</button>
+        <button class="btn" value="cancel">취소</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="assets/skill-data.js?v=3a7829c9"></script>
   <script src="assets/audit.js?v=f12a4eba"></script>
   <script src="assets/aikiller-model.js?v=cdd9a1eb"></script>
   <script src="assets/aikiller.js?v=d7d258ef"></script>
   <script src="assets/killer-ui.js?v=b00e7fac"></script>
-  <script src="assets/app.js?v=0a0e9177"></script>
+  <script src="assets/sync.js?v=b83bb1dc"></script>
+  <script src="assets/film-search.js?v=9e9d74d9"></script>
+  <script src="assets/series.js?v=fe1635f8"></script>
+  <script src="assets/app.js?v=9ff50b66"></script>
 </body>
 </html>
