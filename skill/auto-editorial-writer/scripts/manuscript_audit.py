@@ -103,7 +103,7 @@ def strip_quotes(text: str) -> str:
     return text
 
 
-def audit_text(text: str, mode: int, style: str = "") -> list[tuple[str, str]]:
+def audit_text(text: str, mode: int, style: str = "", kind: str = "") -> list[tuple[str, str]]:
     findings: list[tuple[str, str]] = []
     sentences = split_sentences(text)
     paragraphs = [p.strip() for p in re.split(r"\n\s*\n", text.strip()) if len(p.strip()) >= 10]
@@ -112,7 +112,12 @@ def audit_text(text: str, mode: int, style: str = "") -> list[tuple[str, str]]:
     unq_sentences = split_sentences(unq_body)
 
     # 웹사이트 검증 설정 유지: 응답이 잘려 문장 중간에서 끝난 원고는 FAIL (assets/audit.js 와 동일)
-    stripped = text.strip()
+    # Mode 3: 본문만 본다 ('---' 뒤 헤드라인·부제, [대회 개요]/[모집 요강] 박스 제외)
+    end_text = text
+    if mode == 3:
+        end_text = re.split(r"\n\s*-{3,}\s*(?:\n|$)", text)[0]
+        end_text = re.split(r"\n\s*\[(?:대회 개요|모집 요강)\]", end_text)[0]
+    stripped = end_text.strip()
     if len(stripped) > 20 and not re.search(r"[.?!。」』\"”')\]>…\d]$", stripped):
         findings.append(("FAIL", "원고가 문장 중간에서 끝났습니다(응답이 잘렸을 수 있음)."))
 
@@ -217,6 +222,19 @@ def audit_text(text: str, mode: int, style: str = "") -> list[tuple[str, str]]:
             findings.append(("WARN", "Mode 2 본문에 Lee.cord식 핵심 개념 작은따옴표 강조가 감지되지 않았습니다."))
         if not ("물론" in text and ("그러나" in text or "하지만" in text)):
             findings.append(("WARN", "Lee.cord식 양보·전환 구조('물론 ~ 그러나/하지만')가 감지되지 않았습니다."))
+
+    if mode == 3:
+        slots = len(re.findall(r"\[(확인 필요|감독 코멘트 보완 필요|지도자 코멘트|직접 인용문|접수 링크)[^\]]*\]", text))
+        if slots:
+            findings.append(("INFO", f"채워야 할 확인 슬롯 {slots}곳이 있습니다."))
+        kind_str = str(kind or "")
+        if re.match(r"6\.", kind_str):
+            need = [("모집 대상", r"모집\s*대상|대상\s*[:：]"), ("테스트 일정", r"일정|일시"), ("장소", r"장소"), ("접수·문의", r"접수|문의|신청")]
+            miss = [n for n, pat in need if not re.search(pat, text)]
+            if miss:
+                findings.append(("WARN", f"모집 요강 박스에 빠진 항목: {', '.join(miss)}"))
+        if re.match(r"5\.", kind_str) and not re.search(r"대회\s*개요", text):
+            findings.append(("WARN", "대회 개요 정리 박스가 보이지 않습니다."))
 
     if mode == 5:
         style_str = str(style or "")
@@ -338,6 +356,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Audit Korean manuscript for v5 forensic anti-AI & Lee.cord rules.")
     parser.add_argument("--mode", type=int, choices=[1, 2, 3, 4, 5], default=1)
     parser.add_argument("--style", default="", help="Optional Mode 5 writing style label")
+    parser.add_argument("--kind", default="", help="Optional Mode 3 article type label (e.g. '6. 선수모집 · 공개테스트')")
     parser.add_argument("file", help="Path to draft text/markdown file")
     args = parser.parse_args()
 
@@ -347,7 +366,7 @@ def main() -> int:
         return 1
 
     text = path.read_text(encoding="utf-8", errors="ignore")
-    findings = audit_text(text, args.mode, style=args.style)
+    findings = audit_text(text, args.mode, style=args.style, kind=args.kind)
     print(f"=== Manuscript Audit v5 (Mode {args.mode}): {path.name} ({len(text)} chars) ===")
     if not findings:
         print("[PASS] Passed v5 forensic anti-AI and Lee.cord rules.")

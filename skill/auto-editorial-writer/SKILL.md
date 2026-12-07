@@ -11,7 +11,7 @@ Generate publication-ready Korean manuscripts across five distinct editorial and
 
 - The user wants a politics or current-affairs column fusing Cha Byung-jik's calm prose with Lee.cord's structural perspective, calibrated to the v5 forensic anti-AI-detection benchmark.
 - The user wants a film review combining Lee Dong-jin's Piarchia analytical structure and metaphors with Lee.cord's authentic blog voice and template.
-- The user provides a youth football team topic (player advancement, tournament victory, next-season outlook, coach preparation) and wants a reference-grounded news article.
+- The user picks one of 6 youth football article types (coach interview, player interview, team tournament news, general team news, tournament overview, player recruitment) and provides notes, facts, or a rough draft for a publication-ready Korean article.
 - The user shares an Instagram post URL (or screenshots) and wants the images, overlaid text, and caption turned into an appropriately scaled article or blog post.
 - The user wants a novel, short story, or scene in any combination of writing style (순문학, 라이트노벨·웹소설, 고전소설·야담, 하드보일드·느와르, 정통 장편서사, 우화·몽환 산문) and genre/subject (로맨스, 공포·괴담, 범죄스릴러·추리, 무협, SF·디스토피아, 판타지, 일상·성장·드라마, 역사·시대극, 자유·복합) with distinct personality and zero AI clichés.
 
@@ -23,7 +23,7 @@ Inspect the user's request and select one primary mode before drafting. Load onl
 | --- | --- | --- |
 | Mode 1: Politics and Current Affairs (Cha Byung-jik x Lee.cord v5 Forensic) | 정치, 시사, 사회 논평, 칼럼, 차병직, Lee.cord 논평 | `references/mode1-cha-byung-jik-leecord.md`, `references/leecord-voice.md`, `references/de-ai-patterns.md` |
 | Mode 2: Film Criticism (Lee Dong-jin x Lee.cord) | 영화 평론, 영화 리뷰, 이동진, 파이아키아, Lee.cord 영화 리뷰 | `references/mode2-film-criticism-leecord.md`, `references/leecord-voice.md`, `references/de-ai-patterns.md` |
-| Mode 3: Youth Football News | 유소년, 청소년 축구, FC대구 등 팀 소식, 진학, 우승, 시즌 전망, 감독 인터뷰 | `references/mode3-youth-football-news.md`, `references/de-ai-patterns.md` |
+| Mode 3: Youth Football News (youth-football-desk, 6 types) | 유소년, 청소년 축구, 감독 인터뷰, 선수 인터뷰, 팀 대회소식, 팀 소식 일반(스토브리그·동계훈련·진학), 대회 전반(왕중왕전·금강대기·백록기 프리뷰), 선수모집·공개테스트 | `references/mode3-youth-football-news.md`, `references/mode3-youth-football-corpus-6types.md`, `references/de-ai-patterns.md` |
 | Mode 4: Instagram-to-Draft | 인스타그램 링크(`instagram.com/p/...`, `/reel/...`), 인스타 사진/카드뉴스 원고화 | `references/mode4-instagram-to-draft.md`, `references/leecord-voice.md`, `references/de-ai-patterns.md` |
 | Mode 5: Literature / Novel Writing (Style x Genre Anti-AI System) | 소설, 문학, 단편, 장편, 라이트노벨, 고전소설, 야담, 무협, 로맨스, 공포, 스릴러, SF, 판타지, 시대극 | `references/mode5-literature-core.md`, `references/mode5-lit-de-ai-fiction.md`, `references/de-ai-patterns.md`, selected `references/mode5-lit-style-*.md`, selected `references/mode5-lit-genre-*.md` (or `references/mode5-lit-references-catalog.md` for `자유 · 복합`) |
 
@@ -35,7 +35,7 @@ Never open with abstract generalizations or pack uniform statistics across 3 sep
 
 1. For Mode 1 (Current Affairs), pack concrete details densely into Paragraph 1 from **one real article or scene** (date, time, ages, quotes, comment-section reaction) as if writing with the article open beside you. Leave later comparative mentions brief and stat-light.
 2. For Mode 2 (Film Criticism), use the auto-searched metadata block (`[자동 검색된 영화 정보]`) or verify director, writer, release date, runtime, key scenes, and cast names via web search before drafting; never invent missing credits.
-3. For Mode 3 (Youth Football), verify official team names, tournament names, dates, and public facts via web search. Never invent scores or direct quotes.
+3. For Mode 3 (Youth Football), apply the selected type's blueprint in `references/mode3-youth-football-corpus-6types.md`, keep every user-supplied fact intact, and verify public tournament facts via web search when available. Never invent scores, goal minutes, destination schools, contact numbers, or direct quotes.
 4. For Mode 4 (Instagram), follow `references/mode4-instagram-to-draft.md` to extract images, overlaid text, and caption first.
 5. For Mode 5 (Literature / Novel), lock the selected style card + genre card + signature modulation + POV, pre-fix timeline/space/character-knowledge boundaries so nothing contradicts across scenes, and if series wiki context (`[시리즈 연재 컨텍스트]`), continuation text (`앞선 원고`), or a style sample (`참고 문체 샘플`) is given, preserve all established characters, relations, timeline, tense, POV, and sentence rhythm. Do NOT load `references/leecord-voice.md` for Mode 5.
 

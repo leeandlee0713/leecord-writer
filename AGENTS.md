@@ -29,7 +29,7 @@ dist/leecord-writer.html   CSS·JS를 모두 넣은 단일 파일 (자동 생성
 2. 화면이나 기능을 고친 뒤에도 `python3 tools/build.py` 로 `dist/` 를 다시 만든다.
 3. 점검 규칙을 바꿀 때는 `assets/audit.js` 와 `skill/…/scripts/manuscript_audit.py` 를 함께 고쳐 두 쪽의 결과가 같게 유지한다.
 4. 모델 제공사·모델 목록은 `app.js` 의 `MODEL_OPTIONS` 와 `callModel` 에서 관리한다. Gemini는 유료 전용 모델이 403/429 등으로 막히면 `FREE_FALLBACK` 으로 한 번 재시도한다.
-5. 탭(카테고리)은 `app.js` 의 `MODES`(id별 no·tab·kind·skill) 와 `ORDER`(표시 순서)로 관리한다. 현재 순서: 00 AI킬러(killer) · 01 시사논평(news, 스킬 Mode 1) · 02 문학(lit, 스킬 Mode 5) · 03 영화평론(film, Mode 2) · 04 기사(youth, Mode 3) · 05 축구칼럼(column, 준비중) · 06 인스타 원고(insta, Mode 4).
+5. 탭(카테고리)은 `app.js` 의 `MODES`(id별 no·tab·kind·skill) 와 `ORDER`(표시 순서)로 관리한다. 현재 순서: 00 AI킬러(killer) · 01 시사논평(news, 스킬 Mode 1) · 02 문학(lit, 스킬 Mode 5) · 03 영화평론(film, Mode 2) · 04 기사(youth, Mode 3 · youth-football-desk 6대 유형, refs: mode3-youth-football-news.md + mode3-youth-football-corpus-6types.md) · 05 축구칼럼(column, 준비중) · 06 인스타 원고(insta, Mode 4).
    - kind: `writer` 원고 작성, `killer` AI 판별, `soon` 준비중(작성 버튼 비활성).
    - 준비중 탭에 기능을 붙일 때는 kind를 `writer`로 바꾸고 skill 번호·refs·range·fields를 채운 뒤, 스킬 references 파일과 SKILL.md 라우팅 표도 함께 추가한다.
    - `lit`(Mode 5)의 `refs`는 폼 입력값(`style`, `genre`)을 받아 선택된 레퍼런스 카드만 동적으로 조합하는 함수다(`buildSystem(v)`가 이를 지원). `leecord-voice.md`는 비문학 전용이므로 Mode 5에 넣지 않는다.
