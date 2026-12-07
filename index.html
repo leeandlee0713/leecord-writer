@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/gowun-batang@5/index.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/index.css">
-  <link rel="stylesheet" href="assets/style.css?v=f6025f5e">
+  <link rel="stylesheet" href="assets/style.css?v=cc255aa4">
 </head>
 <body>
   <header class="top">
@@ -86,14 +86,15 @@
         <input id="syncToken" type="password" placeholder="ghp_… 또는 github_pat_…">
       </label>
       <p class="hint sync-hint">
-        PC·휴대폰에 같은 토큰을 넣으면 시리즈·위키·보관함·영화 정보·설정이 자동 동기화됩니다.
-        <a href="https://github.com/settings/tokens/new?scopes=gist&description=Lee.cord%20Writer%20Sync" target="_blank" rel="noopener noreferrer">토큰 만들기 ↗</a>
+        1) <a href="https://github.com/settings/tokens/new?scopes=gist&description=Lee.cord%20Writer%20Sync" target="_blank" rel="noopener noreferrer">토큰 만들기 ↗</a> 클릭 (gist 자동 체크) → 2) 맨 아래 Generate token 후 복사 → 3) 위 칸에 붙여넣고 연결.
       </p>
       <label class="check"><input id="syncApiKey" type="checkbox" checked> AI API 키도 암호화해 함께 동기화 (비공개 Gist에만 저장)</label>
       <div class="sync-actions">
         <button class="btn" id="connectSync" type="button">동기화 연결 / 지금 동기화</button>
+        <button class="link" id="copySyncLink" type="button">다른 기기 연결 링크 복사</button>
         <button class="link" id="disconnectSync" type="button">연결 해제</button>
       </div>
+      <p class="hint">‘다른 기기 연결 링크’에는 토큰이 포함되므로 나와의 채팅 등 본인 기기로만 보내세요(열면 즉시 자동 제거됨).</p>
       <div class="sync-actions">
         <button class="link" id="exportBackup" type="button">백업 내보내기 (.json)</button>
         <button class="link" id="importBackup" type="button">백업 불러오기</button>
@@ -139,9 +140,9 @@
   <script src="assets/aikiller-model.js?v=cdd9a1eb"></script>
   <script src="assets/aikiller.js?v=d7d258ef"></script>
   <script src="assets/killer-ui.js?v=b00e7fac"></script>
-  <script src="assets/sync.js?v=b83bb1dc"></script>
+  <script src="assets/sync.js?v=796fb027"></script>
   <script src="assets/film-search.js?v=9e9d74d9"></script>
   <script src="assets/series.js?v=fe1635f8"></script>
-  <script src="assets/app.js?v=9ff50b66"></script>
+  <script src="assets/app.js?v=e3575efe"></script>
 </body>
 </html>

@@ -96,12 +96,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
   padding: 0.4rem 0; border-radius: 0; outline: none; transition: border-color 160ms ease-out;
 }
 .field textarea { resize: vertical; min-height: 5.5rem; line-height: 1.65; }
-.field select { appearance: none; cursor: pointer; }
+.field select { appearance: none; cursor: pointer; font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .field ::placeholder, .settings ::placeholder, #output::placeholder { color: var(--muted); opacity: 0.55; }
 .field input:focus, .field textarea:focus, .field select:focus,
 .settings input:focus, .settings select:focus { border-bottom-color: var(--ink); }
 .field input[type="number"] { font-family: var(--mono); font-variant-numeric: tabular-nums; }
-.row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 1rem; }
+.row > * { min-width: 0; }
 
 .thumbs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
 .thumbs img { width: 56px; height: 56px; object-fit: cover; filter: grayscale(1); border: 1px solid var(--line); }

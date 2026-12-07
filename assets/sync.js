@@ -28,8 +28,14 @@
     } catch { return def; }
   }
 
+  function normalizeToken(t) {
+    return String(t || "").trim().replace(/^["']|["']$/g, "");
+  }
+
   function setConfig(patch) {
-    const next = Object.assign({}, getConfig(), patch);
+    const nextPatch = Object.assign({}, patch);
+    if (nextPatch.token !== undefined) nextPatch.token = normalizeToken(nextPatch.token);
+    const next = Object.assign({}, getConfig(), nextPatch);
     if (hasStorage()) {
       try { localStorage.setItem(SYNC_KEY, JSON.stringify(next)); } catch {}
     }
@@ -262,6 +268,8 @@
     if (!res.ok) {
       let msg = String(res.status);
       try { const d = await res.json(); if (d && d.message) msg = `${res.status} (${d.message})`; } catch {}
+      if (res.status === 401) msg = "GitHub 토큰이 유효하지 않거나 만료되었습니다. 새 토큰(gist 권한)을 발급해 주세요.";
+      else if (res.status === 403) msg = "GitHub 토큰에 gist 권한이 없습니다. ‘토큰 만들기 ↗’ 링크로 gist가 체크된 토큰을 발급해 주세요.";
       const err = new Error(msg);
       err.status = res.status;
       throw err;
@@ -395,7 +403,7 @@
   }
 
   async function connect(token, syncApiKey) {
-    token = String(token || "").trim();
+    token = normalizeToken(token);
     if (!token) throw new Error("GitHub 토큰을 입력하세요.");
     setConfig({ token, syncApiKey: syncApiKey !== false });
     return syncNow({ quiet: false });
@@ -441,11 +449,36 @@
     return merged;
   }
 
+  function buildSyncLink(baseUrl) {
+    const cfg = getConfig();
+    if (!cfg.token) return "";
+    const base = baseUrl || (typeof location !== "undefined" ? location.origin + location.pathname + location.search : "");
+    return `${base}#sync=${encodeURIComponent(cfg.token)}&key=${cfg.syncApiKey !== false ? "1" : "0"}`;
+  }
+
+  function consumeHashToken() {
+    if (typeof location === "undefined" || !location.hash || !location.hash.startsWith("#sync=")) return false;
+    try {
+      const params = new URLSearchParams(location.hash.slice(1));
+      const token = normalizeToken(params.get("sync"));
+      if (!token) return false;
+      const syncApiKey = params.get("key") !== "0";
+      if (typeof history !== "undefined" && history.replaceState) {
+        history.replaceState(null, "", location.pathname + location.search);
+      }
+      setConfig({ token, syncApiKey });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   function init(h) {
     hooks = h;
+    const fromHash = consumeHashToken();
     const cfg = getConfig();
     if (cfg.token) {
-      syncNow({ quiet: true });
+      syncNow({ quiet: !fromHash });
     } else {
       emitStatus("기기 동기화", "idle");
     }
@@ -472,6 +505,8 @@
     schedulePush,
     exportBackup,
     importBackup,
+    buildSyncLink,
+    consumeHashToken,
     init,
   };
 

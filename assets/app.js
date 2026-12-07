@@ -176,9 +176,9 @@
       },
       range: (v) => {
         const l = String(v.length || "");
-        if (l.startsWith("장면")) return [1500, 2500];
-        if (l.startsWith("중단편")) return [4500, 6500];
-        if (l.startsWith("이어쓰기")) return [2000, 3500];
+        if (/장면|엽편/.test(l)) return [1500, 2500];
+        if (/중단편/.test(l)) return [4500, 6500];
+        if (/이어쓰기/.test(l)) return [2000, 3500];
         return [2800, 4500];
       },
       fields: [
@@ -191,7 +191,7 @@
             "자동 (스타일 최적)", "1인칭 주인공", "1인칭 관찰자", "3인칭 제한 (밀착)", "3인칭 전지",
           ] },
           { id: "length", label: "분량 · 형태", type: "select", options: [
-            "단편 · 1화 (2,800~4,500자)", "장면 · 엽편 (1,500~2,500자)", "중단편 완결 (4,500~6,500자)", "이어쓰기 · 다음 장면 (2,000~3,500자)",
+            "단편 (2,800~4,500자)", "엽편 (1,500~2,500자)", "중단편 (4,500~6,500자)", "이어쓰기 (2,000~3,500자)",
           ] },
         ] },
         { id: "signature", label: "문체 개성 결", type: "select", options: Object.keys(LIT_SIGNATURES) },
@@ -1383,6 +1383,22 @@
     } catch (e) {
       $("#syncStatusHint").textContent = "동기화 실패: " + e.message;
     }
+  });
+  $("#copySyncLink").addEventListener("click", async () => {
+    if (!Sync) return;
+    const t = ($("#syncToken").value || "").trim().replace(/^["']|["']$/g, "");
+    if (!t && !Sync.getConfig().token) {
+      $("#syncStatusHint").textContent = "먼저 GitHub 토큰을 연결하세요.";
+      return;
+    }
+    if (t && t !== Sync.getConfig().token) {
+      Sync.setConfig({ token: t, syncApiKey: $("#syncApiKey").checked });
+    }
+    const url = Sync.buildSyncLink();
+    if (!url) { $("#syncStatusHint").textContent = "먼저 GitHub 토큰을 연결하세요."; return; }
+    await copy(url);
+    $("#syncStatusHint").textContent = "연결 링크 복사됨 · 본인 기기(나와의 채팅 등)로 보내 열면 토큰 입력 없이 자동 동기화됩니다.";
+    status("동기화 연결 링크 복사됨");
   });
   $("#disconnectSync").addEventListener("click", () => {
     if (!Sync) return;
