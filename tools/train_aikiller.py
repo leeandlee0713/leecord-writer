@@ -40,7 +40,7 @@ const rows = fs.readFileSync(process.argv[3], "utf8").split("\n").filter(Boolean
 const out = [];
 for (const r of rows) {
   const f = K.extract(r.text, r.lang).features;
-  out.push(f);
+  out.push({ f, ng: K.ngramVector(r.text, r.lang) });
 }
 fs.writeFileSync(process.argv[4], JSON.stringify(out));
 """
@@ -98,10 +98,17 @@ def js_features(rows, lang):
         inp.write_text("\n".join(json.dumps({"text": r["text"], "lang": lang}, ensure_ascii=False) for r in rows), encoding="utf-8")
         js.write_text(NODE_SCRIPT, encoding="utf-8")
         subprocess.run(["node", str(js), str(ROOT / "assets" / "aikiller.js"), str(inp), str(outp)], check=True)
-        feats = json.loads(outp.read_text(encoding="utf-8"))
+        res = json.loads(outp.read_text(encoding="utf-8"))
+    feats = [r["f"] for r in res]
     names = sorted(feats[0])
     X = np.nan_to_num(np.array([[f.get(n, 0.0) for n in names] for f in feats], dtype=float))
-    return X, names
+    from scipy.sparse import csr_matrix
+    rows_i, cols, vals = [], [], []
+    for i, r in enumerate(res):
+        for k, v in r["ng"]:
+            rows_i.append(i); cols.append(k); vals.append(v)
+    N = csr_matrix((vals, (rows_i, cols)), shape=(len(res), 1 << 18))
+    return X, names, N
 
 
 class Model:
@@ -120,18 +127,46 @@ class Model:
         return (self.lr.predict_proba(self.sc.transform(X))[:, 1] + self.gb.predict_proba(X)[:, 1]) / 2
 
 
-def evaluate(X, y, groups, chunk, src, dom):
+NG_C = 8.0
+
+
+def ng_model():
+    return LogisticRegression(C=NG_C, max_iter=3000, class_weight="balanced", solver="liblinear")
+
+
+def logit(p):
+    p = np.clip(p, 1e-5, 1 - 1e-5)
+    return np.log(p / (1 - p))
+
+
+def evaluate(X, N, y, groups, chunk, src, dom):
+    """문체 모델(X)과 글자 n-gram 모델(N)을 교차검증하고, 두 점수를 합치는 스태킹 가중치를 구한다."""
     res = {}
     full = ~chunk
-    p = np.zeros(len(y))
+    p_style, z_ng = np.zeros(len(y)), np.zeros(len(y))
     for tr, te in StratifiedGroupKFold(5, shuffle=True, random_state=0).split(X, y, groups):
-        p[te] = Model().fit(X[tr], y[tr]).proba(X[te])
+        p_style[te] = Model().fit(X[tr], y[tr]).proba(X[te])
+        z_ng[te] = ng_model().fit(N[tr], y[tr]).decision_function(N[te])
+    S = np.column_stack([logit(p_style), z_ng])
+    stack = LogisticRegression(class_weight="balanced").fit(S[full], y[full])
+    # 스태킹 자체도 교차검증으로 평가
+    p = np.zeros(len(y))
+    for tr, te in StratifiedGroupKFold(5, shuffle=True, random_state=1).split(S, y, groups):
+        p[te] = LogisticRegression(class_weight="balanced").fit(S[tr], y[tr]).predict_proba(S[te])[:, 1]
+    res["style_only_auroc"] = roc_auc_score(y[full], p_style[full])
+    res["ngram_only_auroc"] = roc_auc_score(y[full], z_ng[full])
     res["cv_auroc"] = roc_auc_score(y[full], p[full])
     res["cv_acc"] = float(((p[full] > 0.5) == y[full]).mean())
     res["human_false_positive"] = float(((p > 0.5) & (y == 0) & full).sum() / ((y == 0) & full).sum())
     fpr, tpr, _ = roc_curve(y[full], p[full])
     res["ai_recall_at_5pct_fp"] = float(tpr[fpr <= 0.05].max())
     res["chunk_auroc"] = roc_auc_score(y[chunk], p[chunk]) if chunk.any() and len(set(y[chunk])) > 1 else None
+
+    def combo(tr, te):
+        a = Model().fit(X[tr], y[tr]).proba(X[te])
+        b = ng_model().fit(N[tr], y[tr]).decision_function(N[te])
+        return stack.predict_proba(np.column_stack([logit(a), b]))[:, 1]
+
     rng = np.random.RandomState(0)
     hg = np.array(sorted(set(groups[src == "human"])))
     held = set(rng.choice(hg, size=len(hg) // 5, replace=False))
@@ -139,15 +174,16 @@ def evaluate(X, y, groups, chunk, src, dom):
     for s in sorted(set(src) - {"human"}):
         tr, te = (src != s) & ~hh, ((src == s) | hh) & full
         if len(set(y[te])) == 2:
-            res[f"unseen_model:{s}"] = roc_auc_score(y[te], Model().fit(X[tr], y[tr]).proba(X[te]))
+            res[f"unseen_model:{s}"] = roc_auc_score(y[te], combo(tr, te))
     for d in sorted(set(dom)):
         tr, te = dom != d, (dom == d) & full
         if len(set(dom)) > 1 and len(set(y[te])) == 2 and len(set(y[tr])) == 2:
-            res[f"unseen_genre:{d}"] = roc_auc_score(y[te], Model().fit(X[tr], y[tr]).proba(X[te]))
-    return {k: (round(v, 4) if isinstance(v, float) else v) for k, v in res.items()}
+            res[f"unseen_genre:{d}"] = roc_auc_score(y[te], combo(tr, te))
+    res = {k: (round(v, 4) if isinstance(v, float) else v) for k, v in res.items()}
+    return res, stack
 
 
-def export(model: Model, names, metrics, n):
+def export(model: Model, names, metrics, n, ng=None, stack=None, prune=0.2):
     nodes_all = []
     for it in model.gb._predictors:
         t = it[0]
@@ -160,33 +196,47 @@ def export(model: Model, names, metrics, n):
                "coef": model.lr.coef_[0].round(6).tolist(), "intercept": round(float(model.lr.intercept_[0]), 6)},
         "gb": {"baseline": float(np.ravel(model.gb._baseline_prediction)[0]), "trees": nodes_all},
         "metrics": dict(metrics, n_texts=n),
+        **({"ng": {"intercept": round(float(ng.intercept_[0]), 6),
+                   "w": {int(i): round(float(w), 4) for i, w in enumerate(ng.coef_[0]) if abs(w) >= prune}},
+            "stack": [round(float(stack.intercept_[0]), 6)] + [round(float(c), 6) for c in stack.coef_[0]]}
+           if ng is not None else {}),
     }
 
 
 def train(lang, samples):
     rows = augment(samples)
     print(f"[{lang}] 글 {len(samples)}편 → 학습 행 {len(rows)}개, 특징 계산 중 (Node)…")
-    X, names = js_features(rows, lang)
+    X, names, N = js_features(rows, lang)
     y = np.array([r["label"] for r in rows])
     groups = np.array([r["group"] for r in rows])
     chunk = np.array([r["chunk"] for r in rows])
     src = np.array([r["source"] for r in rows])
     dom = np.array([r["domain"] for r in rows])
-    metrics = evaluate(X, y, groups, chunk, src, dom)
+    metrics, stack = evaluate(X, N, y, groups, chunk, src, dom)
     print(f"[{lang}] " + json.dumps(metrics, ensure_ascii=False))
     model = Model().fit(X, y)
-    exp = export(model, names, metrics, len(samples))
-    # Python 예측과 JS 예측이 같은지 확인
+    ng = ng_model().fit(N, y)
+    exp = export(model, names, metrics, len(samples), ng, stack)
+    print(f"[{lang}] n-gram 가중치 {len(exp['ng']['w']):,}개 사용")
+    # Python 예측(가지치기한 가중치 기준)과 JS 예측이 같은지 확인
+    k = min(200, len(rows))
+    w = np.zeros(1 << 18)
+    for i, v in exp["ng"]["w"].items():
+        w[i] = v
+    z = N[:k] @ w + exp["ng"]["intercept"]
+    b0, b1, b2 = exp["stack"]
+    p_py = 1 / (1 + np.exp(-(b0 + b1 * logit(model.proba(X[:k])) + b2 * z)))
     with tempfile.TemporaryDirectory() as td:
         mp = Path(td, "m.json"); mp.write_text(json.dumps(exp), encoding="utf-8")
-        xp = Path(td, "x.json"); xp.write_text(json.dumps(X[:200].tolist()), encoding="utf-8")
+        tp = Path(td, "t.json"); tp.write_text(json.dumps([r["text"] for r in rows[:k]], ensure_ascii=False), encoding="utf-8")
         js = Path(td, "c.js")
-        js.write_text("const K=require(process.argv[2]);const m=require(process.argv[3]);const X=require(process.argv[4]);"
-                      "console.log(JSON.stringify(X.map(x=>K.predictVector(m,x))));", encoding="utf-8")
-        r = subprocess.run(["node", str(js), str(ROOT / "assets" / "aikiller.js"), str(mp), str(xp)], check=True,
+        js.write_text("const K=require(process.argv[2]);const m=require(process.argv[3]);const T=require(process.argv[4]);"
+                      f"console.log(JSON.stringify(T.map(t=>K.combine(m,K.predictVector(m,K.vectorize(m,K.extract(t,'{lang}').features)),K.ngramVector(t,'{lang}')))));",
+                      encoding="utf-8")
+        r = subprocess.run(["node", str(js), str(ROOT / "assets" / "aikiller.js"), str(mp), str(tp)], check=True,
                            capture_output=True, text=True)
         pj = np.array(json.loads(r.stdout))
-    diff = float(np.abs(pj - model.proba(X[:200])).max())
+    diff = float(np.abs(pj - p_py).max())
     print(f"[{lang}] JS·Python 예측 최대 차이 {diff:.2e}")
     assert diff < 1e-3, "JS 모델 계산이 Python과 다릅니다"
     return exp

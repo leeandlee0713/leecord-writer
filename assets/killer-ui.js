@@ -51,7 +51,7 @@
       <p class="k-meta">${r.lang === "ko" ? "한국어" : "영어"} 모델 · 의심 문장 ${flagged} / ${r.sentences.length}</p>
       <h3>판단 근거</h3>${reasons}
       <h3>AI 상투 표현</h3>${cl}
-      <p class="k-note">${r.short ? "글이 짧아 신뢰도가 낮습니다. " : ""}확률은 참고용 추정치입니다. 사람 글을 AI로 잘못 판정할 수 있으니(한국어 검증에서 약 ${Math.round((m.human_false_positive || 0.18) * 100)}%) 이 결과만으로 단정하지 마세요. 검증 AUROC ${m.cv_auroc ?? "-"}.</p>`;
+      <p class="k-note">${r.short ? "글이 짧아 신뢰도가 낮습니다. " : ""}확률은 참고용 추정치입니다. 사람 글을 AI로 잘못 판정할 수 있으니(${r.lang === "ko" ? "한국어" : "영어"} 검증에서 약 ${Math.round((m.human_false_positive || 0.18) * 100)}%) 이 결과만으로 단정하지 마세요. 검증 AUROC ${m.cv_auroc ?? "-"}.</p>`;
     const v = $("#killerView");
     v.innerHTML = `<p class="k-legend"><span class="lv3">진할수록</span> AI 의심 문장 · <u>밑줄</u> AI 상투 표현</p><div class="k-text">${highlight(r)}</div>`;
     v.hidden = false;

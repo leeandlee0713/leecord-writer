@@ -237,6 +237,46 @@
     return f;
   }
 
+  /* ── 글자 n-gram (지도학습 분류기용) ──────────────────────
+     RoBERTa·KoELECTRA 파인튜닝 분류기의 경량판: 띄어쓰기를 포함한 글자 조각 빈도를 해시해 선형 분류.
+     띄어쓰기 습관, 조사·어미 선택, 상투 어구를 함께 잡아낸다. */
+  const NG_BITS = 18, NG_MASK = (1 << NG_BITS) - 1;
+  function fnv(str) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+    return (h >>> 0) & NG_MASK;
+  }
+  function ngramVector(text, lang) {
+    const t = " " + text.toLowerCase().replace(/\s+/g, " ").trim() + " ";
+    const [lo, hi] = lang === "ko" ? [1, 3] : [2, 4];
+    const c = new Map();
+    for (let n = lo; n <= hi; n++)
+      for (let i = 0; i + n <= t.length; i++) {
+        const k = fnv(n + "|" + t.slice(i, i + n));
+        c.set(k, (c.get(k) || 0) + 1);
+      }
+    let norm = 0;
+    for (const [k, v] of c) { const w = 1 + Math.log(v); c.set(k, w); norm += w * w; }
+    norm = Math.sqrt(norm) || 1;
+    const out = [];
+    for (const [k, v] of c) out.push([k, v / norm]);
+    return out;
+  }
+
+  function ngramLogit(m, vec) {
+    let z = m.ng.intercept;
+    const W = m.ng.w;
+    for (const [k, v] of vec) { const w = W[k]; if (w) z += w * v; }
+    return z;
+  }
+  // 문체 모델 확률과 n-gram 점수를 스태킹 가중치로 합친다
+  function combine(m, pStyle, vec) {
+    if (!m.ng || !m.stack) return pStyle;
+    const p = Math.min(Math.max(pStyle, 1e-5), 1 - 1e-5);
+    const [b0, b1, b2] = m.stack;
+    return sigmoid(b0 + b1 * Math.log(p / (1 - p)) + b2 * ngramLogit(m, vec));
+  }
+
   /* ── 모델 계산 ─────────────────────────────────────────── */
   function sigmoid(z) { return 1 / (1 + Math.exp(-z)); }
 
@@ -308,7 +348,7 @@
     const { features, lang: lg } = extract(text, lang);
     const m = MODEL[lg];
     const x = vectorize(m, features);
-    const prob = predictVector(m, x);
+    const prob = combine(m, predictVector(m, x), ngramVector(text, lg));
 
     // 문장별: 3문장 창에 모델을 적용해 평균
     const sents = splitSentences(text);
@@ -318,7 +358,7 @@
     if (sents.length >= 3) {
       for (let i = 0; i + 3 <= sents.length; i++) {
         const chunk = text.slice(spans[i][0], spans[i + 2][1]);
-        const p = predictVector(m, vectorize(m, extract(chunk, lg).features));
+        const p = combine(m, predictVector(m, vectorize(m, extract(chunk, lg).features)), ngramVector(chunk, lg));
         for (let j = i; j < i + 3; j++) acc[j].push(p);
       }
     }
@@ -335,7 +375,7 @@
     };
   }
 
-  const api = { analyze, extract, detectLang, splitSentences, findCliches, predictVector, vectorize };
+  const api = { analyze, extract, detectLang, splitSentences, findCliches, predictVector, vectorize, ngramVector, ngramLogit, combine };
   root.AIKiller = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);
