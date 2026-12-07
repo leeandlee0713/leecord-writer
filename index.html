@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/gowun-batang@5/index.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/index.css">
-  <link rel="stylesheet" href="assets/style.css?v=cc255aa4">
+  <link rel="stylesheet" href="assets/style.css?v=293842a3">
 </head>
 <body>
   <header class="top">
@@ -76,7 +76,7 @@
       <label>API 키
         <input id="apiKey" type="password" placeholder="AIza… / sk-ant-… / sk-…">
       </label>
-      <label class="check" id="fallbackRow"><input id="fallback" type="checkbox" checked> 모델이 유료 전용이라 막히면 무료 모델(gemini-3.5-flash)로 자동 작성</label>
+      <label class="check" id="fallbackRow"><input id="fallback" type="checkbox" checked> 모델이 막히거나 혼잡하면 무료 모델(gemini-3.5-flash → 3.1-flash-lite)로 자동 전환해 작성</label>
       <label class="check" id="searchRow"><input id="webSearch" type="checkbox"> 웹 검색으로 사실 확인 (Anthropic · 별도 요금)</label>
       <p class="hint">키는 이 브라우저의 localStorage에만 저장되고, 선택한 제공사 API로만 전송됩니다.</p>
 
@@ -92,9 +92,11 @@
       <div class="sync-actions">
         <button class="btn" id="connectSync" type="button">동기화 연결 / 지금 동기화</button>
         <button class="link" id="copySyncLink" type="button">다른 기기 연결 링크 복사</button>
+        <button class="link" id="showSyncQR" type="button">휴대폰 연결 QR</button>
         <button class="link" id="disconnectSync" type="button">연결 해제</button>
       </div>
-      <p class="hint">‘다른 기기 연결 링크’에는 토큰이 포함되므로 나와의 채팅 등 본인 기기로만 보내세요(열면 즉시 자동 제거됨).</p>
+      <div class="sync-qr" id="syncQR" hidden></div>
+      <p class="hint">‘다른 기기 연결 링크’와 QR에는 토큰이 들어 있으니 본인 기기로만 여세요(열면 주소창에서 즉시 지워짐). 연결된 기기들은 화면을 켜 둔 동안 30초마다, 그리고 앱으로 돌아올 때마다 자동으로 최신 내용을 받아옵니다.</p>
       <div class="sync-actions">
         <button class="link" id="exportBackup" type="button">백업 내보내기 (.json)</button>
         <button class="link" id="importBackup" type="button">백업 불러오기</button>
@@ -140,9 +142,10 @@
   <script src="assets/aikiller-model.js?v=cdd9a1eb"></script>
   <script src="assets/aikiller.js?v=d7d258ef"></script>
   <script src="assets/killer-ui.js?v=b00e7fac"></script>
-  <script src="assets/sync.js?v=796fb027"></script>
+  <script src="assets/qr.js?v=9fbec1a5"></script>
+  <script src="assets/sync.js?v=3aa3b274"></script>
   <script src="assets/film-search.js?v=9e9d74d9"></script>
   <script src="assets/series.js?v=fe1635f8"></script>
-  <script src="assets/app.js?v=d09c4497"></script>
+  <script src="assets/app.js?v=a2566c54"></script>
 </body>
 </html>
