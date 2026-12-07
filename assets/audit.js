@@ -97,8 +97,12 @@
 
     if (!text.trim()) return [{ level: "INFO", msg: "점검할 원고가 없습니다." }];
 
-    const tail = text.trim().slice(-1);
-    if (text.trim().length > 20 && !/[.?!。」』"”')\]>…\d]/.test(tail))
+    // Mode 3: 끝 점검은 본문만 본다 ('---' 뒤 헤드라인·부제, [대회 개요]/[모집 요강] 박스 제외)
+    const endText = mode === 3
+      ? text.split(/\n\s*-{3,}\s*(?:\n|$)/)[0].split(/\n\s*\[(?:대회 개요|모집 요강)\]/)[0]
+      : text;
+    const tail = endText.trim().slice(-1);
+    if (endText.trim().length > 20 && !/[.?!。」』"”')\]>…\d]/.test(tail))
       add("FAIL", "원고가 문장 중간에서 끝났습니다. 응답이 잘렸을 수 있으니 다시 작성하세요.");
 
     if (mode === 1 || mode === 2) {
@@ -167,8 +171,15 @@
     }
 
     if (mode === 3) {
-      const slots = (text.match(/\[(확인 필요|감독 코멘트 보완 필요|지도자 코멘트|직접 인용문)[^\]]*\]/g) || []).length;
+      const slots = (text.match(/\[(확인 필요|감독 코멘트 보완 필요|지도자 코멘트|직접 인용문|접수 링크)[^\]]*\]/g) || []).length;
       if (slots) add("INFO", `채워야 할 확인 슬롯 ${slots}곳이 있습니다.`);
+      const kind = String(opts.kind || "");
+      if (/^6\./.test(kind)) {
+        const need = [["모집 대상", /모집\s*대상|대상\s*[:：]/], ["테스트 일정", /일정|일시/], ["장소", /장소/], ["접수·문의", /접수|문의|신청/]];
+        const miss = need.filter(([, re]) => !re.test(text)).map(([n]) => n);
+        if (miss.length) add("WARN", `모집 요강 박스에 빠진 항목: ${miss.join(", ")}`);
+      }
+      if (/^5\./.test(kind) && !/대회\s*개요/.test(text)) add("WARN", "대회 개요 정리 박스가 보이지 않습니다.");
     }
 
     if (mode === 5) {

@@ -138,6 +138,23 @@
   const VOICE = "references/leecord-voice.md";
   const DEAI = "references/de-ai-patterns.md";
 
+  /* ── 04 기사 (youth-football-desk 6대 유형, 스킬 Mode 3) ──── */
+  const YOUTH_TYPES = [
+    "1. 감독 인터뷰", "2. 선수 인터뷰", "3. 팀 대회소식",
+    "4. 팀 소식 일반 (스토브리그·동계훈련·진학)", "5. 대회 전반 (프리뷰·대진)", "6. 선수모집 · 공개테스트",
+  ];
+  // 예전 4유형(A~D) 값 → 새 유형 번호
+  const YOUTH_LEGACY = { A: 4, B: 3, C: 4, D: 1 };
+  const youthType = (k) => {
+    const s = String(k || "");
+    const n = s.match(/^([1-6])\./);
+    if (n) return +n[1];
+    const a = s.match(/^([A-D])\./);
+    return a ? YOUTH_LEGACY[a[1]] : 1;
+  };
+  // 코퍼스 문서의 유형별 표준 분량
+  const YOUTH_RANGE = { 1: [1100, 1500], 2: [900, 1300], 3: [1000, 1300], 4: [1000, 1250], 5: [1100, 1400], 6: [950, 1300] };
+
   // 탭 순서는 ORDER, 화면 번호는 no, 스킬 Mode 번호는 skill.
   // kind: "writer"(원고 작성) | "killer"(AI 판별) | "soon"(준비중)
   const MODES = {
@@ -216,17 +233,17 @@
     youth: {
       no: "04", skill: 3, kind: "writer",
       tab: "기사",
-      desc: "유·청소년 축구팀 보도·기획 기사. 확인되지 않은 스코어·진학처·인용은 지어내지 않고 슬롯으로 남깁니다.",
-      refs: ["references/mode3-youth-football-news.md", DEAI],
-      range: (v) => (/C|D/.test(v.kind || "") ? [1300, 1800] : [800, 1200]),
+      desc: "유·청소년 축구 기사 데스크. 6개 유형(감독·선수 인터뷰, 대회소식, 팀 소식, 대회 전반, 선수모집) 중 하나를 골라 메모·초안만으로 출고용 기사를 씁니다. 확인되지 않은 스코어·진학처·연락처·인용은 지어내지 않고 슬롯으로 남깁니다.",
+      refs: ["references/mode3-youth-football-news.md", "references/mode3-youth-football-corpus-6types.md", DEAI],
+      range: (v) => YOUTH_RANGE[youthType(v.kind)] || [900, 1400],
       fields: [
-        { id: "team", label: "팀명 · 연령대", type: "text", required: true, ph: "예) FC대구 U-15" },
-        { id: "kind", label: "기사 유형", type: "select", options: [
-          "A. 선수 진학·스카우트", "B. 대회 우승·입상", "C. 새 시즌 전망", "D. 감독·지도자 인터뷰",
-        ] },
-        { id: "event", label: "대회 · 주제", type: "text", ph: "예) 2026 추계 유소년 연맹전" },
-        { id: "facts", label: "확인된 사실", type: "textarea", rows: 6, ph: "일시, 장소, 스코어, 상대팀, 진학처, 선수 이름 등" },
-        { id: "quote", label: "감독 · 지도자 코멘트 (원문)", type: "textarea", rows: 3 },
+        { id: "kind", label: "기사 유형", type: "select", options: YOUTH_TYPES },
+        { id: "team", label: "팀명 · 연령대", type: "text", required: true, ph: "예) 노원RFC U-15" },
+        { id: "event", label: "대회 · 주제", type: "text", ph: "예) 2026 전국중등축구리그 왕중왕전 / 2027 신입 선수 공개테스트" },
+        { id: "person", label: "인터뷰 대상 (이름 · 직책/포지션)", type: "text", ph: "유형 1·2: 예) 홍길동 감독 / 3학년 미드필더 김OO" },
+        { id: "facts", label: "확인된 사실 · 메모", type: "textarea", rows: 6, ph: "일시, 장소, 스코어, 상대팀, 진학처, 수상, 모집 대상·일정·장소·접수 방법 등. 여기에 없는 사실은 [확인 필요]로 남습니다." },
+        { id: "quote", label: "감독 · 선수 코멘트 (원문)", type: "textarea", rows: 3, ph: "받은 말 그대로. 비우면 [감독 코멘트 보완 필요] 슬롯으로 남깁니다." },
+        { id: "draft", label: "초안 (선택)", type: "textarea", rows: 5, ph: "직접 써 둔 초안이 있으면 붙여 넣으세요. 사실과 표현을 살려 기사 형식으로 다듬습니다." },
       ],
     },
     column: {
@@ -259,6 +276,13 @@
   for (const [n, id] of Object.entries(LEGACY)) {
     const old = store.get("form." + n, null);
     if (old && !store.get("form." + id, null)) store.set("form." + id, old, { localOnly: true });
+  }
+  {
+    const f = store.get("form.youth", null);
+    if (f && f.kind && !YOUTH_TYPES.includes(f.kind)) {
+      f.kind = YOUTH_TYPES[youthType(f.kind) - 1];
+      store.set("form.youth", f, { localOnly: true });
+    }
   }
   const fixMode = (m) => (MODES[m] ? m : LEGACY[m] || "news");
 
@@ -514,7 +538,11 @@
         sm() === 1 ? "- 첫 줄에 제목 한 줄, 빈 줄, 이어서 소제목 없는 산문 본문을 쓴다." : "",
         sm() === 1 ? "- '초안'이 있으면 그 논지·사실·핵심 표현을 살려 스킬 규칙대로 다시 쓴다. 초안에 없는 사실을 새로 지어내지 않는다." : "",
         sm() === 2 ? "- mode2 템플릿의 블로그 서식을 그대로 쓰되, 마크다운 기호(#, **)는 쓰지 않는다. 소제목은 그냥 한 줄로 쓴다." : "",
-        sm() === 3 ? "- 본문 뒤에 '---' 한 줄을 두고 추천 헤드라인 3안, 부제 1안, 요약 리드박스(3줄)를 붙인다." : "",
+        sm() === 3 ? "- 선택된 기사 유형(" + (values.kind || YOUTH_TYPES[0]) + ")의 구성 공식을 mode3-youth-football-corpus-6types.md 에서 그대로 따른다." : "",
+        sm() === 3 ? "- 첫 줄부터 기사 본문만 쓴다. 마크다운 기호(#, **)는 쓰지 않는다." : "",
+        sm() === 3 && youthType(values.kind) === 5 ? "- 본문 바로 아래에 '[대회 개요]' 정리 박스(대회명·기간·장소·참가 팀·경기 방식·중계)를 '- 항목: 내용' 줄로 붙인다." : "",
+        sm() === 3 && youthType(values.kind) === 6 ? "- 본문 바로 아래에 '[모집 요강]' 정리 박스(모집 대상(학년·출생연도), 테스트 일정·방식, 장소·준비물, 접수·문의)를 '- 항목: 내용' 줄로 붙인다. 주어지지 않은 연락처·링크는 [접수 링크/연락처 입력]으로 남긴다." : "",
+        sm() === 3 ? "- 그 뒤에 '---' 한 줄을 두고 '추천 헤드라인' 2안, '부제' 1안을 붙인다." : "",
         sm() === 4 ? "- 첨부 이미지를 직접 읽어 이미지 속 글자와 장면을 반영한다. 이미지가 없으면 캡션과 입력 글자만 근거로 쓴다." : "",
         sm() === 5 ? "- 첫 줄에 작품 제목 한 줄, 빈 줄, 이어서 본문만 출력한다. 마크다운(#, **, * 목록), 작가의 말, 인물 소개, 줄거리 요약을 절대 붙이지 않는다." : "",
         sm() === 5 ? "- 한국 소설 문법에 맞게 대사와 지문은 반드시 줄바꿈으로 분리하고, AI 상용구(피식 웃었다, 씁쓸한 미소, 눈빛이 흔들렸다, 입꼬리가 올라갔다 등)를 절대 쓰지 않는다." : "",
@@ -718,7 +746,7 @@
     const text = $("#output").value;
     const v = readForm();
     const range = MODES[mode].range(v);
-    const res = window.auditManuscript(text, sm(), { range, style: v.style, genre: v.genre });
+    const res = window.auditManuscript(text, sm(), { range, style: v.style, genre: v.genre, kind: v.kind });
     $("#audit").innerHTML = res.map(r => `<li class="${r.level}"><b>${r.level}</b><span>${escapeHTML(r.msg)}</span></li>`).join("");
   }
 
