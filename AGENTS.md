@@ -7,9 +7,12 @@ Codex 등 코딩 에이전트가 이 저장소를 고칠 때 따르는 규칙입
 
 ## 구조
 ```
-index.html                 화면 뼈대 (헤더, 모드 탭, 입력 칸, 원고 칸, 설정 창)
+index.html                 화면 뼈대 (헤더, 모드 탭, 입력 칸, 원고 칸, 설정·시리즈 창)
 assets/style.css           디자인. 흑백만 사용하고 색은 :root 변수로만 관리
-assets/app.js              모드 정의(MODES), 프롬프트 조립, API 호출, 보관함
+assets/sync.js             기기 간 실시간 클라우드 동기화 (GitHub 비공개 Gist + AES-GCM 암호화 · JSON 백업)
+assets/film-search.js      03 영화평론: 위키백과/Wikidata 영화 메타데이터 자동 검색
+assets/series.js           02 문학: 시리즈·챕터(1장, 2장…) 관리 및 6개 항목 자동 위키(개요) 생성
+assets/app.js              모드 정의(MODES), 프롬프트 조립, API 호출, 보관함, 시리즈·동기화 연결
 assets/audit.js            원고 점검기 v5 (scripts/manuscript_audit.py 를 옮긴 것)
 assets/aikiller.js         00 AI킬러: AI 작성 글 판별 (특징 추출 + 모델 계산, Node에서도 require 가능)
 assets/aikiller-model.js   AI킬러 학습 모델 (자동 생성, 직접 수정 금지)

@@ -168,11 +168,68 @@ dialog {
 dialog::backdrop { background: rgba(0, 0, 0, 0.35); }
 .settings { padding: 1.75rem; display: grid; gap: 1rem; }
 .settings h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 1.2rem; }
+.settings h3 { margin: 0; font-size: 0.85rem; font-weight: 600; color: var(--ink); }
 .settings label { display: grid; gap: 0.25rem; font-size: 0.75rem; color: var(--muted); }
 .settings label input, .settings label select { font-size: 0.95rem; color: var(--ink); }
 .settings label.check input { width: auto; margin: 0; accent-color: var(--ink); }
 .settings label.check { display: flex; gap: 0.5rem; align-items: center; font-size: 0.85rem; color: var(--ink); }
 .settings .actions { margin-top: 0.5rem; }
+.settings-sep { border-top: 1px solid var(--line); margin: 0.25rem 0; }
+.sync-hint { margin: 0; }
+.sync-hint a { color: var(--ink); }
+.sync-actions { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; align-items: center; font-size: 0.85rem; }
+
+/* ── header sync & lit-only ─────────── */
+.top-actions { display: flex; gap: 1rem; align-items: baseline; }
+.sync-btn { font-size: 0.82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sync-btn[data-state="ok"] { color: var(--ink); }
+.sync-btn[data-state="error"] { text-decoration-thickness: 2px; color: var(--ink); }
+body:not([data-mode="lit"]) .lit-only { display: none; }
+
+/* ── 문학 시리즈 · 챕터 · 자동 위키 ─── */
+.series-bar { margin: 0 0 1rem; padding-bottom: 0.85rem; border-bottom: 1px solid var(--line); display: grid; gap: 0.6rem; }
+.series-row { display: grid; grid-template-columns: 1fr auto; gap: 0.6rem; align-items: end; }
+.series-row .field { margin-bottom: 0; }
+.series-actions { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; font-size: 0.82rem; }
+.chapter-bar { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+.chapter-chip {
+  background: transparent; border: 1px solid var(--line); padding: 0.25rem 0.55rem;
+  font-size: 0.78rem; cursor: pointer; font-family: var(--mono); font-variant-numeric: tabular-nums;
+  transition: background 160ms ease-out, color 160ms ease-out, border-color 160ms ease-out;
+}
+.chapter-chip:hover { border-color: var(--ink); }
+.chapter-chip[aria-current="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.chapter-chip-del { background: transparent; border: 0; padding: 0 0.2rem; cursor: pointer; color: var(--muted); font-size: 0.82rem; }
+.chapter-chip-del:hover { color: var(--ink); }
+
+.series-wiki { margin: 0 0 1.15rem; padding-bottom: 0.65rem; border-bottom: 1px solid var(--line); font-size: 0.82rem; }
+.series-wiki summary { cursor: pointer; color: var(--muted); font-family: var(--mono); font-size: 0.75rem; padding: 0.25rem 0; }
+.series-wiki summary:hover { color: var(--ink); }
+.wiki-tools { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin: 0.6rem 0; font-size: 0.8rem; }
+.wiki-grid { display: grid; gap: 0.75rem; }
+.wiki-field { display: grid; gap: 0.25rem; }
+.wiki-field span { font-size: 0.72rem; color: var(--muted); font-family: var(--mono); }
+.wiki-field textarea {
+  width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--line);
+  padding: 0.35rem 0; font-size: 0.84rem; line-height: 1.55; resize: vertical; outline: none;
+}
+.wiki-field textarea:focus { border-bottom-color: var(--ink); }
+.rel-list { list-style: none; padding: 0; margin: 0.35rem 0 0; border-top: 1px solid var(--line); }
+.rel-list li {
+  display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: baseline;
+  padding: 0.3rem 0; border-bottom: 1px solid var(--line); font-size: 0.8rem;
+}
+.rel-list em { font-style: normal; color: var(--muted); font-size: 0.75rem; }
+
+/* ── 영화 정보 자동 검색 카드 ───────── */
+.film-info { margin: -0.4rem 0 1.2rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--line); font-size: 0.82rem; }
+.film-info-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem; font-size: 0.78rem; color: var(--muted); }
+.film-info summary { cursor: pointer; color: var(--muted); font-family: var(--mono); font-size: 0.75rem; padding: 0.2rem 0; }
+.film-info summary:hover { color: var(--ink); }
+.film-info-dl { margin: 0.5rem 0 0.2rem; display: grid; gap: 0.35rem; }
+.film-info-dl dt { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
+.film-info-dl dd { margin: 0; line-height: 1.45; }
+.film-info-dl a { color: var(--ink); }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 

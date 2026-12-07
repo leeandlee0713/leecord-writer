@@ -179,11 +179,68 @@ dialog {
 dialog::backdrop { background: rgba(0, 0, 0, 0.35); }
 .settings { padding: 1.75rem; display: grid; gap: 1rem; }
 .settings h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 1.2rem; }
+.settings h3 { margin: 0; font-size: 0.85rem; font-weight: 600; color: var(--ink); }
 .settings label { display: grid; gap: 0.25rem; font-size: 0.75rem; color: var(--muted); }
 .settings label input, .settings label select { font-size: 0.95rem; color: var(--ink); }
 .settings label.check input { width: auto; margin: 0; accent-color: var(--ink); }
 .settings label.check { display: flex; gap: 0.5rem; align-items: center; font-size: 0.85rem; color: var(--ink); }
 .settings .actions { margin-top: 0.5rem; }
+.settings-sep { border-top: 1px solid var(--line); margin: 0.25rem 0; }
+.sync-hint { margin: 0; }
+.sync-hint a { color: var(--ink); }
+.sync-actions { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; align-items: center; font-size: 0.85rem; }
+
+/* ── header sync & lit-only ─────────── */
+.top-actions { display: flex; gap: 1rem; align-items: baseline; }
+.sync-btn { font-size: 0.82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sync-btn[data-state="ok"] { color: var(--ink); }
+.sync-btn[data-state="error"] { text-decoration-thickness: 2px; color: var(--ink); }
+body:not([data-mode="lit"]) .lit-only { display: none; }
+
+/* ── 문학 시리즈 · 챕터 · 자동 위키 ─── */
+.series-bar { margin: 0 0 1rem; padding-bottom: 0.85rem; border-bottom: 1px solid var(--line); display: grid; gap: 0.6rem; }
+.series-row { display: grid; grid-template-columns: 1fr auto; gap: 0.6rem; align-items: end; }
+.series-row .field { margin-bottom: 0; }
+.series-actions { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; font-size: 0.82rem; }
+.chapter-bar { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+.chapter-chip {
+  background: transparent; border: 1px solid var(--line); padding: 0.25rem 0.55rem;
+  font-size: 0.78rem; cursor: pointer; font-family: var(--mono); font-variant-numeric: tabular-nums;
+  transition: background 160ms ease-out, color 160ms ease-out, border-color 160ms ease-out;
+}
+.chapter-chip:hover { border-color: var(--ink); }
+.chapter-chip[aria-current="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.chapter-chip-del { background: transparent; border: 0; padding: 0 0.2rem; cursor: pointer; color: var(--muted); font-size: 0.82rem; }
+.chapter-chip-del:hover { color: var(--ink); }
+
+.series-wiki { margin: 0 0 1.15rem; padding-bottom: 0.65rem; border-bottom: 1px solid var(--line); font-size: 0.82rem; }
+.series-wiki summary { cursor: pointer; color: var(--muted); font-family: var(--mono); font-size: 0.75rem; padding: 0.25rem 0; }
+.series-wiki summary:hover { color: var(--ink); }
+.wiki-tools { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin: 0.6rem 0; font-size: 0.8rem; }
+.wiki-grid { display: grid; gap: 0.75rem; }
+.wiki-field { display: grid; gap: 0.25rem; }
+.wiki-field span { font-size: 0.72rem; color: var(--muted); font-family: var(--mono); }
+.wiki-field textarea {
+  width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--line);
+  padding: 0.35rem 0; font-size: 0.84rem; line-height: 1.55; resize: vertical; outline: none;
+}
+.wiki-field textarea:focus { border-bottom-color: var(--ink); }
+.rel-list { list-style: none; padding: 0; margin: 0.35rem 0 0; border-top: 1px solid var(--line); }
+.rel-list li {
+  display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: baseline;
+  padding: 0.3rem 0; border-bottom: 1px solid var(--line); font-size: 0.8rem;
+}
+.rel-list em { font-style: normal; color: var(--muted); font-size: 0.75rem; }
+
+/* ── 영화 정보 자동 검색 카드 ───────── */
+.film-info { margin: -0.4rem 0 1.2rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--line); font-size: 0.82rem; }
+.film-info-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem; font-size: 0.78rem; color: var(--muted); }
+.film-info summary { cursor: pointer; color: var(--muted); font-family: var(--mono); font-size: 0.75rem; padding: 0.2rem 0; }
+.film-info summary:hover { color: var(--ink); }
+.film-info-dl { margin: 0.5rem 0 0.2rem; display: grid; gap: 0.35rem; }
+.film-info-dl dt { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
+.film-info-dl dd { margin: 0; line-height: 1.45; }
+.film-info-dl a { color: var(--ink); }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
@@ -233,7 +290,10 @@ body[data-kind="killer"] #toKiller, body[data-kind="soon"] #toKiller { display: 
 <body>
   <header class="top">
     <a class="brand" href="#">Lee.cord <span>Writer</span></a>
-    <button class="link" id="openSettings" type="button">설정</button>
+    <div class="top-actions">
+      <button class="link sync-btn" id="syncBtn" type="button">기기 동기화</button>
+      <button class="link" id="openSettings" type="button">설정</button>
+    </div>
   </header>
 
   <nav class="modes" id="modes" aria-label="원고 모드"></nav>
@@ -262,6 +322,7 @@ body[data-kind="killer"] #toKiller, body[data-kind="soon"] #toKiller { display: 
         <button class="link" id="copyOut" type="button">복사</button>
         <button class="link" id="download" type="button">.txt 저장</button>
         <button class="link" id="archive" type="button">보관</button>
+        <button class="link lit-only" id="saveSeries" type="button">시리즈로 저장</button>
         <button class="link" id="toKiller" type="button">AI킬러 판별</button>
         <span class="status" id="status" role="status" aria-live="polite"></span>
       </div>
@@ -295,6 +356,28 @@ body[data-kind="killer"] #toKiller, body[data-kind="soon"] #toKiller { display: 
       <label class="check" id="fallbackRow"><input id="fallback" type="checkbox" checked> 모델이 유료 전용이라 막히면 무료 모델(gemini-3.5-flash)로 자동 작성</label>
       <label class="check" id="searchRow"><input id="webSearch" type="checkbox"> 웹 검색으로 사실 확인 (Anthropic · 별도 요금)</label>
       <p class="hint">키는 이 브라우저의 localStorage에만 저장되고, 선택한 제공사 API로만 전송됩니다.</p>
+
+      <div class="settings-sep"></div>
+      <h3>기기 간 실시간 동기화 (GitHub 비공개 Gist)</h3>
+      <label>GitHub 토큰 (gist 권한)
+        <input id="syncToken" type="password" placeholder="ghp_… 또는 github_pat_…">
+      </label>
+      <p class="hint sync-hint">
+        PC·휴대폰에 같은 토큰을 넣으면 시리즈·위키·보관함·영화 정보·설정이 자동 동기화됩니다.
+        <a href="https://github.com/settings/tokens/new?scopes=gist&description=Lee.cord%20Writer%20Sync" target="_blank" rel="noopener noreferrer">토큰 만들기 ↗</a>
+      </p>
+      <label class="check"><input id="syncApiKey" type="checkbox" checked> AI API 키도 암호화해 함께 동기화 (비공개 Gist에만 저장)</label>
+      <div class="sync-actions">
+        <button class="btn" id="connectSync" type="button">동기화 연결 / 지금 동기화</button>
+        <button class="link" id="disconnectSync" type="button">연결 해제</button>
+      </div>
+      <div class="sync-actions">
+        <button class="link" id="exportBackup" type="button">백업 내보내기 (.json)</button>
+        <button class="link" id="importBackup" type="button">백업 불러오기</button>
+        <input id="importFile" type="file" accept=".json,application/json" hidden>
+      </div>
+      <p class="hint" id="syncStatusHint"></p>
+
       <div class="actions">
         <button class="btn primary" id="saveSettings" value="save">저장</button>
         <button class="btn" value="cancel">닫기</button>
@@ -302,14 +385,40 @@ body[data-kind="killer"] #toKiller, body[data-kind="soon"] #toKiller { display: 
     </form>
   </dialog>
 
+  <dialog id="seriesDialog">
+    <form method="dialog" class="settings">
+      <h2>시리즈로 저장</h2>
+      <label>저장할 시리즈
+        <select id="sdSeries"></select>
+      </label>
+      <label id="sdNewTitleRow">새 시리즈 제목
+        <input id="sdNewTitle" type="text" placeholder="예) 남문 객잔의 칼">
+      </label>
+      <div class="row">
+        <label>장 번호
+          <input id="sdChapterNo" type="number" min="1" value="1">
+        </label>
+        <label>장 제목
+          <input id="sdChapterTitle" type="text" placeholder="예) 1장 · 비 오는 소전 어귀">
+        </label>
+      </div>
+      <label class="check"><input id="sdAutoWiki" type="checkbox" checked> 저장 후 시리즈 개요(위키) 자동 갱신</label>
+      <p class="hint">시리즈와 위키(스토리 구성·챕터별 스토리·진행상황·인물·배경·인물관계도)가 함께 저장됩니다.</p>
+      <div class="actions">
+        <button class="btn primary" id="saveSeriesConfirm" value="save">저장</button>
+        <button class="btn" value="cancel">취소</button>
+      </div>
+    </form>
+  </dialog>
+
   <script>
 /* 자동 생성 파일 — 직접 고치지 말고 skill/ 폴더를 고친 뒤 tools/build.py 를 실행하세요. */
 window.SKILL = {
- "SKILL.md": "---\nname: auto-editorial-writer\ndescription: Multi-mode Korean editorial and literary manuscript automation skill compatible with Claude, ChatGPT, Codex, and Gemini, calibrated to the user's Lee.cord voice (non-fiction/reviews) and empirically verified v5 anti-AI-detection (GPT Killer + Opus 5.5 forensic) rules. Routes and writes publication-ready manuscripts across five modes - (1) politics and current-affairs commentary fusing Cha Byung-jik's humanist prose with Lee.cord's voice using the v5 human-signal pipeline, (2) film criticism combining Lee Dong-jin's Piarchia logical architecture and metaphors with Lee.cord's exact blog voice and format, (3) reference-based youth football team news articles, (4) Instagram link visual/text recognition to context-matched editorial drafts, and (5) multi-style, multi-genre anti-AI fiction and literary manuscript writing grounded in collected literary craft references. Use whenever the user asks to write a column, film review, youth football article, Instagram-based blog/web manuscript, or fiction/novel across any style and genre.\n---\n\n# auto-editorial-writer\n\nGenerate publication-ready Korean manuscripts across five distinct editorial and literary modes. Modes 1, 2, and 4 are calibrated to the user's `Lee.cord` voice; Mode 5 dynamically fuses collected literary style references and genre craft without non-fiction voice bleed. Compatible with Claude (Code, Cowork, Web), ChatGPT (Web, Projects, Custom GPTs), OpenAI Codex, and Gemini.\n\n## When to Use\n\n- The user wants a politics or current-affairs column fusing Cha Byung-jik's calm prose with Lee.cord's structural perspective, calibrated to the v5 forensic anti-AI-detection benchmark.\n- The user wants a film review combining Lee Dong-jin's Piarchia analytical structure and metaphors with Lee.cord's authentic blog voice and template.\n- The user provides a youth football team topic (player advancement, tournament victory, next-season outlook, coach preparation) and wants a reference-grounded news article.\n- The user shares an Instagram post URL (or screenshots) and wants the images, overlaid text, and caption turned into an appropriately scaled article or blog post.\n- The user wants a novel, short story, or scene in any combination of writing style (순문학, 라이트노벨·웹소설, 고전소설·야담, 하드보일드·느와르, 정통 장편서사, 우화·몽환 산문) and genre/subject (로맨스, 공포·괴담, 범죄스릴러·추리, 무협, SF·디스토피아, 판타지, 일상·성장·드라마, 역사·시대극, 자유·복합) with distinct personality and zero AI clichés.\n\n## Mode Routing\n\nInspect the user's request and select one primary mode before drafting. Load only the reference files needed for that mode.\n\n| Mode | Trigger Signals | Required References |\n| --- | --- | --- |\n| Mode 1: Politics and Current Affairs (Cha Byung-jik x Lee.cord v5 Forensic) | 정치, 시사, 사회 논평, 칼럼, 차병직, Lee.cord 논평 | `references/mode1-cha-byung-jik-leecord.md`, `references/leecord-voice.md`, `references/de-ai-patterns.md` |\n| Mode 2: Film Criticism (Lee Dong-jin x Lee.cord) | 영화 평론, 영화 리뷰, 이동진, 파이아키아, Lee.cord 영화 리뷰 | `references/mode2-film-criticism-leecord.md`, `references/leecord-voice.md`, `references/de-ai-patterns.md` |\n| Mode 3: Youth Football News | 유소년, 청소년 축구, FC대구 등 팀 소식, 진학, 우승, 시즌 전망, 감독 인터뷰 | `references/mode3-youth-football-news.md`, `references/de-ai-patterns.md` |\n| Mode 4: Instagram-to-Draft | 인스타그램 링크(`instagram.com/p/...`, `/reel/...`), 인스타 사진/카드뉴스 원고화 | `references/mode4-instagram-to-draft.md`, `references/leecord-voice.md`, `references/de-ai-patterns.md` |\n| Mode 5: Literature / Novel Writing (Style x Genre Anti-AI System) | 소설, 문학, 단편, 장편, 라이트노벨, 고전소설, 야담, 무협, 로맨스, 공포, 스릴러, SF, 판타지, 시대극 | `references/mode5-literature-core.md`, `references/mode5-lit-de-ai-fiction.md`, `references/de-ai-patterns.md`, selected `references/mode5-lit-style-*.md`, selected `references/mode5-lit-genre-*.md` (or `references/mode5-lit-references-catalog.md` for `자유 · 복합`) |\n\n## Universal Execution Workflow\n\n### Step 1: Anchor in One Primary Real-World Case or User Seed\n\nNever open with abstract generalizations or pack uniform statistics across 3 separate cases.\n\n1. For Mode 1 (Current Affairs), pack concrete details densely into Paragraph 1 from **one real article or scene** (date, time, ages, quotes, comment-section reaction) as if writing with the article open beside you. Leave later comparative mentions brief and stat-light.\n2. For Mode 2 (Film Criticism), verify director, writer, release date, runtime, key scenes, and cast names before drafting.\n3. For Mode 3 (Youth Football), verify official team names, tournament names, dates, and public facts via web search. Never invent scores or direct quotes.\n4. For Mode 4 (Instagram), follow `references/mode4-instagram-to-draft.md` to extract images, overlaid text, and caption first.\n5. For Mode 5 (Literature / Novel), lock the selected style card + genre card + signature modulation + POV, pre-fix timeline/space/character-knowledge boundaries so nothing contradicts across scenes, and if continuation text (`앞선 원고`) or a style sample (`참고 문체 샘플`) is given, preserve its exact tense, POV, and sentence rhythm. Do NOT load `references/leecord-voice.md` for Mode 5.\n\n### Step 2: Draft Using the Mode Blueprint\n\nApply the exact structure, formatting rules, and voice blend defined in the selected mode reference:\n\n- **Mode 1 (v5 Forensic Anti-AI Pipeline)**: Follow `references/mode1-cha-byung-jik-leecord.md`:\n  - **Amplify verified human signals**: dense info-packed Paragraph 1, blunt emotional Korean vocabulary (`피가 거꾸로 솟는`, `때려죽인`, `싸잡아`), Lee.cord's `'개념' 조사` spacing, natural phrase repetition (do not over-polish with synonyms), bold direct stances, and an observation-based closing that returns to Paragraph 1.\n  - **Eliminate remaining AI tells**: zero 3-item noun enumerations (`A도 B도 C도`, `A와 B, C`), zero aphoristic/generalizing parentheticals (`(결국 ~하는 사람들이다)`), zero edge-softening hedges (`~에 가깝다`, `~일 뿐이다`, `점은 분명하다`, `동시에 ~도 함께`), zero 3-consecutive-short-sentence rhythm tricks, zero blueprint-neat 1-role-per-paragraph symmetry, zero rhetorical-question endings (`~아닐까?`), and 0 to 1 sentence-initial logical connectors.\n- **Mode 2**: Combine Lee Dong-jin's analytical spine with Lee.cord's exact blog voice and format (`*스포일러 포함`, metadata block, `<작품명>`, `'개념' 조사`, short noun-phrase subheadings, `평점 x / 5`).\n- **Mode 3**: Mark missing field details with explicit `[확인 필요]` or `[감독 코멘트 보완 필요]` slots.\n- **Mode 4**: Calibrate length strictly to source density (450 to 750 chars for single-photo briefs; 1,000 to 1,600 chars for carousel/card-news posts).\n- **Mode 5**: Follow `references/mode5-literature-core.md`, `references/mode5-lit-de-ai-fiction.md`, and the chosen `mode5-lit-style-*.md` + `mode5-lit-genre-*.md`. Enforce Korean dialogue-narration line breaks, replace all S1 AI fiction watermarks (`피식 웃었다`, `씁쓸한 미소를 지었다`, `눈빛이 흔들렸다`, `입꼬리가 올라갔다`, `서늘한 살기`, `순간, 정적이 흘렀다`) with concrete physical actions/objects, keep prose free of report-style summary phrases and markdown decorations, and output only Title + blank line + prose body.\n\n### Step 3: Run the Quality and Forensic Audit\n\nRun `python3 scripts/manuscript_audit.py --mode <1-5> <draft.txt>` when shell access is available, or verify manually. Fix all `FAIL` findings and forensic warnings before outputting.\n\n## Gotchas\n\n- Never use parentheses `(...)` for polished universal maxims; in Lee.cord's real writing, parentheses hold short dry asides or factual clarifications only.\n- Never list 3 nouns in a row (`A도 B도 C도` or `A와 B, C`); cap enumerations at 1 or 2 concrete items.\n- Do not soften sharp arguments with `~에 가깝다`, `~일 뿐이다`, `분명하다`, or `동시에 ~도 함께`.\n- Lee.cord NEVER uses polite endings (`~해요`, `~습니다`), emojis, exclamation marks (`!`), or casual internet slang in non-fiction reviews or columns (Modes 1-2).\n- In Mode 5 (Literature), NEVER mix non-fiction blog voice (`leecord-voice.md`) into fiction, NEVER attach narration directly on the same line after closing dialogue quotes (`\"...\" 미나가 말했다.`), and allow polite endings or exclamation marks ONLY inside character dialogue (`\"...\"` / `“...”`), not in standard narration unless matching a specific first-person narrative voice.\n",
+ "SKILL.md": "---\nname: auto-editorial-writer\ndescription: Multi-mode Korean editorial and literary manuscript automation skill compatible with Claude, ChatGPT, Codex, and Gemini, calibrated to the user's Lee.cord voice (non-fiction/reviews) and empirically verified v5 anti-AI-detection (GPT Killer + Opus 5.5 forensic) rules. Routes and writes publication-ready manuscripts across five modes - (1) politics and current-affairs commentary fusing Cha Byung-jik's humanist prose with Lee.cord's voice using the v5 human-signal pipeline, (2) film criticism combining Lee Dong-jin's Piarchia logical architecture and metaphors with Lee.cord's exact blog voice and format, (3) reference-based youth football team news articles, (4) Instagram link visual/text recognition to context-matched editorial drafts, and (5) multi-style, multi-genre anti-AI fiction and literary manuscript writing grounded in collected literary craft references. Use whenever the user asks to write a column, film review, youth football article, Instagram-based blog/web manuscript, or fiction/novel across any style and genre.\n---\n\n# auto-editorial-writer\n\nGenerate publication-ready Korean manuscripts across five distinct editorial and literary modes. Modes 1, 2, and 4 are calibrated to the user's `Lee.cord` voice; Mode 5 dynamically fuses collected literary style references and genre craft without non-fiction voice bleed. Compatible with Claude (Code, Cowork, Web), ChatGPT (Web, Projects, Custom GPTs), OpenAI Codex, and Gemini.\n\n## When to Use\n\n- The user wants a politics or current-affairs column fusing Cha Byung-jik's calm prose with Lee.cord's structural perspective, calibrated to the v5 forensic anti-AI-detection benchmark.\n- The user wants a film review combining Lee Dong-jin's Piarchia analytical structure and metaphors with Lee.cord's authentic blog voice and template.\n- The user provides a youth football team topic (player advancement, tournament victory, next-season outlook, coach preparation) and wants a reference-grounded news article.\n- The user shares an Instagram post URL (or screenshots) and wants the images, overlaid text, and caption turned into an appropriately scaled article or blog post.\n- The user wants a novel, short story, or scene in any combination of writing style (순문학, 라이트노벨·웹소설, 고전소설·야담, 하드보일드·느와르, 정통 장편서사, 우화·몽환 산문) and genre/subject (로맨스, 공포·괴담, 범죄스릴러·추리, 무협, SF·디스토피아, 판타지, 일상·성장·드라마, 역사·시대극, 자유·복합) with distinct personality and zero AI clichés.\n\n## Mode Routing\n\nInspect the user's request and select one primary mode before drafting. Load only the reference files needed for that mode.\n\n| Mode | Trigger Signals | Required References |\n| --- | --- | --- |\n| Mode 1: Politics and Current Affairs (Cha Byung-jik x Lee.cord v5 Forensic) | 정치, 시사, 사회 논평, 칼럼, 차병직, Lee.cord 논평 | `references/mode1-cha-byung-jik-leecord.md`, `references/leecord-voice.md`, `references/de-ai-patterns.md` |\n| Mode 2: Film Criticism (Lee Dong-jin x Lee.cord) | 영화 평론, 영화 리뷰, 이동진, 파이아키아, Lee.cord 영화 리뷰 | `references/mode2-film-criticism-leecord.md`, `references/leecord-voice.md`, `references/de-ai-patterns.md` |\n| Mode 3: Youth Football News | 유소년, 청소년 축구, FC대구 등 팀 소식, 진학, 우승, 시즌 전망, 감독 인터뷰 | `references/mode3-youth-football-news.md`, `references/de-ai-patterns.md` |\n| Mode 4: Instagram-to-Draft | 인스타그램 링크(`instagram.com/p/...`, `/reel/...`), 인스타 사진/카드뉴스 원고화 | `references/mode4-instagram-to-draft.md`, `references/leecord-voice.md`, `references/de-ai-patterns.md` |\n| Mode 5: Literature / Novel Writing (Style x Genre Anti-AI System) | 소설, 문학, 단편, 장편, 라이트노벨, 고전소설, 야담, 무협, 로맨스, 공포, 스릴러, SF, 판타지, 시대극 | `references/mode5-literature-core.md`, `references/mode5-lit-de-ai-fiction.md`, `references/de-ai-patterns.md`, selected `references/mode5-lit-style-*.md`, selected `references/mode5-lit-genre-*.md` (or `references/mode5-lit-references-catalog.md` for `자유 · 복합`) |\n\n## Universal Execution Workflow\n\n### Step 1: Anchor in One Primary Real-World Case or User Seed\n\nNever open with abstract generalizations or pack uniform statistics across 3 separate cases.\n\n1. For Mode 1 (Current Affairs), pack concrete details densely into Paragraph 1 from **one real article or scene** (date, time, ages, quotes, comment-section reaction) as if writing with the article open beside you. Leave later comparative mentions brief and stat-light.\n2. For Mode 2 (Film Criticism), use the auto-searched metadata block (`[자동 검색된 영화 정보]`) or verify director, writer, release date, runtime, key scenes, and cast names via web search before drafting; never invent missing credits.\n3. For Mode 3 (Youth Football), verify official team names, tournament names, dates, and public facts via web search. Never invent scores or direct quotes.\n4. For Mode 4 (Instagram), follow `references/mode4-instagram-to-draft.md` to extract images, overlaid text, and caption first.\n5. For Mode 5 (Literature / Novel), lock the selected style card + genre card + signature modulation + POV, pre-fix timeline/space/character-knowledge boundaries so nothing contradicts across scenes, and if series wiki context (`[시리즈 연재 컨텍스트]`), continuation text (`앞선 원고`), or a style sample (`참고 문체 샘플`) is given, preserve all established characters, relations, timeline, tense, POV, and sentence rhythm. Do NOT load `references/leecord-voice.md` for Mode 5.\n\n### Step 2: Draft Using the Mode Blueprint\n\nApply the exact structure, formatting rules, and voice blend defined in the selected mode reference:\n\n- **Mode 1 (v5 Forensic Anti-AI Pipeline)**: Follow `references/mode1-cha-byung-jik-leecord.md`:\n  - **Amplify verified human signals**: dense info-packed Paragraph 1, blunt emotional Korean vocabulary (`피가 거꾸로 솟는`, `때려죽인`, `싸잡아`), Lee.cord's `'개념' 조사` spacing, natural phrase repetition (do not over-polish with synonyms), bold direct stances, and an observation-based closing that returns to Paragraph 1.\n  - **Eliminate remaining AI tells**: zero 3-item noun enumerations (`A도 B도 C도`, `A와 B, C`), zero aphoristic/generalizing parentheticals (`(결국 ~하는 사람들이다)`), zero edge-softening hedges (`~에 가깝다`, `~일 뿐이다`, `점은 분명하다`, `동시에 ~도 함께`), zero 3-consecutive-short-sentence rhythm tricks, zero blueprint-neat 1-role-per-paragraph symmetry, zero rhetorical-question endings (`~아닐까?`), and 0 to 1 sentence-initial logical connectors.\n- **Mode 2**: Combine Lee Dong-jin's analytical spine with Lee.cord's exact blog voice and format (`*스포일러 포함`, metadata block, `<작품명>`, `'개념' 조사`, short noun-phrase subheadings, `평점 x / 5`).\n- **Mode 3**: Mark missing field details with explicit `[확인 필요]` or `[감독 코멘트 보완 필요]` slots.\n- **Mode 4**: Calibrate length strictly to source density (450 to 750 chars for single-photo briefs; 1,000 to 1,600 chars for carousel/card-news posts).\n- **Mode 5**: Follow `references/mode5-literature-core.md`, `references/mode5-lit-de-ai-fiction.md`, and the chosen `mode5-lit-style-*.md` + `mode5-lit-genre-*.md`. Enforce Korean dialogue-narration line breaks, replace all S1 AI fiction watermarks (`피식 웃었다`, `씁쓸한 미소를 지었다`, `눈빛이 흔들렸다`, `입꼬리가 올라갔다`, `서늘한 살기`, `순간, 정적이 흘렀다`) with concrete physical actions/objects, keep prose free of report-style summary phrases and markdown decorations, and output only Title + blank line + prose body.\n\n### Step 3: Run the Quality and Forensic Audit\n\nRun `python3 scripts/manuscript_audit.py --mode <1-5> <draft.txt>` when shell access is available, or verify manually. Fix all `FAIL` findings and forensic warnings before outputting.\n\n## Gotchas\n\n- Never use parentheses `(...)` for polished universal maxims; in Lee.cord's real writing, parentheses hold short dry asides or factual clarifications only.\n- Never list 3 nouns in a row (`A도 B도 C도` or `A와 B, C`); cap enumerations at 1 or 2 concrete items.\n- Do not soften sharp arguments with `~에 가깝다`, `~일 뿐이다`, `분명하다`, or `동시에 ~도 함께`.\n- Lee.cord NEVER uses polite endings (`~해요`, `~습니다`), emojis, exclamation marks (`!`), or casual internet slang in non-fiction reviews or columns (Modes 1-2).\n- In Mode 5 (Literature), NEVER mix non-fiction blog voice (`leecord-voice.md`) into fiction, NEVER attach narration directly on the same line after closing dialogue quotes (`\"...\" 미나가 말했다.`), and allow polite endings or exclamation marks ONLY inside character dialogue (`\"...\"` / `“...”`), not in standard narration unless matching a specific first-person narrative voice.\n",
  "references/de-ai-patterns.md": "# 한국어 탈(脫) AI 문체 패턴 사전 (Lee.cord · GPT 킬러 대응판)\n\n모든 모드의 최종 퇴고에서 적용하되, **통계적 AI 탐지기(GPT 킬러)가 반응하는 패턴**과 **Lee.cord의 고유 문체 개성**을 명확히 구분해 교정한다.\n\n## 1. 반드시 제거할 AI 슬롭 및 고확률 사설 연어 (전 모드 공통)\n\n- **AI 상투 서론**: `오늘날 현대 사회에서`, `급변하는 시대에`, `화제를 모으고 있는`, `디지털 전환의 물결 속에서`\n- **AI 상투 결론**: `결론적으로`, `요약하자면`, `시사하는 바가 크다`, `앞으로의 행보가 기대된다`, `귀추가 주목된다`\n- **GPT 킬러 고위험 사설 연어**: `근간을 흔드는`, `취지를 무색하게`, `신뢰의 훼손을 초래`, `갈등을 심화시키는`, `심각한 우려를 자아내`, `면밀히 살펴볼 필요가`, `새로운 지평을 열`, `중대한 기로에 서`\n- **부정 대구 남발**: `단순한 A가 아니라 B다` (`Not just A, but B`) 구조는 글 전체 0~1회로 제한한다.\n- **3단 나열 강박**: 형용사·명사를 매번 3개씩 묶는 습관(`빠르고, 정확하고, 효율적인`)을 버리고 정확한 1~2개만 고른다.\n- **문단 끝 강박적 요약**: 앞 문장에서 이미 드러난 내용을 \"즉, 이는 ~을 의미한다\", \"결국 ~이 핵심이다\"로 되풀이하지 않는다.\n- **AI식 비겁한 회피어**: `~할 수 있을 것으로 보인다`, `~일 가능성이 높다`, `어느 정도 타당성이 있다고 할 수 있다`.\n- **이중 피동**: `~되어지다`, `~보여지다`, `~만들어지다` -> `~되다`, `~보이다`, `~만들다`.\n\n## 2. Mode별 구분 적용 규칙\n\n- **Mode 1 (차병직 × Lee.cord 정치·시사 논평)**:\n  - 문단 길이를 비대칭으로 구성(최장/최단 문단 비율 2.5배 이상)하고, 문장 길이 표준편차를 크게 벌린다(초단문 + 장문 혼합).\n  - 문두 접속사(`그러나`, `하지만`, `한편`, `이처럼`, `결국`, `즉`, `또한`, `따라서`)는 글 전체 **3회 이하**, `물론`은 **1회 이하**로 제한한다.\n  - 영어 번역투(`~를 통해`, `~에 있어서`, `~로 기능하다`)와 사설형 한자어 연쇄를 고유어 동사·일상어로 치환한다.\n  - 쉼표 포함 문장 비율 **35% 이하**, 중간 소제목(`##`)·볼드(`**`)·글머리표(`-`)·줄표(`—`)·이모지·느낌표 금지.\n- **Mode 2 (이동진 × Lee.cord 영화 평론)**:\n  - `Lee.cord`의 고유 개성(`'냉소' 에`, `<작품명>`, 하이픈 삽입구, 괄호 부연, 짧은 명사구 소제목, `~셈이다 / ~에 불과하다 / ~기 그지 없다`, 장문 복문 + 짧은 명사 종결)은 적극 보존한다.\n  - 반면 존댓말, 이모지, 느낌표, 광고성 과장 찬사, 글머리표 본문 요약, 상투적 AI 서론/결론은 엄격히 차단한다.\n",
  "references/leecord-voice.md": "# Lee.cord 문체 프로필 (Voice Card — 실제 블로그 14편·69,000자 분석 기반)\n\nMode 1(차병직 문체 결합), Mode 2(이동진 파이아키아 논리·비유 결합), Mode 4(개인 에세이/리뷰형)에 공통 적용되는 사용자 고유 문체 기준이다.\n\n## 1. 화자와 어조\n\n- **한다체(`~다`) 전용**: 존댓말(`~해요`, `~습니다`), 이모지, 느낌표(`!`), 인터넷 구어체를 일절 쓰지 않는다.\n- **분석적 관찰자 태도**: 진지하고 논리적이되 딱딱한 논문체는 아니다. 단정(`~것이다`, `~때문이다`)과 유보(`~아닐까`, `~듯 하다`, `~로 보인다`)를 자연스럽게 섞는다.\n- **절제된 1인칭('나')**: '나'는 필요할 때만 등장시키며, 개인적 감상이나 평가에는 `\"지극히 개인적인 감상이긴 하나\"`, `\"적어도 나는 그렇게 생각했다\"` 같은 겸손한 단서를 붙인다.\n- **균형 감각 (양보 -> 전환)**: 한쪽을 비판하기 전에 `\"물론 ~이지만\"`으로 반대 측 사정이나 장점을 먼저 인정한 뒤 `\"그러나/하지만\"`으로 꺾어 들어간다(단, Mode 1에서는 탐지 회피를 위해 글 전체 1회 이하로 제한).\n- **구조적 시각과 시대 확장**: 개인의 선악이나 도덕적 결함으로 사건을 축소하지 않고, 그 현상을 낳은 **사회적·제도적·시대적 '구조'**로 시야를 넓힌다.\n\n## 2. 문장 리듬과 표기 습관\n\n- **장문 복문 + 짧은 단정/명사 종결**: 호흡이 긴 복문(평균 60~70자)을 기본으로 하되, 사이사이에 짧은 단정문이나 마침표로 끊은 명사구 문장 조각을 끼워 리듬을 만든다.\n  - 예: `\"단순하다는 것이다.\"` / `\"그야말로 광인 狂人 의 표상이다.\"` / `\"재기 넘치는 풍자와 은근히 묻어나는 상징들. 절묘한 연출 감각.\"`\n- **핵심 개념 작은따옴표 + 조사 앞 띄어쓰기**: 글의 핵심 개념을 작은따옴표로 감싸 반복하고, 따옴표·꺾쇠 뒤에 한 칸 띄우고 조사를 붙인다.\n  - 예: `'분노' 라기 보다는 '냉소' 에 가깝다`, `<빅 쇼트> 는`, `'혁명가들' 의`\n- **작품명 표기**: 영화·책 제목은 `< >`로 감싼다. 예: `<어쩔 수가 없다>`, `<자유론>`.\n- **괄호 부연과 하이픈 삽입구**:\n  - 괄호로 배우명, 용어 설명, 짧은 혼잣말을 덧붙인다. 예: `마크 바움 (스티브 카렐)`, `(참 후지모토스럽다)`\n  - 하이픈으로 문장 안에 삽입구를 넣는다. 예: `가족에 대한 사랑-으로 포장된 이기적 욕망-으로`\n- **한자·영문 병기 및 별표 각주**: 필요할 때 한자나 원어를 간결하게 병기(`역작 力作`, `기호 嗜好`, `묵시 默示`, `자유 liberty`)하고, 전문·정치 용어는 본문에 `*`를 달아 문단 아래 `*용어 : 설명`으로 간략히 풀어준다.\n\n## 3. 자주 쓰는 종결·접속·어휘\n\n- **종결**: `~수 있다`, `~는 것이다`, `~때문이다`, `~셈이다`, `~라는 이야기다`, `~에 불과하다`, `~기 그지 없다`, `~지 않을까`, `~듯 하다`, `~를 드러낸다`, `~를 요구한다`\n- **접속·지시**: `그러나`, `하지만`, `물론`, `한편`, `반면`, `이처럼`, `그렇다면`, `상술한`, `전술한`, `앞서 언급한`\n- **애용 어휘**: `편린`, `백미`, `일견`, `작금`, `견지`, `목도`, `도외시`, `조망`, `시사`, `통찰`, `성찰`, `고찰`, `당위성`, `개연성`, `서사`, `연출`, `장치`, `구조`, `부조리`, `아이러니`, `역설`, `반면교사`, `곱씹다`, `꼬집다`, `갈음하다`\n",
  "references/mode1-cha-byung-jik-leecord.md": "# Mode 1: 정치·시사 논평 — 차병직 × Lee.cord v5 (GPT 킬러 + Opus 5.5 포렌식 검증 반영판)\n\n이 지침은 **GPT 킬러 최저 판정**과 **Opus 5.5 AI 판별 포렌식 분석**을 교차 검증해, **\"사람 쪽으로 기운다\"는 판정을 이끌어낸 핵심 요인은 극대화하고, 마지막까지 남아 있던 6가지 미세 AI 지문은 완전히 제거**하도록 설계되었다.\n\n## 1. 검증된 '사람 지문' 6가지 (적극 유지·강화)\n\n1. **1문단 정보 밀집 (기사를 옆에 두고 적은 듯한 도입)**: 추상 서론 대신 단 1개의 실제 기사·사건의 시각, 나이, 가족 관계, 팻말/발언, 댓글창 반응을 1문단에 빽빽하게 몰아넣는다.\n2. **과감하고 단호한 주장**: AI처럼 양쪽을 조심스럽게 완충하거나 논쟁적 대목을 빼지 않고, 필자(사용자 시드)의 날 선 입장을 그대로 밀고 간다.\n3. **거칠고 체온 있는 어휘**: `피가 거꾸로 솟는`, `때려죽인`, `싸잡아`, `무슨 말을 들어도 싸다`, `화면을 닫지 못했다` 같은 직설적 한국어를 정제하지 않고 살린다.\n4. **자연스러운 구어적 반복 허용**: 한 문단 안에서 `~떠올려 봐도 그렇다` / `~만 봐도 그렇다`처럼 입에 붙은 표현이 자연스럽게 겹치는 것을 AI처럼 억지 동의어로 갈아 끼우지 않는다.\n5. **Lee.cord 고유 표기**: 핵심 개념 작은따옴표 + 조사 앞 띄어쓰기(`'감정적 동요' 가`, `'원죄' 다`)를 2~3회 유지한다.\n6. **관찰형 결말**: 경구(`분노는 쉽다…`)나 수사 의문문(`~아닐까?`) 대신 1문단의 현장(댓글창·기사 디테일)으로 돌아와 담담한 관찰 평서문으로 끝낸다.\n\n## 2. Opus 5.5가 잡아낸 잔존 AI 지문 6가지 (v5 전면 금지)\n\n### 금지 1. 은밀한 3단 나열 (Rule of Threes)\n- 금지 예: `피부색도 국적도 언어도`, `빈곤과 도시 치안, 느슨한 소년 사법 체계`, `가난과 배제, 무너진 가정과 교육의 사각지대`.\n- 규칙: 명사·형용사 나열은 **반드시 1~2개**로 끊는다(예: `피부색도 국적도 다르다`, `빈곤과 허술한 소년 사법 탓이다`).\n\n### 금지 2. 주장의 날을 무디게 하는 미세 완충어\n- 금지 예: `~에 가깝다`, `~일 뿐이다`, `~라는 점은 분명하다`, `동시에 ~도 함께`, `물론 ~ 하지만`.\n- 규칙: 완충어를 덜어내고 직설적으로 단정한다(`결과에 가깝다` -> `결과다`, `~라는 점은 분명하다. 동시에 ~도 함께 나와야 한다` -> `환경을 따져야 한다. 흑인 사회 안쪽에서도 자성이 나와야 한다`).\n\n### 금지 3. 괄호 속 '정리된 격언·일반론'\n- 금지 예: `(결국 가장 먼저 설득력을 얻는 쪽은 제 안의 아픈 곳을 스스로 짚어내는 사람들이다)`, `(그리고 그 맹목은 늘 선의의 명분을 쓰고 나타난다)`.\n- 규칙: 괄호는 Lee.cord 원문처럼 **짧은 사실 보충**(`(흔히 집시라 불리는 이들)`)이나 **건조한 혼잣말**(`(적어도 내 눈엔 그렇다)`)에만 쓰고, 20자 넘는 완성형 격언은 절대 넣지 않는다.\n\n### 금지 4. 사례마다 균일하게 배치하는 정밀 통계\n- 금지 예: 사례 1(71.5%, 82.7%, 81.1%) + 사례 2(62년간) + 사례 3(12만여 명, 6,500km)처럼 모든 사례에 연도·수치를 고르게 붙이는 패턴.\n- 규칙: 구체적 수치는 **1문단 핵심 사건에만 집중**하고, 뒤쪽 비교 스케치는 숫자를 빼고 짧게 스치듯 언급한다.\n\n### 금지 5. 짧은 문장 3개 연쇄 끊기 (인위적 리듬 조작)\n- 금지 예: `~수는 없다. 모순은 필연이다. ~불가능에 가깝다.`\n- 규칙: 25자 이하 짧은 문장을 3개 연속 붙이지 않는다. 리듬 전환은 접속사 없는 **1문장 단독 문단 1회**로 충분하다.\n\n### 금지 6. 설계도처럼 1문단-1역할로 딱 떨어지는 교과서 배분\n- 금지 예: `감정 인정 -> 반전 -> 구조적 원인 -> 양쪽 책임 -> 마무리`로 문단마다 기능이 완벽히 구획된 구조.\n- 규칙: 문단 역할을 칼같이 5등분하지 말고, **감정과 반박을 한 호흡에 섞거나**, **원인 분석 끝에 자성 요구를 별도 방어 문단 없이 바로 얹어** 사람 글 특유의 약간의 불균형과 여백을 남긴다.\n\n## 3. 형식 및 최종 검수\n\n- **순수 한다체(`~다`) 산문**: 중간 소제목(`##`), 볼드(`**`), 글머리표(`-`), 줄표(`—`), 존댓말, 이모지, 느낌표(`!`) 전면 금지.\n- **분량**: 1,000~1,450자 내외, 문두 접속사(`그러나/하지만/한편/결국/즉/또한/따라서`) 0~1회, 쉼표 포함 문장 30% 이하.\n- 출력 전 `python3 scripts/manuscript_audit.py --mode 1 <draft.txt>`로 v5 포렌식 항목(3단 나열, 미세 완충어, 괄호 속 격언, 짧은 문장 3연쇄, 수사 의문문 결말)을 모두 점검한다.\n",
- "references/mode2-film-criticism-leecord.md": "# Mode 2: 영화 평론 — 이동진(파이아키아) 논리·비유 × Lee.cord 문체 결합 지침\n\n**분석의 뼈대와 비유력**은 이동진의 파이아키아 유튜브 심층 리뷰 및 장문 영화평론에서 가져오고, **문장 호흡·말투·표기 습관·블로그 형식 템플릿·사회 구조적 확장**은 `references/leecord-voice.md`의 실제 `Lee.cord` 문체를 100% 적용한다.\n\n## 1. 이동진(파이아키아) 논리·비유 엔진 (뼈대)\n\n1. **구체적 장면·오브제·형식에서 출발 (Scene-First Hook)**\n   - 줄거리 요약으로 문을 열지 않는다. 오프닝 쇼트, 반복되는 소품·빛·색감, 카메라의 동선, 음향의 불협화음 같은 구체적 연출 요소를 핀셋처럼 집어 올려 질문으로 연결한다.\n2. **선명한 중심 대립 축 설정 (Structural Axis)**\n   - 작품을 관통하는 두 개의 대립 축(예: 이성과 감정, 상승과 하강, 분노와 냉소, 개인의 타협과 시대의 부조리)을 세워 글 전체의 중심 기둥으로 삼는다.\n3. **일상적·감각적 비유 1~2개 배치 (Signature Metaphor)**\n   - 추상적 연출 원리나 주제를 독자가 단번에 감각할 수 있는 일상 사물·물리적 비유(예: 물과 술, 가까울수록 커지는 감정과 멀어질수록 드러나는 구조)로 선명하게 치환한다.\n   - 단, 이동진 특유의 지나치게 현학적인 한자어(\"명징하게 직조된\")를 억지로 모방하지 말고, **비유의 명쾌함과 논리의 계단**만 가져온다.\n4. **3층위 확장 독해 (Layered Reading)**\n   - 1층(표면 서사·인물 관계) -> 2층(미장센·편집·음악 등 영화적 형식과 상징) -> 3층(감독의 전작·비교 작품 및 **현재 사회·시대 구조와의 접점**)으로 단계적으로 넓힌다.\n\n## 2. Lee.cord 블로그 형식 템플릿 & 문체 (피부)\n\n반드시 아래 Lee.cord 고유 서식을 따른다.\n\n```text\n*스포일러 포함\n\n[작품명]\n감독 : ...\n각본 : ...\n원작 : ... (있을 경우)\n방영/개봉일 : ...\n러닝타임 : ...분\n시청일 : YYYY.MM.DD (요일) (미제공 시 생략 또는 [시청일 입력])\n\n[한 줄 부제 — 글 전체의 시선을 압축한 명사구]\n\n[도입 문단: 시대 진단 또는 수사적 질문 + 이 영화를 보게 된 맥락/첫인상]\n\n[소제목 1 — 짧은 명사구, 필요 시 (1) ~ 형식]\n...\n\n[소제목 2 — 짧은 명사구]\n...\n\n[소제목 3~5 — 상징·연출·비판·시대 구조 확장]\n...\n\n[결론 문단: 작품의 가치 정리 + 추천 이유 + 수사적 질문 또는 짧은 단정문]\n\n평점\nx / 5\n```\n\n## 3. Lee.cord 결합 필수 규칙\n\n- **한다체(`~다`) 전용**: 존댓말, 이모지, 느낌표(`!`) 절대 금지.\n- **표기 습관**:\n  - 작품명 `<작품명>`, 핵심 개념 `'개념'` 반복 + 따옴표·꺾쇠 뒤 조사 앞 한 칸 띄우기(`'냉소' 에`, `<빅 쇼트> 는`).\n  - 배우명 괄호 병기(`마크 바움 (스티브 카렐)`), 괄호 속 짧은 혼잣말/단서, 하이픈 삽입구(`A-부연-B`).\n  - 전편이나 유사 작품과 비교해 근거를 댄다(장점과 한계를 모두 짚는 `물론 ~ 그러나/하지만` 양보·전환 필수).\n- **문장 리듬**: 평균 60~70자의 분석적 복문 사이에 `\"단순하다는 것이다.\"`, `\"절묘한 연출 감각.\"` 같은 짧은 단정문·명사 종결을 의도적으로 배치한다.\n- **분량**: 기본 **2,500~4,500자** (사용자가 장문 심층 평론을 요청하면 5,000자 이상 확장 가능).\n",
+ "references/mode2-film-criticism-leecord.md": "# Mode 2: 영화 평론 — 이동진(파이아키아) 논리·비유 × Lee.cord 문체 결합 지침\n\n**분석의 뼈대와 비유력**은 이동진의 파이아키아 유튜브 심층 리뷰 및 장문 영화평론에서 가져오고, **문장 호흡·말투·표기 습관·블로그 형식 템플릿·사회 구조적 확장**은 `references/leecord-voice.md`의 실제 `Lee.cord` 문체를 100% 적용한다.\n\n## 1. 이동진(파이아키아) 논리·비유 엔진 (뼈대)\n\n1. **구체적 장면·오브제·형식에서 출발 (Scene-First Hook)**\n   - 줄거리 요약으로 문을 열지 않는다. 오프닝 쇼트, 반복되는 소품·빛·색감, 카메라의 동선, 음향의 불협화음 같은 구체적 연출 요소를 핀셋처럼 집어 올려 질문으로 연결한다.\n2. **선명한 중심 대립 축 설정 (Structural Axis)**\n   - 작품을 관통하는 두 개의 대립 축(예: 이성과 감정, 상승과 하강, 분노와 냉소, 개인의 타협과 시대의 부조리)을 세워 글 전체의 중심 기둥으로 삼는다.\n3. **일상적·감각적 비유 1~2개 배치 (Signature Metaphor)**\n   - 추상적 연출 원리나 주제를 독자가 단번에 감각할 수 있는 일상 사물·물리적 비유(예: 물과 술, 가까울수록 커지는 감정과 멀어질수록 드러나는 구조)로 선명하게 치환한다.\n   - 단, 이동진 특유의 지나치게 현학적인 한자어(\"명징하게 직조된\")를 억지로 모방하지 말고, **비유의 명쾌함과 논리의 계단**만 가져온다.\n4. **3층위 확장 독해 (Layered Reading)**\n   - 1층(표면 서사·인물 관계) -> 2층(미장센·편집·음악 등 영화적 형식과 상징) -> 3층(감독의 전작·비교 작품 및 **현재 사회·시대 구조와의 접점**)으로 단계적으로 넓힌다.\n\n## 2. Lee.cord 블로그 형식 템플릿 & 문체 (피부)\n\n반드시 아래 Lee.cord 고유 서식을 따른다.\n\n```text\n*스포일러 포함\n\n[작품명]\n감독 : ...\n각본 : ...\n원작 : ... (있을 경우)\n방영/개봉일 : ...\n러닝타임 : ...분\n시청일 : YYYY.MM.DD (요일) (미제공 시 생략 또는 [시청일 입력])\n\n[한 줄 부제 — 글 전체의 시선을 압축한 명사구]\n\n[도입 문단: 시대 진단 또는 수사적 질문 + 이 영화를 보게 된 맥락/첫인상]\n\n[소제목 1 — 짧은 명사구, 필요 시 (1) ~ 형식]\n...\n\n[소제목 2 — 짧은 명사구]\n...\n\n[소제목 3~5 — 상징·연출·비판·시대 구조 확장]\n...\n\n[결론 문단: 작품의 가치 정리 + 추천 이유 + 수사적 질문 또는 짧은 단정문]\n\n평점\nx / 5\n```\n\n## 3. Lee.cord 결합 필수 규칙\n\n- **한다체(`~다`) 전용**: 존댓말, 이모지, 느낌표(`!`) 절대 금지.\n- **표기 습관**:\n  - 작품명 `<작품명>`, 핵심 개념 `'개념'` 반복 + 따옴표·꺾쇠 뒤 조사 앞 한 칸 띄우기(`'냉소' 에`, `<빅 쇼트> 는`).\n  - 배우명 괄호 병기(`마크 바움 (스티브 카렐)`), 괄호 속 짧은 혼잣말/단서, 하이픈 삽입구(`A-부연-B`).\n  - 전편이나 유사 작품과 비교해 근거를 댄다(장점과 한계를 모두 짚는 `물론 ~ 그러나/하지만` 양보·전환 필수).\n- **문장 리듬**: 평균 60~70자의 분석적 복문 사이에 `\"단순하다는 것이다.\"`, `\"절묘한 연출 감각.\"` 같은 짧은 단정문·명사 종결을 의도적으로 배치한다.\n- **분량**: 기본 **2,500~4,500자** (사용자가 장문 심층 평론을 요청하면 5,000자 이상 확장 가능).\n\n## 4. 자동 검색 영화 정보 활용 규칙\n\n웹사이트에서 사용자가 `작품명`과 `초안 · 메모`만 입력하면 `[자동 검색된 영화 정보]` 블록이 함께 전달된다.\n\n- **메타데이터 자동 채움**: 검색된 `감독`, `각본`, `원작`, `개봉/방영일`, `러닝타임`, `출연진`을 2절 블로그 형식의 상단 메타 블록과 본문 배우 병기(`배역 (배우명)`)에 그대로 반영한다.\n- **원작 없는 오리지널 작품**: `원작` 정보가 검색되지 않았고 사용자 메모에도 언급이 없으면 `원작 : ...` 줄은 생략한다.\n- **미확인 사실 처리**: 자동 검색과 웹 검색에서도 확인되지 않은 메타데이터(예: 각본가, 러닝타임)만 `[확인 필요]`로 남기고 절대 지어내지 않는다. `시청일`이 사용자 메모에 없으면 오늘 날짜 또는 생략 처리한다.\n- **스포일러 · 평점**: 사용자 초안/메모에 별도 지시가 없으면 기본 `*스포일러 포함`으로 작성하고, 글의 논지에 어울리는 `평점 x / 5`를 마지막에 제안한다.\n\n",
  "references/mode3-youth-football-news.md": "# Mode 3: 유·청소년 축구팀 레퍼런스 기반 기사 원고 자동작성 지침\n\n한국 유소년·청소년 축구 전문 기사(KFA 대한축구협회 뉴스, 지역 체육 보도, 유스 구단 공식 웹진)의 문법과 현장감을 살려, 팩트 기반의 깔끔한 스포츠 기사 원고를 작성한다.\n\n## 1단계: 사전 레퍼런스 및 팩트 수집 (필수)\n\n기사를 쓰기 전, 사용 가능한 웹 검색 도구로 다음 항목을 확인한다.\n- **팀 및 연령대 공식 명칭**: 예) `FC대구 U-12`, `FC대구 U-15`, `FC대구 U-18` 등\n- **대회명·리그명·일시·장소**: 권역 주말리그, 전국 유소년 축구대회, 추계/춘계 연맹전 등 정확한 공식 명칭\n- **핵심 팩트**: 스코어, 상대 팀, 진학 학교/프로 산하 유스 명칭, 감독·코치 실명, 최근 전적\n\n**절대 원칙 (가짜 팩트 금지)**: 검색이나 사용자 입력에서 확인되지 않은 경기 스코어, 진학처, 득점 시간, 감독 직접 인용문은 절대로 지어내지 않는다. 비어 있는 현장 정보는 `[확인 필요: 결승전 스코어]`, `[감독 코멘트 보완 필요]`처럼 명확히 표기해 사용자가 10초 만에 채워 출고할 수 있게 한다.\n\n## 2단계: 주제 유형별 4대 기사 템플릿\n\n### 유형 A. 선수 진학·스카우트 보도 (예: FC대구, 선수 진학)\n- **헤드라인**: `[팀명] 유망주 배출 잇따라... [진학처/연령대] 대거 진학 쾌거` (과장 없이 사실 중심)\n- **리드(1문단)**: 육하원칙으로 진학 규모·대상·의미를 한 문장~두 문장으로 압축.\n- **본문 전개**:\n  1. 주요 진학 현황 및 배출 배경(기본기·포지션별 육성 시스템)\n  2. 구단 훈련 철학이 실제 진학 경쟁력으로 이어진 과정\n  3. 지도자/학부모 시선 및 향후 선수단 육성 계획 (`[지도자 코멘트 슬롯]`)\n\n### 유형 B. 대회 우승·입상 보도 (예: FC대구, 대회 우승)\n- **헤드라인**: `[팀명], [대회명] 정상 등극... 흔들림 없는 조직력으로 우승컵`\n- **리드(1문단)**: 언제, 어디서 열린 어떤 대회에서, 어떤 결과로 우승했는지 즉시 제시.\n- **본문 전개**:\n  1. 토너먼트/결승 흐름 및 결정적 승부처(수비 집중력, 전환 속도, 세트피스 등 축구 전술 맥락 반영)\n  2. 대회 MVP·주요 활약 선수 및 팀 전체의 헌신 강조(유소년 기사는 특정 개인 과열보다 팀 성장 서사 중시)\n  3. 우승의 의미와 다음 대회 목표\n\n### 유형 C. 새 시즌 전망·기대감 기획 (예: FC대구, 2027년에 대한 기대감)\n- **헤드라인**: `더 단단해진 [팀명], 2027시즌이 기대되는 이유`\n- **리드(1문단)**: 지난 시즌 성과를 발판 삼아 새 시즌을 맞이하는 팀의 현재 위치와 핵심 키워드 제시.\n- **본문 전개**:\n  1. 지난 시즌 성과와 성장 지표(조직력, 연령별 연계, 경기 운영 능력)\n  2. 동계훈련·새 시즌 핵심 과제 및 주목할 변화 포인트 2~3가지\n  3. 2027시즌을 향한 팀의 목표와 지역 축구계의 시선\n\n### 유형 D. 감독·지도자 기획 인터뷰/준비 과정 (예: FC대구, 홍길동 감독의 준비란)\n- **헤드라인**: `\"결과보다 과정이 선수를 키운다\" [팀명] 홍길동 감독이 그리는 새 시즌`\n- **리드(1문단)**: 훈련장 풍경이나 감독의 핵심 지도 철학을 보여주는 짧은 장면으로 시작.\n- **본문 전개**:\n  1. 감독이 강조하는 유·청소년 육성 원칙(기본기, 판단력, 인성·학업 병행 등)\n  2. 새 시즌·대회를 앞둔 구체적 준비 과정(전술 훈련, 포지션 이해도, 체력 관리)\n  3. 감독의 다짐과 선수들에게 전하는 메시지 (`[직접 인용문 슬롯]`)\n\n## 3단계: 스포츠 기사 문체 및 분량 규칙\n\n- **문체**: 간결한 보도 문어체(`~했다`, `~이다`, `~밝혔다`). 한 문장은 가급적 50~70자 이내로 끊어 현장감과 속도를 살린다.\n- **유소년 보호 원칙**: 청소년 선수를 과도하게 상업화하거나 다른 팀을 비하하는 자극적 표현을 피하고, 성장·기본기·팀워크의 가치를 중심에 둔다.\n- **분량**: 일반 보도기사 **800~1,200자**, 기획·인터뷰 기사 **1,300~1,800자**.\n- **출고 패키지**: 본문과 함께 ① 추천 헤드라인 3안, ② 부제(서브헤드) 1안, ③ 기사 요약 리드박스(3줄)를 함께 제공한다.\n",
  "references/mode4-instagram-to-draft.md": "# Mode 4: 인스타그램 링크 기반 이미지·텍스트 인식 원고 자동작성 지침\n\n사용자가 인스타그램 게시물 URL(`instagram.com/p/...`, `instagram.com/reel/...`)을 제공하면, 게시물 속 사진의 시각적 맥락과 이미지 안의 텍스트(카드뉴스, 포스터, 안내문, 스코어보드 등), 캡션을 종합해 매체에 맞는 원고로 변환한다.\n\n## 1단계: 플랫폼별 콘텐츠 수집 전략\n\n인스타그램은 로그인 장벽(Login Wall)이 강하므로, 실행 환경에 따라 다음 순서로 수집한다.\n\n1. **CLI / 에이전트 환경 (Codex, Claude Code 등 셸 실행 가능 시)**:\n   - 먼저 번들 스크립트를 실행해 공개 메타데이터(캡션, 대표 이미지 URL)를 추출한다.\n     ```bash\n     python3 scripts/fetch_instagram.py \"https://www.instagram.com/p/SHORTCODE/\"\n     ```\n   - 브라우저 도구(Playwright, Chrome 확장, Browser MCP)가 연결되어 있다면 해당 페이지를 직접 열어 캐러셀(여러 장) 이미지 전체를 확인한다.\n2. **웹 채팅 / 크롬 확장 환경 (Claude.ai, ChatGPT 웹, 크롬 플러그인)**:\n   - 브라우저 탭 읽기 권한이 있는 크롬 확장이라면 현재 열려 있는 인스타그램 게시물 화면의 이미지와 본문을 직접 읽는다.\n   - URL 직접 접근이 차단되거나 로그인 화면만 반환될 경우, **절대 내용을 추측해 쓰지 말고** 사용자에게 \"인스타그램 로그인 제한으로 이미지에 직접 접근할 수 없어, 게시물 스크린샷(여러 장이면 모두)과 본문 캡션을 붙여넣어 주시면 즉시 원고로 작성하겠습니다\"라고 짧게 안내한다.\n\n## 2단계: 시각·텍스트 통합 분석 체크리스트\n\n이미지와 캡션을 확보한 뒤 원고 집필 전 아래 4가지를 내부적으로 정리한다.\n\n- **이미지 내 텍스트(OCR)**: 날짜, 장소, 대회명, 팀명, 행사 제목, 표어, 명단, 스코어 등 사진 속에 적힌 모든 글자를 누락 없이 판독한다.\n- **시각적 맥락(Scene)**: 인물 표정, 유니폼·배경, 경기장/행사장 분위기, 트로피/현수막 등 글에는 없지만 사진이 말해주는 현장 디테일을 포착한다.\n- **캡션 및 해시태그 맥락**: 작성자의 의도(축하, 공지, 회고, 홍보, 일상 기록)와 핵심 키워드를 파악한다.\n- **사실 대조**: 사진 속 텍스트와 캡션의 날짜·숫자가 다르면 사용자에게 확인을 요청한다.\n\n## 3단계: 원고 분량 및 형식 자동 캘리브레이션\n\n원본 게시물의 정보 밀도에 따라 분량을 자동으로 조절한다(내용이 적은 사진에 억지로 분량을 부풀리지 않는다).\n\n- **단일 사진 + 짧은 캡션 (일상·현장 스냅·단신 공지)**:\n  - **분량**: 450~750자 (짧은 블로그 소식지 또는 홈페이지 뉴스 단신)\n  - **구성**: 현장감 있는 도입 -> 핵심 사실 정리 -> 담백한 마무리 1문단\n- **다중 이미지(캐러셀) / 카드뉴스 / 행사·경기 결과 보고**:\n  - **분량**: 1,000~1,600자 (블로그 포스팅 또는 웹사이트 아티클)\n  - **구성**: 제목 2안 + 핵심 요약 리드 + 사진 흐름에 맞춘 2~3개 소단락 + 행사/결과 요약 박스\n- **문체 선택**:\n  - 사용자가 별도 문체를 지정하지 않으면: 축구팀/단체 소식은 **Mode 3(보도·웹진체)**, 개인 기록·리뷰는 **`references/leecord-voice.md`(Lee.cord 한다체)**를 자동 적용한다.\n  - 마무리 단계에서 `references/de-ai-patterns.md` 규칙으로 번역투와 과장된 홍보 문구를 제거한다.\n",
  "references/mode5-lit-de-ai-fiction.md": "# Mode 5: 한국어 소설 특화 탈(脫)AI 포렌식 사전\n\n한국 웹소설·독자 커뮤니티(문피아·노벨피아 등)에서 0.1초 만에 AI 글로 지목되는 상투 표현과 `im-not-ai` 한국어 AI 티 실증 연구, 그리고 `AI킬러(KatFish 기반 문체·n-gram 판별기)`의 통계 지표를 소설 문맥에 맞게 정리한 교정 사전이다.\n\n## 1. S1 결정적 AI 소설 워터마크 (전 스타일·전 소재 0회 원칙)\n\n아래 표현은 한두 번만 등장해도 독자와 탐지기가 즉시 AI 생성을 의심하는 대표 상용구다. 쓰지 말고 **구체적 신체 반응·사물·행동**으로 바꿔 쓴다.\n\n### 1-1. 감정·표정 때우기 상용구 -> 행동 중심 치환표\n| AI 상용구 (금지) | 왜 AI 티가 나는가 | 사람 작가식 행동·물성 대체 |\n| --- | --- | --- |\n| `피식 웃었다` | 여유·비웃음·허탈을 전부 한 단어로 퉁침 | `턱을 비스듬히 들며 코방귀를 뀌었다. 입술 끝만 삐딱하게 비틀렸다.` |\n| `씁쓸한 미소를 지었다` | 패배·체념 상황에 기계적으로 삽입되는 번역투 | `마른 입술을 깨물며 시선을 장판으로 내렸다. 헛기침이 새어 나왔다.` |\n| `입꼬리가 (미세하게) 올라갔다` | 악역·책사·주인공 모두 똑같이 짓는 표정 | `볼 안쪽 살을 씹던 이빨이 멈췄다.` / `코밑 인중이 잠깐 씰룩였다.` |\n| `눈빛이 흔들렸다 / 차갑게 식었다` | 시선 묘사 대신 추상 형용사 재탕 | `촛점 풀린 눈이 찻잔 테두리만 맴돌았다.` / `눈꺼풀이 반쯤 내려앉았다.` |\n| `서늘한 살기를 뿜어냈다` | 보이지 않는 기운을 해설로 때움 | `칼자루를 쥔 손가락 마디가 허옇게 질렸다. 숨이 낮게 가라앉았다.` |\n| `믿을 수 없다는 듯 눈을 크게 떴다` | 놀람의 강도와 무관한 애니메이션식 반응 | `턱이 덜컥 내려앉았다. 마른 목구멍에서 침 삼키는 소리도 안 났다.` |\n| `가느다란 한숨을 내쉬었다` | 감정을 공기로 날려 보내는 습관 | `어깨가 툭 꺼졌다. 코끝으로 뜨거운 숨이 빠졌다.` |\n| `심장이 쿵/격렬하게 뛰었다` | 긴장을 1차원 신체 명명으로 처리 | `관자놀이 옆 혈관이 귓불 바로 앞에서 펄떡였다.` |\n| `전율이 등줄기를 타고 흘렀다` | 공포·감동 양쪽에 남발되는 클리셰 | `목덜미 솜털이 쭈뼛 섰다. 속옷 안쪽이 식은땀으로 들러붙었다.` |\n| `순간, 정적이 흘렀다 / 차가운 공기가 감돌았다` | 장면 전환·침묵을 클리셰 한 줄로 뭉갬 | `형광등 안정기 윙윙거리는 소리만 남았다.` / `수저 내려놓는 소리가 유난히 컸다.` |\n| `오존 냄새 / 시간이 멈춘 듯` | SF·판타지·액션에서 과다 출현하는 번역투 | `타버린 피복 냄새가 코끝을 찔렀다.` / `떨어지던 물방울 하나가 미간에 닿을 때까지 아무도 움직이지 않았다.` |\n\n### 1-2. 보고서식·해설 도피 구문 (지문 내 0회 원칙)\nAI는 장면을 끝까지 밀어붙여 보여주는 대신, 논문·보고서식 요약 문장으로 도망친다.\n- 금지: `중요한 것은 ~다는 점이었다`, `문제는 ~다는 데 있었다`, `핵심은 ~였다`\n- 금지: `상황은 걷잡을 수 없이 흘러갔다`, `아무런 영향도 주지 못했다`, `그것은 단순한 A가 아니었다`\n- 금지: `~하지 않을 수 없었다`, `~할 수밖에 없었다` (한 편에 최대 0~1회, 반복 엄금)\n- 교정: `중요한 것은 그가 늦었다는 점이었다.` -> `벽시계 분침이 이미 아홉 시를 넘기고 있었다.`\n\n### 1-3. LLM 메타 대화 및 예고편식 결말 (0회 원칙)\n- 금지 결말: `그것이 모든 것의 시작이었다.`, `그는 아직 알지 못했다.`, `이야기는 이제 막 시작되었을 뿐이다.`, `앞으로 어떤 일이 벌어질지 아무도 몰랐다.`\n- 금지 대화: 상식 설명(`\"우리 마탑은 5대 원칙에 따라...\"`), AI 챗봇식 어조(`\"~이 되었습니다. 다음 이야기가 기대되는군요.\"`), 대명사·직함 남발 대신 실제 인물 간에 오가는 말줄임·핀잔·비속어·생략을 쓴다.\n\n## 2. S2 구문·리듬·통계 지표 교정 (AI킬러 대응)\n\n`assets/aikiller.js` 와 한국어 코퍼스 연구에서 AI 글이 걸리는 핵심 통계 신호는 **지나친 문장 길이 균일성, 연결어미 뒤 기계적 쉼표, 벽돌 문단, 어미 반복, 인위적 단문 연쇄**다.\n\n1. **연결어미 뒤 기계적 쉼표 제거**:\n   - AI 특유의 `-고, `, `-며, `, `-지만, `, `-는데, `, `-면서, ` 뒤 기계적 쉼표 삽입을 금지한다.\n   - 지문 문장 중 쉼표가 든 문장 비율을 **45% 이하**(고전소설은 55% 이하)로 유지한다.\n2. **이중 피동·영어 번역투·한자어 명사화 축소**:\n   - `~되어졌다`, `~보여졌다`, `~만들어졌다` -> `~되었다`, `~보였다`, `~만들었다`.\n   - `~에 의해`, `~를 통해`, `~에 있어서` -> 능동 주체와 고유어 동사로 바꾼다.\n   - `-적인`, `-성`, `-화` 접미사(`안정적인`, `불안정성`, `현실화`)를 구체 형용사·동사로 푼다.\n3. **에세이형 성찰 부사 클러스터 차단**:\n   - `어쩌면`, `비로소`, `천천히`, `조용히`, `문득`, `살며시`, `마치 ~처럼`이 지문 1,000자당 3회 이상 겹치지 않게 한다.\n4. **지문 문두 접속사 억제**:\n   - `그러나`, `하지만`, `한편`, `결국`, `즉`, `따라서`, `또한`, `그럼에도 불구하고`를 문장 맨 앞에 쓰지 말고 앞뒤 사건의 배치만으로 인과를 드러낸다(글 전체 0~2회 이내).\n5. **문장 길이 표준편차(Burstiness) 확보 & 기계적 리듬 금지**:\n   - 모든 문장이 35~55자로 균일하게 떨어지지 않게 긴 호흡(70~110자)과 짧은 호흡(12~25자)을 장면 압력에 맞춰 섞는다.\n   - 단, `25자 이하 짧은 문장 3개 연속` 패턴을 버릇처럼 남발하지 않는다(급박한 액션이나 하드보일드 타격 구간 외 평서 지문에서 금지).\n   - 같은 종결어미(`~했다. ~했다. ~했다.`, `~이었다. ~이었다. ~이었다.`)가 3문장 이상 연속되지 않게 동작·감각·체언·보조용언 종결을 자연스럽게 교차한다.\n6. **벽돌 문단 해체 및 비대칭 유지**:\n   - 4~5문장이 매번 똑같은 두께로 쌓인 'AI 벽돌 문단'을 피한다.\n   - 웹소설·라이트노벨은 1~3줄 중심, 순문학·장편서사는 1문장짜리 짧은 단락과 5~7문장짜리 관찰 단락을 비대칭으로 섞는다.\n7. **표백되지 않은 인간적 거칠기 보존**:\n   - AI는 모든 인물을 예의 바르고 논리정연하게 교정해 버린다. 인물의 속물적 계산, 사소한 편견, 엉뚱한 기억, 거친 구어(대사·1인칭 독백)를 깎아내지 말고 그대로 살린다.\n",
@@ -328,7 +437,7 @@ window.SKILL = {
  "references/mode5-lit-style-hardboiled.md": "# 작문 스타일 카드 4: 하드보일드 · 느와르\n\n## 1. 수집 레퍼런스 계보\n- **대실 해밋 · 레이먼드 챈들러 계보**: 도덕적 설교나 감상적 연민을 걷어내고 폭력·배신·부패를 정면에서 응시하는 비정(非情)한 문체. 특히 챈들러의 날카롭고 냉소적인 은유와 관찰자 시선.\n- **어니스트 헤밍웨이(빙산 이론) · 김영하 · 김언수(『설계자들』) 계보**: 수면 아래에 8분의 7의 감정을 가라앉히고, 겉으로 드러난 건조한 동작과 사물·대사만으로 비극을 전하는 절제.\n\n## 2. 문장 · 호흡 · 문단 설계\n- **건조한 단문과 중문의 교차**: 평균 20~48자 내외의 단단한 문장을 주축으로 하되, 상황이 꼬이거나 거리의 밤 풍경을 훑을 때는 60~80자 문장을 섞어 리듬이 기계적 staccato로 굳지 않게 한다.\n- **감정 형용사·부사 80% 삭제**: `비참했다`, `처절했다`, `분노에 차서`, `슬프게도` 같은 감정 해석 단어를 지문에서 지운다.\n- **지문 내 느낌표(`!`) 금지**: 총성이 울려도, 누군가 쓰러져도 마침표로 끝낸다.\n\n## 3. 어휘 · 비유 · 시점 · 대화 전략\n- **시점**: 1인칭 냉소적 관찰자/당사자 또는 3인칭 하드보일드 제한 시점.\n- **비유의 질감**: 화려한 서정 비유 대신 **값싼 현실과 고장 난 도시 사물**에서 비유를 끌어온다.\n  - 예: `비서 목에 걸린 진주 목걸이보다 형광등에 붙은 날파리 시체가 더 많아 보였다.`\n- **대화**: 직설, 회피, 협상, 빈정거림. 인물이 자기 사연을 길게 고백하지 않는다. 질문에는 다른 질문이나 담뱃재 터는 동작으로 답한다.\n- **도덕적 중립**: 주인공 자신도 깨끗한 영웅이 아니다. 돈, 생존, 사소한 오기, 낡은 원칙 때문에 움직인다.\n\n## 4. 이 스타일만의 독자적 개성 각인 규칙\n1. **'중2병 폼 잡기' 절대 금지**: 하드보일드에서 가장 촌스러운 오류는 바바리 코트·싱글몰트 위스키·거창한 독백으로 멋 부리는 것이다. 진짜 하드보일드는 **플라스틱 컵에 담긴 미지근한 커피, 밀린 관리비 고지서, 반쯤 찢어진 영수증, 손목에 남은 수갑 자국**처럼 눅눅한 현실 디테일에서 나온다.\n2. **폭력의 물리적 건조함**: 주먹이나 칼이 오갈 때 과장된 효과음이나 `서늘한 살기` 대신 관절이 꺾이는 소리, 입안에 도는 짠 쇠맛, 바닥에 번진 구정물만 적는다.\n3. **한 박자 식힌 결말**: 정의가 구현되거나 악이 통쾌하게 박살 나기보다, 사건이 끝난 뒤에도 바뀌지 않은 세상의 찌든 풍경을 툭 던지고 끝낸다.\n\n## 5. 이 스타일에서 특히 경계할 AI 티\n- 번역투 첩보물·느와르 클리셰(`어둠이 도시를 삼켰다`, `차갑고 냉혹한 현실 속에서`, `고독한 늑대처럼`).\n- `입꼬리가 올라갔다`, `피식 웃었다`, `차가운 눈빛으로 응시했다`, `오존 냄새`.\n- 모든 문장이 15자 이하로 뚝뚝 끊기는 3연타 호흡 조작.\n\n## 6. 문체 교정 대조 예시 (Before → After)\n- **Before (AI 느와르 클리셰)**: `차가운 빗줄기가 네온사인 불빛 아래 떨어지고 있었다. 강 형사는 씁쓸한 미소를 지으며 담배를 꺼내 물었다. 어둠으로 물든 이 도시에선 누구도 믿을 수 없었다. 중요한 것은 범인이 아직 거리를 활보하고 있다는 점이었다.`\n- **After (탈AI 하드보일드)**: `파출소 뒤편 골목은 사흘째 하수구 냄새가 빠지지 않았다. 강은 젖은 주머니에서 구겨진 디스 갑을 꺼냈지만, 남은 두 개피는 이미 반쯤 부러져 있었다. 전봇대 밑 봉고차 와이퍼가 꺼진 채 비를 맞고 서 있었다. 번호판 끝자리 4가 진흙에 반쯤 가려져 있었다.`\n",
  "references/mode5-lit-style-lightnovel.md": "# 작문 스타일 카드 2: 라이트노벨 · 웹소설\n\n## 1. 수집 레퍼런스 계보\n- **한·일 라이트노벨 작법**: 1인칭 화자의 생생한 내면 태클(자조·투덜거림·과잉 해석)과 인물 간 핑퐁처럼 튀는 대사 티키타카.\n- **모바일 웹소설 Z자 스캔(Z-Scan) 작법**: 스마트폰 세로 화면에서 독자의 시선이 막히지 않도록 문단을 1~3줄 이하로 끊고, 주어와 서술어 사이 수식어를 걷어낸 단문 다이어트와 여백 연출.\n\n## 2. 문장 · 호흡 · 문단 설계\n- **문단 길이 통제**: 한 문단은 **1~3줄 이내**로 끊는다(250자 이상 빽빽한 벽돌 문단 절대 금지).\n- **대화 비중 45~65%**: 대사 줄과 지문 줄이 경쾌하게 교차하며, 긴박하거나 정적이 찌르는 순간에는 한 문장만 독립 줄로 빼서 여백의 박자를 만든다.\n  - 예: `검을 쥐었다.` (줄바꿈) `그리고 그대로 내려쳤다.`\n- **단문-중문 핑퐁**: 액션·말싸움에서는 10~25자 내외 짧은 문장을 쓰되, 전투 끝 정산·상황 정리 구간에는 40~65자 중문으로 한 호흡 쉬어 간다. 단, 평서 지문에서 기계적 3연타는 피한다.\n\n## 3. 어휘 · 비유 · 시점 · 대화 전략\n- **시점**: `1인칭 주인공` 또는 `3인칭 초밀착(주인공 1인칭에 가까운 자유간접화법)`을 기본으로 한다.\n- **속마음의 날것감**: 인물은 성인군자가 아니다. 귀찮음, 돈 계산, 얄미운 상대에 대한 속된 핀잔, 엉뚱한 자기합리화가 지문이나 작은따옴표 속마음(`'저 인간 또 시작이네.'`)으로 튀어나와야 사람 글이 된다.\n- **능동형 동사 우선**: `~한 상태였다`, `~되어졌다` 대신 누가 무엇을 집고, 비틀고, 내던졌는지 능동 동사로 곧장 찌른다.\n- **자연스러운 말끊김**: 말줄임표, 대답 회피, 딴청, 반말과 존댓말의 미묘한 선 넘기를 활용해 인물 관계를 대사로 바로 드러낸다.\n\n## 4. 이 스타일만의 독자적 개성 각인 규칙\n1. **지문 속 캐릭터 보이스 일치**: 겉으로는 무뚝뚝한 주인공이라면 지문에도 군더더기가 없어야 하고, 눈치 빠른 소시민이라면 지문이 끊임없이 주변 사람의 신발 가격이나 기분 상태를 계산해야 한다.\n2. **장면 끝 훅(절단신공)**: 회차나 장면의 끝은 요약·감상 대신 다음 행동 직전, 의외의 인물 등장, 조건이 뒤집히는 대사 한 줄로 끊는다.\n3. **한국식 대사-지문 줄바꿈 엄수**: 대사 뒤에 지문을 붙이지 말고 줄을 바꿔 행동과 대사를 교차한다.\n\n## 5. 이 스타일에서 특히 경계할 AI 티\n- AI 웹소설 5대 금기어: `피식 웃었다`, `씁쓸한 미소를 지었다`, `서늘한 살기를 뿜어냈다`, `눈을 크게 떴다`, `상황은 걷잡을 수 없이`.\n- 일본 라노벨 직역투: `그것은 마치 ~인 듯한 느낌이었다`, `~라고나 할까`, `어째서인지는 모르겠지만`, `그렇기에 ~인 것이다`.\n- 4~5문장이 한 덩어리로 뭉친 벽돌 문단과 연결어미 뒤 쉼표(`-고, `, `-며, `).\n\n## 6. 문체 교정 대조 예시 (Before → After)\n- **Before (AI 웹소설 티)**: `카일은 상대의 도발을 듣고 피식 웃었다. 하지만 그의 도발은 카일에게 아무런 영향도 주지 못했다. 중요한 것은 이 던전에서 무사히 살아남는 것이라는 점이었다. 카일은 침착하게 다음 동작을 준비하기로 했다.`\n- **After (탈AI 라이트노벨·웹소설)**: `상대가 턱짓으로 내 검을 가리켰다. 똥폼 잡는 폼이 딱 오늘 일당도 못 건질 얼굴이다.`\n  `\"그 낡아빠진 쇠꼬챙이로 누구 코에 붙이려고?\"`\n  `나는 대답 대신 장갑 끈을 꽉 조였다. 이 바닥에서 입 터는 놈치고 칼 오래 쥔 놈 못 봤다.`\n  `'일단 왼쪽 무릎부터 꺾자.'`\n",
  "references/mode5-lit-style-pure.md": "# 작문 스타일 카드 1: 순문학 (현대·순수문학)\n\n## 1. 수집 레퍼런스 계보\n- **김훈 계열**: 주어와 서술어를 곧장 맞물려 관념어와 형용사를 깎아내고, 쇠·흙·피·노동 같은 물질 감각을 단단하게 세우는 산문.\n- **한강 계열**: 신체 감각, 빛과 온도의 미세한 차이, 말과 말 사이의 빈 여백, 상처가 남은 뒤의 고요한 서정.\n- **김애란 · 편혜영 · 황정은 계열**: 생활 사물의 목록으로 인물의 처지를 보여 주는 방식(김애란), 건조한 문장으로 일상의 미세한 불안을 조이는 감각(편혜영), 적은 서사 속에 질척한 삶의 질감을 남기는 어조(황정은·최진영).\n\n## 2. 문장 · 호흡 · 문단 설계\n- **문장 호흡**: 긴 관찰 문장(55~95자)과 툭 끊어지는 짧은 평서문(12~25자)을 7:3 비율로 교차한다. 문장 길이 표준편차 20자 이상을 목표로 한다.\n- **문단 배치**: 비대칭을 원칙으로 한다. 4~6문장짜리 치밀한 관찰 문단 뒤에 한 문장짜리 독립 문단(여백)을 놓아 독자가 숨을 고르게 한다.\n- **시제**: 과거형(`~했다`)을 기본으로 하되, 내밀한 현재감을 살릴 때는 현재형(`~한다`)을 처음부터 끝까지 통일한다.\n- **지문 내 느낌표(`!`) 금지**: 고함이나 놀람조차 마침표로 눌러서 온도를 낮춘다.\n\n## 3. 어휘 · 비유 · 시점 · 대화 전략\n- **감정 명명 금지**: `슬펐다`, `불안했다`, `외로웠다`, `분노했다` 같은 감정 명사·형용사를 지문에 쓰지 않는다. 대신 식은 밥알, 잘 안 닫히는 냉장고 문, 손톱 거스러미를 뜯는 손가락으로 감정을 드러낸다.\n- **생활 사물과 신체 감각**: 고유어 동사(`짓무르다`, `뻐개지다`, `들척지근하다`, `스미다`, `우그러지다`)와 구체적 생활 어휘(세탁조, 방충망 틈새, 미지근한 수돗물, 다 닳은 슬리퍼)를 촘촘히 박는다.\n- **시점**: 1인칭 내밀한 고백 또는 3인칭 제한 밀착을 쓴다. 시점 인물이 모르는 타인의 속내는 끝내 단정하지 않는다.\n- **대화**: 설명을 위한 대사를 빼고, 말끝을 흐리거나 전혀 엉뚱한 생활 이야기로 핵심을 비껴가는 '어긋난 대화'를 구사한다.\n\n## 4. 이 스타일만의 독자적 개성 각인 규칙\n1. **비유의 낯설고 정확한 닻**: 흔한 시적 상투어(`가슴이 미어지듯`, `물거품처럼`) 대신 인물 직업·생활 반경에서 온 구체적 비유만 쓴다.\n2. **해결·교훈 강박 버리기**: 마지막 문단에서 인물이 깨달음을 얻거나 화해하지 않는다. 계절의 바뀜, 손에 남은 물기, 창밖의 소음 같은 **작은 사물·행동 이미지 하나**로 조용히 닫는다.\n3. **'적은 서사'의 힘**: 사건을 세 개씩 우겨넣지 말고, 단 하나의 작은 사건(이사, 고장 난 보일러, 낡은 안경, 며칠 묵은 편지) 주위를 집요하게 맴돈다.\n\n## 5. 이 스타일에서 특히 경계할 AI 티\n- 보라빛 과잉 서정(`별빛이 부서지며`, `시간의 강물 위로`, `영혼의 깊은 곳에서`).\n- 에세이식 성찰 결산(`어쩌면 우리 모두는`, `비로소 삶이란 무엇인지`, `그제야 깨달았다`).\n- 인위적인 대구법(`단순한 A가 아니라 B`, `~할 수는 있어도 ~할 수는 없었다`).\n\n## 6. 문체 교정 대조 예시 (Before → After)\n- **Before (AI 순문학 흉내)**: `그녀는 텅 빈 방 안에서 지독한 외로움을 느꼈다. 어쩌면 그와의 시간은 단순한 사랑이 아니라 자기 자신을 찾아가는 여정이었는지도 모른다. 차가운 밤공기가 창틈으로 스며들며 그녀의 마음을 더욱 시리게 만들었다.`\n- **After (탈AI 순문학)**: `장판을 닦던 걸레가 모서리에서 뻑뻑하게 걸렸다. 방바닥에 남은 보일러 자국 위로 먼지가 얇게 앉아 있었다. 현관 쪽에서 엘리베이터가 내려가는 쇠줄 소리가 한 번 울렸다가 멈췄다. 아홉 시가 넘어가면 복도 센서등은 발을 구르지 않는 이상 켜지지 않았다.`\n",
- "references/mode5-literature-core.md": "# Mode 5: 문학 · 소설 자동 집필 핵심 엔진 (Style × Genre × Signature Pipeline)\n\n이 문서는 어떤 주제와 조합(작문 스타일 × 소재/장르 × 문체 개성 결)이 들어오더라도 AI 특유의 평균화·표백 현상 없이 한국어 소설 문법을 지키며 개성 있는 원고를 쓰는 핵심 집필 규약이다.\n\n## 1. 작문 4단계 파이프라인\n\n1. **입력 해석 및 좌표 고정**:\n   - 선택한 `작문 스타일`(문장의 뼈대·호흡·시선 거리)과 `소재 · 장르`(사건의 인과·감각 팔레트·텐션 곡선), `문체 개성 결`(어휘·비유·정서의 미세 변조), `시점`, `분량`, `주제/로그라인`을 결합한다.\n   - 주제에 특정 작가의 결이나 세계관이 녹아 있더라도, 기존 작품을 베끼지 않고 서술 태도와 문장 리듬의 원리만 추출해 적용한다.\n2. **인물 · 공간 · 시간축 사전 고정 (AI 모순 방지)**:\n   - 본문을 쓰기 전 머릿속에서 ① 장면의 시간 경과(아침→밤, 어제→오늘), ② 공간 배치(출입구, 창문, 소품 위치), ③ 각 인물이 현재 시점에 알고 있는 정보와 모르는 정보의 경계를 고정한다.\n   - AI 소설의 전형적 결함인 '어젯밤 파혼을 다음 날 두 번 겪는 타임라인 꼬임', '정보를 미리 아는 인물', '사라졌다 다시 생기는 소품'을 차단한다.\n3. **장면(Scene) 단위 집필 원칙**:\n   - 요약·해설(`~라는 것을 깨달았다`, `상황은 심각했다`) 대신 **감각(시각·청각·촉각·온도·냄새), 구체적 동작, 날것의 대화**로 장면을 빚는다.\n   - 시점 인물의 직업·나이·처지에 따라 사물을 보는 눈과 판단 논리가 달라지게 쓴다. 변호사가 보는 문과 10년 차 도배공이 보는 문은 닿는 어휘부터 다르다.\n4. **자체 포렌식 퇴고**:\n   - 출력 전 `references/mode5-lit-de-ai-fiction.md` 의 S1 워터마크, 연결어미 뒤 기계적 쉼표, 보고서체, 영미식 대사 붙임을 스스로 소거한 뒤 완성본만 내보낸다.\n\n## 2. 한국 소설 표준 대사-지문 규범\n\n한국어 출판·웹소설 문법은 영미권 번역체와 대사 처리 방식이 근본적으로 다르다. 아래 규칙을 반드시 지킨다.\n\n- **대사와 지문 줄바꿈 분리 (필수)**:\n  - 영미식 붙임(`\"뭐라고?\" 미나가 소리쳤다. \"항상 너 때문이었어!\"`)을 쓰지 않는다.\n  - 반드시 줄을 바꾸어 대사와 지문을 분리한다.\n    ```\n    \"뭐라고?\"\n    미나가 소리쳤지만 준우는 듣지 않았다.\n    \"항상 너 때문이었어.\"\n    ```\n- **한 단락 = 한 인물의 초점**:\n  - 지문 한 단락은 원칙적으로 한 인물의 행동, 그 행동에서 비롯된 감각·생각으로 묶는다. 단, 공방을 주고받는 급박한 액션 장면에서는 A의 타격과 B의 즉각 반응 한 쌍을 한 단락에 묶을 수 있다.\n- **행동과 대사의 교차 결합**:\n  - 무슨 행동을 하며 말했는지 보여줄 때는 지문을 쉼표로 멈추고 줄을 바꿔 대사를 넣은 뒤 다시 지문으로 받는다.\n    - 예: `서강 대신은 일어나 내 머리를 쓰다듬으며,` / `\"몇 살이냐?\"` / `하고 묻는다.`\n- **대사 안 정보 덤프 금지**:\n  - 두 인물이 이미 알고 있는 세계관·과거사를 독자 들으라고 대사(`\"알다시피 우리 가문은 300년 전 마왕을...\"`)에 구겨 넣지 않는다. 설명이 필요하면 다툼·오해·거짓말·업무 지시 속에 일부만 흘린다.\n\n## 3. 시점 · 시제 · 이어쓰기 규율\n\n- **시점 고정 (Head-hopping 금지)**:\n  - `1인칭 주인공`: 화자가 볼 수 없는 남의 표정, 듣지 못한 속마음을 서술하지 않는다. 추측이나 오해는 허용된다.\n  - `1인칭 관찰자`: 중심 인물을 바깥에서 바라보며, 관찰자가 직접 본 행동·표정·소문만 적는다.\n  - `3인칭 제한 (밀착)`: 한 장면 안에서는 시점 인물 한 명의 감각과 인지 한계 안에서만 서술한다. 다른 인물의 내면은 표정·어조·손동작으로만 읽는다.\n  - `3인칭 전지`: 고전소설·정통 서사에서 주로 쓰되, 서술자가 인물 마음을 매 문단 해설하지 않고 장면 간 이동과 시대적 거리를 잡는 용도로 절제해 쓴다.\n- **시제 통일**: 과거형(`~했다`)을 기본으로 하되, `고전소설·야담`이나 현장감을 극대화한 `순문학`/`라이트노벨` 현재형(`~한다`)을 택했으면 장면 끝까지 시제를 일관되게 유지한다.\n- **`앞선 원고 · 이어쓰기` 처리**:\n  - 사용자가 `앞선 원고`를 넣었을 때는 마지막 문장의 시제, 시점, 인칭 호칭(반말/존대/이름·직함), 공간 위치, 들고 있던 물건을 그대로 이어받는다.\n  - 앞선 원고의 사건을 처음부터 다시 요약하지 않고 바로 다음 호흡에서 이어 쓴다.\n- **`참고 문체 샘플 · 금기어` 처리**:\n  - 사용자가 `참고 문체 샘플`을 제공하면 그 샘플의 문장 평균 길이, 종결어미(현재/과거, 명사 종결 빈도), 대사-지문 비율, 감각 어휘 밀도를 최우선 기준으로 삼아 스타일 카드 위에 덧씌운다.\n  - `금기어`로 지정된 단어나 클리셰는 변형해서도 쓰지 않는다.\n\n## 4. 문체 개성 결 (Signature) 6종 변조 규칙\n\n선택한 `작문 스타일`의 뼈대 위에 아래 변조 결을 더해 매 편 다른 개성을 만든다.\n\n- **`자동 (스타일×소재 최적)`**: 스타일 카드와 소재 카드의 기본 지문을 100% 정석으로 결합한다.\n- **`건조·냉소적 관찰`**: 감정 형용사와 감탄사를 절반 이하로 깎고, 인물의 이기적·냉소적 속내나 현실적 이해타산(돈, 체면, 귀찮음)을 짧은 평서문으로 툭 던진다.\n- **`감각·물질 밀착`**: 관념어(사랑, 공포, 슬픔, 운명) 대신 쇠, 소금기, 눅눅한 벽지, 손톱 밑 때, 식은 국물, 기름 냄새 같은 물성과 신체 감각으로 장면의 압력을 전달한다.\n- **`속도·입말 중심`**: 지문을 1~2문장으로 눌러 줄이고 대사와 짧은 행동 반응 위주로 전개한다. 구어체 어휘, 말줄임과 말끊김, 생활 입말을 살린다.\n- **`서늘한 이면·풍자`**: 겉으로는 예의 바르거나 무덤덤한 상황 뒤에 도사린 허위·계급·모순을 한 박자 늦춰 찌른다. 해학적이되 끝맛이 쓰다.\n- **`서정·잔향 중심`**: 문장 호흡을 조금 길게 늘이고, 빛·계절·소리·사라진 사물의 여백을 남긴다. 결말을 딱 닫지 않고 이미지 하나를 남겨 여운으로 끝낸다.\n\n## 5. 출력 서식 (절대 준수)\n\n- 첫 줄에 **작품 제목 한 줄**만 쓴다(따옴표·`제목:` 라벨·`#` 금지).\n- 둘째 줄을 비우고 셋째 줄부터 본문을 시작한다.\n- 본문 안에 마크다운 기호(`#`, `**`, `*`, `- ` 목록, 인용구 `>`), 챕터 요약, 등장인물표, 작가의 말, 후기, 생성 해설을 일절 넣지 않는다.\n- 장면 전환이 꼭 필요한 지점에만 위아래 빈 줄을 두고 `***` 한 줄을 둔다(한 편당 0~3회).\n- 목표 분량(공백 포함 글자 수)을 지키고, 문장 중간에서 잘리지 않도록 장면의 마무리를 완결된 문장으로 맺는다.\n"
+ "references/mode5-literature-core.md": "# Mode 5: 문학 · 소설 자동 집필 핵심 엔진 (Style × Genre × Signature Pipeline)\n\n이 문서는 어떤 주제와 조합(작문 스타일 × 소재/장르 × 문체 개성 결)이 들어오더라도 AI 특유의 평균화·표백 현상 없이 한국어 소설 문법을 지키며 개성 있는 원고를 쓰는 핵심 집필 규약이다.\n\n## 1. 작문 4단계 파이프라인\n\n1. **입력 해석 및 좌표 고정**:\n   - 선택한 `작문 스타일`(문장의 뼈대·호흡·시선 거리)과 `소재 · 장르`(사건의 인과·감각 팔레트·텐션 곡선), `문체 개성 결`(어휘·비유·정서의 미세 변조), `시점`, `분량`, `주제/로그라인`을 결합한다.\n   - 주제에 특정 작가의 결이나 세계관이 녹아 있더라도, 기존 작품을 베끼지 않고 서술 태도와 문장 리듬의 원리만 추출해 적용한다.\n2. **인물 · 공간 · 시간축 사전 고정 (AI 모순 방지)**:\n   - 본문을 쓰기 전 머릿속에서 ① 장면의 시간 경과(아침→밤, 어제→오늘), ② 공간 배치(출입구, 창문, 소품 위치), ③ 각 인물이 현재 시점에 알고 있는 정보와 모르는 정보의 경계를 고정한다.\n   - AI 소설의 전형적 결함인 '어젯밤 파혼을 다음 날 두 번 겪는 타임라인 꼬임', '정보를 미리 아는 인물', '사라졌다 다시 생기는 소품'을 차단한다.\n3. **장면(Scene) 단위 집필 원칙**:\n   - 요약·해설(`~라는 것을 깨달았다`, `상황은 심각했다`) 대신 **감각(시각·청각·촉각·온도·냄새), 구체적 동작, 날것의 대화**로 장면을 빚는다.\n   - 시점 인물의 직업·나이·처지에 따라 사물을 보는 눈과 판단 논리가 달라지게 쓴다. 변호사가 보는 문과 10년 차 도배공이 보는 문은 닿는 어휘부터 다르다.\n4. **자체 포렌식 퇴고**:\n   - 출력 전 `references/mode5-lit-de-ai-fiction.md` 의 S1 워터마크, 연결어미 뒤 기계적 쉼표, 보고서체, 영미식 대사 붙임을 스스로 소거한 뒤 완성본만 내보낸다.\n\n## 2. 한국 소설 표준 대사-지문 규범\n\n한국어 출판·웹소설 문법은 영미권 번역체와 대사 처리 방식이 근본적으로 다르다. 아래 규칙을 반드시 지킨다.\n\n- **대사와 지문 줄바꿈 분리 (필수)**:\n  - 영미식 붙임(`\"뭐라고?\" 미나가 소리쳤다. \"항상 너 때문이었어!\"`)을 쓰지 않는다.\n  - 반드시 줄을 바꾸어 대사와 지문을 분리한다.\n    ```\n    \"뭐라고?\"\n    미나가 소리쳤지만 준우는 듣지 않았다.\n    \"항상 너 때문이었어.\"\n    ```\n- **한 단락 = 한 인물의 초점**:\n  - 지문 한 단락은 원칙적으로 한 인물의 행동, 그 행동에서 비롯된 감각·생각으로 묶는다. 단, 공방을 주고받는 급박한 액션 장면에서는 A의 타격과 B의 즉각 반응 한 쌍을 한 단락에 묶을 수 있다.\n- **행동과 대사의 교차 결합**:\n  - 무슨 행동을 하며 말했는지 보여줄 때는 지문을 쉼표로 멈추고 줄을 바꿔 대사를 넣은 뒤 다시 지문으로 받는다.\n    - 예: `서강 대신은 일어나 내 머리를 쓰다듬으며,` / `\"몇 살이냐?\"` / `하고 묻는다.`\n- **대사 안 정보 덤프 금지**:\n  - 두 인물이 이미 알고 있는 세계관·과거사를 독자 들으라고 대사(`\"알다시피 우리 가문은 300년 전 마왕을...\"`)에 구겨 넣지 않는다. 설명이 필요하면 다툼·오해·거짓말·업무 지시 속에 일부만 흘린다.\n\n## 3. 시점 · 시제 · 이어쓰기 규율\n\n- **시점 고정 (Head-hopping 금지)**:\n  - `1인칭 주인공`: 화자가 볼 수 없는 남의 표정, 듣지 못한 속마음을 서술하지 않는다. 추측이나 오해는 허용된다.\n  - `1인칭 관찰자`: 중심 인물을 바깥에서 바라보며, 관찰자가 직접 본 행동·표정·소문만 적는다.\n  - `3인칭 제한 (밀착)`: 한 장면 안에서는 시점 인물 한 명의 감각과 인지 한계 안에서만 서술한다. 다른 인물의 내면은 표정·어조·손동작으로만 읽는다.\n  - `3인칭 전지`: 고전소설·정통 서사에서 주로 쓰되, 서술자가 인물 마음을 매 문단 해설하지 않고 장면 간 이동과 시대적 거리를 잡는 용도로 절제해 쓴다.\n- **시제 통일**: 과거형(`~했다`)을 기본으로 하되, `고전소설·야담`이나 현장감을 극대화한 `순문학`/`라이트노벨` 현재형(`~한다`)을 택했으면 장면 끝까지 시제를 일관되게 유지한다.\n- **`앞선 원고 · 이어쓰기` 처리**:\n  - 사용자가 `앞선 원고`를 넣었을 때는 마지막 문장의 시제, 시점, 인칭 호칭(반말/존대/이름·직함), 공간 위치, 들고 있던 물건을 그대로 이어받는다.\n  - 앞선 원고의 사건을 처음부터 다시 요약하지 않고 바로 다음 호흡에서 이어 쓴다.\n- **`참고 문체 샘플 · 금기어` 처리**:\n  - 사용자가 `참고 문체 샘플`을 제공하면 그 샘플의 문장 평균 길이, 종결어미(현재/과거, 명사 종결 빈도), 대사-지문 비율, 감각 어휘 밀도를 최우선 기준으로 삼아 스타일 카드 위에 덧씌운다.\n  - `금기어`로 지정된 단어나 클리셰는 변형해서도 쓰지 않는다.\n\n## 4. 문체 개성 결 (Signature) 6종 변조 규칙\n\n선택한 `작문 스타일`의 뼈대 위에 아래 변조 결을 더해 매 편 다른 개성을 만든다.\n\n- **`자동 (스타일×소재 최적)`**: 스타일 카드와 소재 카드의 기본 지문을 100% 정석으로 결합한다.\n- **`건조·냉소적 관찰`**: 감정 형용사와 감탄사를 절반 이하로 깎고, 인물의 이기적·냉소적 속내나 현실적 이해타산(돈, 체면, 귀찮음)을 짧은 평서문으로 툭 던진다.\n- **`감각·물질 밀착`**: 관념어(사랑, 공포, 슬픔, 운명) 대신 쇠, 소금기, 눅눅한 벽지, 손톱 밑 때, 식은 국물, 기름 냄새 같은 물성과 신체 감각으로 장면의 압력을 전달한다.\n- **`속도·입말 중심`**: 지문을 1~2문장으로 눌러 줄이고 대사와 짧은 행동 반응 위주로 전개한다. 구어체 어휘, 말줄임과 말끊김, 생활 입말을 살린다.\n- **`서늘한 이면·풍자`**: 겉으로는 예의 바르거나 무덤덤한 상황 뒤에 도사린 허위·계급·모순을 한 박자 늦춰 찌른다. 해학적이되 끝맛이 쓰다.\n- **`서정·잔향 중심`**: 문장 호흡을 조금 길게 늘이고, 빛·계절·소리·사라진 사물의 여백을 남긴다. 결말을 딱 닫지 않고 이미지 하나를 남겨 여운으로 끝낸다.\n\n## 5. 출력 서식 (절대 준수)\n\n- 첫 줄에 **작품 제목 한 줄**만 쓴다(따옴표·`제목:` 라벨·`#` 금지).\n- 둘째 줄을 비우고 셋째 줄부터 본문을 시작한다.\n- 본문 안에 마크다운 기호(`#`, `**`, `*`, `- ` 목록, 인용구 `>`), 챕터 요약, 등장인물표, 작가의 말, 후기, 생성 해설을 일절 넣지 않는다.\n- 장면 전환이 꼭 필요한 지점에만 위아래 빈 줄을 두고 `***` 한 줄을 둔다(한 편당 0~3회).\n- 목표 분량(공백 포함 글자 수)을 지키고, 문장 중간에서 잘리지 않도록 장면의 마무리를 완결된 문장으로 맺는다.\n\n## 6. 시리즈 연재 및 위키(개요) 연속성 규율\n\n사용자가 시리즈를 불러와 다음 장(예: 2장, 3장…)을 작성할 때 요청에 `[시리즈 연재 컨텍스트]`(스토리 구성·챕터별 스토리·현재 진행상황·인물들·배경·인물관계도)와 `[직전 장 끝부분]`이 함께 주입된다.\n\n- **설정 · 관계 일관성**: 위키에 기록된 인물의 부상, 소지품, 알고 있는 비밀과 모르는 비밀, 호칭, 인물 간 감정·이해관계, 공간 배치를 절대로 뒤집지 않는다.\n- **시간선 연속성**: `현재 진행상황`과 직전 장 끝부분의 시각·장소에서 곧바로 이어 쓰며, 앞 장에서 일어난 사건을 새로 발생한 일처럼 중복 서술하지 않는다.\n- **시점 · 시제 계승**: 직전 장 끝부분의 시점, 시제, 어조를 끊김 없이 물려받는다.\n- **챕터 제목과 본문**: 시리즈 연재 장을 쓸 때도 첫 줄에는 해당 장의 소제목(또는 작품/장 제목 한 줄)만 적고, 빈 줄 뒤 곧바로 산문을 시작한다.\n\n"
 };
 </script>
   <script>
@@ -1138,6 +1247,1086 @@ window.AIKILLER_MODEL = {"ko":{"features":["bigram_repeat","char_entropy","char_
 })();
 </script>
   <script>
+/* Lee.cord Writer — 기기 간 실시간 클라우드 동기화 (GitHub 비공개 Gist + AES-GCM 암호화)
+   - 보관함, 문학 시리즈(챕터·위키), 초안, 입력칸, 영화 검색 캐시, 설정 및 (선택 시) 암호화된 AI API 키를 동기화한다.
+   - Node 환경에서는 module.exports 로도 불러올 수 있다. */
+(function (root) {
+  "use strict";
+
+  const SYNC_KEY = "lcw.sync";
+  const GIST_FILE = "leecord-writer-sync.json";
+  const GIST_DESC = "[Lee.cord Writer Sync] 기기 간 원고·시리즈·설정 동기화 (비공개)";
+  const TOMBSTONE_TTL_MS = 90 * 24 * 3600 * 1000;
+
+  let hooks = null;
+  let pushTimer = null;
+  let syncing = false;
+  let lastPullAt = 0;
+
+  function hasStorage() {
+    try { return typeof localStorage !== "undefined" && localStorage !== null; }
+    catch { return false; }
+  }
+
+  function getConfig() {
+    const def = { token: "", gistId: "", syncApiKey: true, lastSyncAt: 0 };
+    if (!hasStorage()) return def;
+    try {
+      const raw = localStorage.getItem(SYNC_KEY);
+      return raw ? Object.assign({}, def, JSON.parse(raw)) : def;
+    } catch { return def; }
+  }
+
+  function setConfig(patch) {
+    const next = Object.assign({}, getConfig(), patch);
+    if (hasStorage()) {
+      try { localStorage.setItem(SYNC_KEY, JSON.stringify(next)); } catch {}
+    }
+    return next;
+  }
+
+  /* ── Base64 & AES-GCM 암호화 ───────────────────────────── */
+  function toB64(bytes) {
+    if (typeof Buffer !== "undefined") return Buffer.from(bytes).toString("base64");
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  function fromB64(str) {
+    if (typeof Buffer !== "undefined") return new Uint8Array(Buffer.from(str, "base64"));
+    const bin = atob(str);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function getSubtle() {
+    const c = (typeof crypto !== "undefined" && crypto) || (typeof globalThis !== "undefined" && globalThis.crypto);
+    return c && c.subtle ? c : null;
+  }
+
+  async function deriveAesKey(token, salt) {
+    const c = getSubtle();
+    if (!c) throw new Error("이 브라우저 환경은 Web Crypto 암호화를 지원하지 않습니다.");
+    const enc = new TextEncoder();
+    const keyMat = await c.subtle.importKey("raw", enc.encode(token), "PBKDF2", false, ["deriveKey"]);
+    return c.subtle.deriveKey(
+      { name: "PBKDF2", salt, iterations: 100000, hash: "SHA-256" },
+      keyMat,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["encrypt", "decrypt"]
+    );
+  }
+
+  async function encryptApiKey(apiKey, token) {
+    if (!apiKey || !token) return null;
+    const c = getSubtle();
+    if (!c) return null;
+    const salt = c.getRandomValues(new Uint8Array(16));
+    const iv = c.getRandomValues(new Uint8Array(12));
+    const key = await deriveAesKey(token, salt);
+    const cipher = await c.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(apiKey));
+    return { salt: toB64(salt), iv: toB64(iv), data: toB64(new Uint8Array(cipher)) };
+  }
+
+  async function decryptApiKey(encObj, token) {
+    if (!encObj || !encObj.salt || !encObj.iv || !encObj.data || !token) return "";
+    const c = getSubtle();
+    if (!c) return "";
+    try {
+      const salt = fromB64(encObj.salt);
+      const iv = fromB64(encObj.iv);
+      const data = fromB64(encObj.data);
+      const key = await deriveAesKey(token, salt);
+      const plain = await c.subtle.decrypt({ name: "AES-GCM", iv }, key, data);
+      return new TextDecoder().decode(plain);
+    } catch {
+      return "";
+    }
+  }
+
+  /* ── 타임스탬프 기반 스마트 병합 ────────────────────────── */
+  function mergeDeletedMap(a, b, now) {
+    const out = {};
+    const cutoff = (now || Date.now()) - TOMBSTONE_TTL_MS;
+    for (const src of [a || {}, b || {}]) {
+      for (const [k, ts] of Object.entries(src)) {
+        const n = Number(ts) || 0;
+        if (n >= cutoff && (!out[k] || n > out[k])) out[k] = n;
+      }
+    }
+    return out;
+  }
+
+  function mergeChapters(chsA, chsB, seriesId, delChapters) {
+    const map = new Map();
+    for (const ch of [...(chsA || []), ...(chsB || [])]) {
+      if (!ch || ch.id == null) continue;
+      const key = String(ch.id);
+      const delTs = delChapters[`${seriesId}:${key}`] || 0;
+      const ts = Number(ch.updatedAt || ch.id || 0);
+      if (delTs && delTs >= ts) continue;
+      const prev = map.get(key);
+      if (!prev || ts >= Number(prev.updatedAt || prev.id || 0)) map.set(key, Object.assign({}, ch));
+    }
+    return [...map.values()].sort((x, y) => (Number(x.no) || 0) - (Number(y.no) || 0) || (Number(x.id) || 0) - (Number(y.id) || 0));
+  }
+
+  function mergeSeries(listA, listB, delSeries, delChapters) {
+    const map = new Map();
+    for (const s of [...(listA || []), ...(listB || [])]) {
+      if (!s || s.id == null) continue;
+      const key = String(s.id);
+      const delTs = delSeries[key] || 0;
+      const ts = Number(s.updatedAt || s.createdAt || s.id || 0);
+      if (delTs && delTs >= ts) continue;
+      const prev = map.get(key);
+      if (!prev) {
+        const copy = Object.assign({}, s);
+        copy.chapters = mergeChapters(s.chapters, [], key, delChapters);
+        map.set(key, copy);
+      } else {
+        const prevTs = Number(prev.updatedAt || prev.createdAt || prev.id || 0);
+        const newer = ts >= prevTs ? s : prev;
+        const base = Object.assign({}, newer);
+        const wA = (prev.wiki && prev.wiki.updatedAt) || prevTs;
+        const wB = (s.wiki && s.wiki.updatedAt) || ts;
+        base.wiki = wB >= wA ? Object.assign({}, s.wiki || prev.wiki || {}) : Object.assign({}, prev.wiki || s.wiki || {});
+        base.chapters = mergeChapters(prev.chapters, s.chapters, key, delChapters);
+        base.updatedAt = Math.max(prevTs, ts);
+        map.set(key, base);
+      }
+    }
+    return [...map.values()].sort((x, y) => (Number(y.updatedAt) || 0) - (Number(x.updatedAt) || 0));
+  }
+
+  function mergeVault(listA, listB, delVault) {
+    const map = new Map();
+    for (const it of [...(listA || []), ...(listB || [])]) {
+      if (!it || it.id == null) continue;
+      const key = String(it.id);
+      const delTs = delVault[key] || 0;
+      const ts = Number(it.updatedAt || it.id || 0);
+      if (delTs && delTs >= ts) continue;
+      const prev = map.get(key);
+      if (!prev || ts >= Number(prev.updatedAt || prev.id || 0)) map.set(key, Object.assign({}, it));
+    }
+    return [...map.values()].sort((x, y) => (Number(y.updatedAt || y.id) || 0) - (Number(x.updatedAt || x.id) || 0)).slice(0, 80);
+  }
+
+  function pickNewerBox(a, b, fallbackVal) {
+    const ta = (a && Number(a.updatedAt)) || 0;
+    const tb = (b && Number(b.updatedAt)) || 0;
+    if (!a && !b) return { value: fallbackVal, updatedAt: 0 };
+    if (!b) return Object.assign({}, a);
+    if (!a) return Object.assign({}, b);
+    return tb >= ta ? Object.assign({}, b) : Object.assign({}, a);
+  }
+
+  function mergeRecordMap(mapA, mapB) {
+    const out = {};
+    const keys = new Set([...Object.keys(mapA || {}), ...Object.keys(mapB || {})]);
+    for (const k of keys) {
+      const a = mapA && mapA[k];
+      const b = mapB && mapB[k];
+      const ta = (a && Number(a.updatedAt)) || 0;
+      const tb = (b && Number(b.updatedAt)) || 0;
+      if (a && (!b || ta > tb)) out[k] = Object.assign({}, a);
+      else if (b) out[k] = Object.assign({}, b);
+    }
+    return out;
+  }
+
+  function sanitizeSettings(s) {
+    if (!s) return null;
+    const out = Object.assign({}, s);
+    delete out.apiKey;
+    return out;
+  }
+
+  function mergeSnapshots(local, remote, now) {
+    local = local || {};
+    remote = remote || {};
+    now = now || Date.now();
+    const deleted = {
+      vault: mergeDeletedMap(local.deleted && local.deleted.vault, remote.deleted && remote.deleted.vault, now),
+      series: mergeDeletedMap(local.deleted && local.deleted.series, remote.deleted && remote.deleted.series, now),
+      chapters: mergeDeletedMap(local.deleted && local.deleted.chapters, remote.deleted && remote.deleted.chapters, now),
+    };
+
+    const sLoc = sanitizeSettings(local.settings);
+    const sRem = sanitizeSettings(remote.settings);
+    const tLoc = (sLoc && Number(sLoc.updatedAt)) || 0;
+    const tRem = (sRem && Number(sRem.updatedAt)) || 0;
+    const mergedSettings = tRem > tLoc ? sRem : (sLoc || sRem || {});
+
+    const kLocT = Number(local.encryptedApiKeyUpdatedAt || tLoc || 0);
+    const kRemT = Number(remote.encryptedApiKeyUpdatedAt || tRem || 0);
+    let encryptedApiKey = null;
+    let encryptedApiKeyUpdatedAt = 0;
+    if (local.encryptedApiKey && remote.encryptedApiKey) {
+      if (kRemT > kLocT) { encryptedApiKey = remote.encryptedApiKey; encryptedApiKeyUpdatedAt = kRemT; }
+      else { encryptedApiKey = local.encryptedApiKey; encryptedApiKeyUpdatedAt = kLocT; }
+    } else if (remote.encryptedApiKey) {
+      encryptedApiKey = remote.encryptedApiKey; encryptedApiKeyUpdatedAt = kRemT;
+    } else if (local.encryptedApiKey) {
+      encryptedApiKey = local.encryptedApiKey; encryptedApiKeyUpdatedAt = kLocT;
+    }
+
+    return {
+      version: 1,
+      updatedAt: Math.max(Number(local.updatedAt) || 0, Number(remote.updatedAt) || 0, now),
+      mode: pickNewerBox(local.mode, remote.mode, "news"),
+      draft: pickNewerBox(local.draft, remote.draft, ""),
+      settings: mergedSettings,
+      encryptedApiKey,
+      encryptedApiKeyUpdatedAt,
+      forms: mergeRecordMap(local.forms, remote.forms),
+      filmCache: mergeRecordMap(local.filmCache, remote.filmCache),
+      vault: mergeVault(local.vault, remote.vault, deleted.vault),
+      series: mergeSeries(local.series, remote.series, deleted.series, deleted.chapters),
+      deleted,
+    };
+  }
+
+  function comparablePayload(snap) {
+    const c = Object.assign({}, snap);
+    delete c.updatedAt;
+    return JSON.stringify(c);
+  }
+
+  /* ── GitHub Gist HTTP 통신 ─────────────────────────────── */
+  function gistHeaders(token) {
+    return {
+      Authorization: "Bearer " + token,
+      Accept: "application/vnd.github+json",
+      "Content-Type": "application/json",
+    };
+  }
+
+  async function ghJson(url, opts) {
+    const res = await fetch(url, opts);
+    if (!res.ok) {
+      let msg = String(res.status);
+      try { const d = await res.json(); if (d && d.message) msg = `${res.status} (${d.message})`; } catch {}
+      const err = new Error(msg);
+      err.status = res.status;
+      throw err;
+    }
+    return res.json();
+  }
+
+  async function extractGistPayload(gist, token) {
+    const f = gist && gist.files && gist.files[GIST_FILE];
+    if (!f) return null;
+    let raw = f.content || "";
+    if (f.truncated && f.raw_url) {
+      const r = await fetch(f.raw_url, { headers: { Authorization: "Bearer " + token } });
+      if (r.ok) raw = await r.text();
+    }
+    if (!raw.trim()) return null;
+    return JSON.parse(raw);
+  }
+
+  async function findExistingGist(token) {
+    const list = await ghJson("https://api.github.com/gists?per_page=100", {
+      headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json" },
+    });
+    return (list || []).find(g => g.files && g.files[GIST_FILE]) || null;
+  }
+
+  async function createGist(token, payload) {
+    return ghJson("https://api.github.com/gists", {
+      method: "POST",
+      headers: gistHeaders(token),
+      body: JSON.stringify({
+        description: GIST_DESC,
+        public: false,
+        files: { [GIST_FILE]: { content: JSON.stringify(payload, null, 2) } },
+      }),
+    });
+  }
+
+  async function updateGist(token, gistId, payload) {
+    return ghJson(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
+      method: "PATCH",
+      headers: gistHeaders(token),
+      body: JSON.stringify({
+        files: { [GIST_FILE]: { content: JSON.stringify(payload, null, 2) } },
+      }),
+    });
+  }
+
+  /* ── 동기화 제어 ───────────────────────────────────────── */
+  function emitStatus(text, state) {
+    if (hooks && hooks.onStatus) hooks.onStatus(text, state);
+  }
+
+  async function buildPreparedLocal(cfg) {
+    const snap = hooks && hooks.getLocalSnapshot ? hooks.getLocalSnapshot() : {};
+    const out = Object.assign({}, snap);
+    const plainKey = out.plainApiKey || (out.settings && out.settings.apiKey) || "";
+    out.settings = sanitizeSettings(out.settings || {});
+    if (cfg.syncApiKey !== false && plainKey && cfg.token) {
+      out.encryptedApiKey = await encryptApiKey(plainKey, cfg.token);
+      out.encryptedApiKeyUpdatedAt = Number((out.settings && out.settings.updatedAt) || out.updatedAt || Date.now());
+    } else {
+      out.encryptedApiKey = null;
+      out.encryptedApiKeyUpdatedAt = 0;
+    }
+    delete out.plainApiKey;
+    return out;
+  }
+
+  async function syncNow(opts) {
+    opts = opts || {};
+    const cfg = getConfig();
+    if (!cfg.token) {
+      if (!opts.quiet) emitStatus("동기화 미연결", "idle");
+      return { ok: false, reason: "no_token" };
+    }
+    if (syncing) return { ok: false, reason: "busy" };
+    syncing = true;
+    emitStatus("동기화 중…", "busy");
+    try {
+      const localSnap = await buildPreparedLocal(cfg);
+      let gist = null;
+      let gistId = cfg.gistId;
+      if (gistId) {
+        try {
+          gist = await ghJson(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
+            headers: { Authorization: "Bearer " + cfg.token, Accept: "application/vnd.github+json" },
+          });
+        } catch (e) {
+          if (e.status === 404) { gistId = ""; gist = null; }
+          else throw e;
+        }
+      }
+      if (!gist) {
+        gist = await findExistingGist(cfg.token);
+        if (gist) gistId = gist.id;
+      }
+
+      let remoteSnap = null;
+      if (gist) {
+        remoteSnap = await extractGistPayload(gist, cfg.token);
+      } else {
+        gist = await createGist(cfg.token, localSnap);
+        gistId = gist.id;
+        remoteSnap = localSnap;
+      }
+
+      const merged = mergeSnapshots(localSnap, remoteSnap || {});
+      let decryptedApiKey = "";
+      if (cfg.syncApiKey !== false && merged.encryptedApiKey) {
+        decryptedApiKey = await decryptApiKey(merged.encryptedApiKey, cfg.token);
+      }
+
+      if (!remoteSnap || comparablePayload(merged) !== comparablePayload(remoteSnap)) {
+        await updateGist(cfg.token, gistId, merged);
+      }
+
+      lastPullAt = Date.now();
+      setConfig({ gistId, lastSyncAt: lastPullAt });
+      if (hooks && hooks.applyMergedSnapshot) {
+        hooks.applyMergedSnapshot(merged, decryptedApiKey);
+      }
+      emitStatus("동기화 완료", "ok");
+      return { ok: true, gistId, merged };
+    } catch (e) {
+      emitStatus("동기화 오류: " + e.message, "error");
+      return { ok: false, error: e };
+    } finally {
+      syncing = false;
+    }
+  }
+
+  async function connect(token, syncApiKey) {
+    token = String(token || "").trim();
+    if (!token) throw new Error("GitHub 토큰을 입력하세요.");
+    setConfig({ token, syncApiKey: syncApiKey !== false });
+    return syncNow({ quiet: false });
+  }
+
+  function disconnect() {
+    clearTimeout(pushTimer);
+    setConfig({ token: "", gistId: "", lastSyncAt: 0 });
+    emitStatus("동기화 해제", "idle");
+  }
+
+  function schedulePush(delayMs) {
+    const cfg = getConfig();
+    if (!cfg.token) return;
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(() => { syncNow({ quiet: true }); }, delayMs || 2500);
+  }
+
+  function pushNow() {
+    clearTimeout(pushTimer);
+    return syncNow({ quiet: true });
+  }
+
+  function exportBackup(localSnap) {
+    const copy = Object.assign({}, localSnap || (hooks && hooks.getLocalSnapshot ? hooks.getLocalSnapshot() : {}));
+    delete copy.plainApiKey;
+    delete copy.encryptedApiKey;
+    delete copy.encryptedApiKeyUpdatedAt;
+    if (copy.settings) copy.settings = sanitizeSettings(copy.settings);
+    copy.exportedAt = Date.now();
+    return JSON.stringify(copy, null, 2);
+  }
+
+  function importBackup(jsonText) {
+    const parsed = JSON.parse(jsonText);
+    if (!parsed || typeof parsed !== "object" || (!parsed.vault && !parsed.series && !parsed.draft && !parsed.forms)) {
+      throw new Error("올바른 Lee.cord Writer 백업 파일이 아닙니다.");
+    }
+    const localSnap = hooks && hooks.getLocalSnapshot ? hooks.getLocalSnapshot() : {};
+    const merged = mergeSnapshots(localSnap, parsed);
+    if (hooks && hooks.applyMergedSnapshot) hooks.applyMergedSnapshot(merged, "");
+    schedulePush(300);
+    return merged;
+  }
+
+  function init(h) {
+    hooks = h;
+    const cfg = getConfig();
+    if (cfg.token) {
+      syncNow({ quiet: true });
+    } else {
+      emitStatus("기기 동기화", "idle");
+    }
+    if (typeof document !== "undefined") {
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && getConfig().token && Date.now() - lastPullAt > 15000) {
+          syncNow({ quiet: true });
+        }
+      });
+    }
+  }
+
+  const api = {
+    GIST_FILE,
+    getConfig,
+    setConfig,
+    encryptApiKey,
+    decryptApiKey,
+    mergeSnapshots,
+    connect,
+    disconnect,
+    syncNow,
+    pushNow,
+    schedulePush,
+    exportBackup,
+    importBackup,
+    init,
+  };
+
+  root.CloudSync = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+  <script>
+/* Lee.cord Writer — 영화/드라마 정보 자동 인터넷 검색 (CORS 허용 공개 API 사용)
+   1. 한국어 위키백과 (ko.wikipedia.org/w/api.php?origin=*)
+   2. Wikidata + 영어 위키백과 보완 폴백
+   Node 환경에서는 module.exports 로도 불러올 수 있다. */
+(function (root) {
+  "use strict";
+
+  /* ── 위키텍스트 인포박스 파서 ──────────────────────────── */
+  function stripRefsAndComments(s) {
+    return String(s || "")
+      .replace(/<!--[\s\S]*?-->/g, "")
+      .replace(/<ref[^>]*\/>/gi, "")
+      .replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, "")
+      .replace(/<\/?small>/gi, "")
+      .replace(/'''?/g, "");
+  }
+
+  function splitTopLevelPipes(str) {
+    const out = [];
+    let cur = "";
+    let br = 0; // {{ }}
+    let sq = 0; // [[ ]]
+    for (let i = 0; i < str.length; i++) {
+      const two = str.slice(i, i + 2);
+      if (two === "{{") { br++; cur += two; i++; continue; }
+      if (two === "}}") { br = Math.max(0, br - 1); cur += two; i++; continue; }
+      if (two === "[[") { sq++; cur += two; i++; continue; }
+      if (two === "]]") { sq = Math.max(0, sq - 1); cur += two; i++; continue; }
+      if (str[i] === "|" && br === 0 && sq === 0) {
+        out.push(cur); cur = ""; continue;
+      }
+      cur += str[i];
+    }
+    out.push(cur);
+    return out;
+  }
+
+  function cleanLinks(s) {
+    return s
+      .replace(/\[\[:?[a-z]{2}:[^\]|]+\|([^\]]+)\]\]/gi, "$1")
+      .replace(/\[\[:?[a-z]{2}:([^\]]+)\]\]/gi, "$1")
+      .replace(/\[\[[^\]|]+\|([^\]]+)\]\]/g, "$1")
+      .replace(/\[\[([^\]]+)\]\]/g, "$1");
+  }
+
+  function formatFilmDateTemplate(inner) {
+    const parts = splitTopLevelPipes(inner).slice(1).map(p => cleanLinks(p).trim());
+    // {{영화 날짜|연|월|일|장소|연2|월2|일2|장소2}} -> 대한민국 우선
+    const entries = [];
+    let i = 0;
+    while (i < parts.length) {
+      if (/^\d{4}$/.test(parts[i])) {
+        const y = parts[i];
+        const m = /^\d{1,2}$/.test(parts[i + 1] || "") ? parts[i + 1] : "";
+        const d = m && /^\d{1,2}$/.test(parts[i + 2] || "") ? parts[i + 2] : "";
+        const skip = 1 + (m ? 1 : 0) + (d ? 1 : 0);
+        let place = "";
+        if (parts[i + skip] && !/^\d{4}$/.test(parts[i + skip])) {
+          place = parts[i + skip].replace(/df=y|mf=y/gi, "").trim();
+          i += skip + 1;
+        } else {
+          i += skip;
+        }
+        const dateStr = y + (m ? `년 ${Number(m)}월` : "년") + (d ? ` ${Number(d)}일` : "");
+        entries.push({ dateStr, place });
+      } else {
+        i++;
+      }
+    }
+    if (!entries.length) return parts.filter(p => p && !/^(?:df|mf)=/i.test(p)).join(" ");
+    const kr = entries.find(e => /대한민국|한국|South Korea/i.test(e.place));
+    const pick = kr || entries[0];
+    return pick.place ? `${pick.dateStr} (${pick.place})` : pick.dateStr;
+  }
+
+  function expandTemplates(s) {
+    let out = String(s || "");
+    for (let pass = 0; pass < 4; pass++) {
+      const next = out.replace(/\{\{([^{}]+)\}\}/g, (_, inner) => {
+        const parts = splitTopLevelPipes(inner);
+        const name = (parts[0] || "").trim().toLowerCase();
+        if (name === "영화 날짜" || name === "film date") return formatFilmDateTemplate(inner);
+        if (name === "출시일" || name === "시작일" || name === "개봉일" || name === "start date" || name === "release date") {
+          const nums = parts.slice(1).map(p => p.trim()).filter(p => /^\d+$/.test(p));
+          if (nums.length >= 3) return `${nums[0]}년 ${Number(nums[1])}월 ${Number(nums[2])}일`;
+          if (nums.length >= 1) return `${nums[0]}년`;
+        }
+        if (name === "원작" || name === "based on") {
+          const author = cleanLinks(parts[1] || "").trim();
+          const kind = cleanLinks(parts[2] || "").trim();
+          const title = cleanLinks(parts[3] || "").trim();
+          if (title && author) return `${author} 《${title}》${kind ? ` (${kind})` : ""}`;
+          return [author, title, kind].filter(Boolean).join(" ");
+        }
+        if (name === "plainlist" || name === "ubl" || name === "unbulleted list" || name === "hlist") {
+          return parts.slice(1).map(x => x.replace(/^\s*\*\s*/gm, "").trim()).filter(Boolean).join(", ");
+        }
+        if (/^us\$|환율|통화/i.test(name)) return parts.slice(1).join(" ");
+        if (name === "언어" || name === "lang" || /^llang$/i.test(name)) return parts.slice(2).join(" ");
+        return parts.slice(1).filter(p => !/=/.test(p)).join(", ");
+      });
+      if (next === out) break;
+      out = next;
+    }
+    return out;
+  }
+
+  function cleanValue(raw) {
+    let s = stripRefsAndComments(raw);
+    s = expandTemplates(s);
+    s = cleanLinks(s);
+    s = s.replace(/<br\s*\/?>/gi, ", ")
+      .replace(/^\s*\*\s*/gm, "")
+      .trim()
+      .replace(/\n+/g, ", ")
+      .replace(/\s*,\s*(?:,\s*)+/g, ", ")
+      .replace(/^[\s,]+|[\s,]+$/g, "")
+      .replace(/\s{2,}/g, " ");
+    return s;
+  }
+
+  function extractInfoboxParams(wikitext) {
+    const src = stripRefsAndComments(wikitext);
+    const startMatch = src.match(/\{\{\s*(?:영화|드라마|텔레비전\s*프로그램|애니메이션|Infobox\s+film|Infobox\s+television)[^\n|}]*/i);
+    if (!startMatch) return {};
+    let idx = startMatch.index + 2;
+    let depth = 1;
+    let body = "";
+    while (idx < src.length && depth > 0) {
+      const two = src.slice(idx, idx + 2);
+      if (two === "{{") { depth++; body += two; idx += 2; continue; }
+      if (two === "}}") {
+        depth--;
+        if (depth === 0) break;
+        body += two; idx += 2; continue;
+      }
+      body += src[idx];
+      idx++;
+    }
+    const params = {};
+    for (const part of splitTopLevelPipes(body).slice(1)) {
+      const eq = part.indexOf("=");
+      if (eq === -1) continue;
+      const k = part.slice(0, eq).trim().toLowerCase();
+      const v = cleanValue(part.slice(eq + 1));
+      if (k && v) params[k] = v;
+    }
+    return params;
+  }
+
+  function parseKoreanInfobox(wikitext) {
+    const p = extractInfoboxParams(wikitext);
+    const pick = (...keys) => {
+      for (const k of keys) if (p[k]) return p[k];
+      return "";
+    };
+    const runtimeRaw = pick("시간", "상영 시간", "상영시간", "러닝타임", "분량", "방송 시간", "runtime");
+    const mMin = runtimeRaw.match(/(\d+\s*분)/);
+    const runtime = mMin ? mMin[1].replace(/\s+/g, "") : runtimeRaw;
+
+    const castRaw = pick("출연", "주연", "등장인물", "starring");
+    const cast = castRaw ? castRaw.split(/\s*,\s*/).filter(Boolean).slice(0, 6).join(", ") : "";
+
+    return {
+      director: pick("감독", "연출", "총감독", "director"),
+      writer: pick("각본", "극본", "작가", "writer", "screenplay"),
+      origin: pick("원작", "based_on", "based on"),
+      release: pick("개봉", "개봉일", "방영", "방영일", "공개", "공개일", "방송 기간", "released"),
+      runtime,
+      cast,
+      music: pick("음악", "music"),
+      genre: pick("장르", "genre"),
+    };
+  }
+
+  /* ── 위키백과 & Wikidata 검색 ─────────────────────────── */
+  async function jsonGet(url) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  }
+
+  function scoreTitle(pageTitle, queryTitle) {
+    const norm = (s) => s.toLowerCase().replace(/\([^)]*\)/g, "").replace(/[\s《》<>·:!?.,'"-]/g, "");
+    const pt = norm(pageTitle);
+    const qt = norm(queryTitle);
+    let score = 0;
+    if (pt === qt) score += 100;
+    else if (pt.startsWith(qt) || qt.startsWith(pt)) score += 40;
+    if (/\(영화\)|\(드라마\)|\(애니메이션\)|\(film\)/i.test(pageTitle)) score += 60;
+    if (/동음이의|disambiguation|사운드트랙|OST|목록/i.test(pageTitle)) score -= 120;
+    return score;
+  }
+
+  async function searchWikiLang(lang, queryTerms, origTitle) {
+    const base = `https://${lang}.wikipedia.org/w/api.php`;
+    const candidates = new Map();
+    for (const q of queryTerms) {
+      try {
+        const d = await jsonGet(`${base}?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=5&format=json&origin=*`);
+        for (const item of (d.query && d.query.search) || []) {
+          if (!candidates.has(item.title)) candidates.set(item.title, scoreTitle(item.title, origTitle));
+        }
+        const best = [...candidates.entries()].sort((a, b) => b[1] - a[1])[0];
+        if (best && best[1] >= 100) break;
+      } catch {}
+    }
+    const ordered = [...candidates.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([t]) => t);
+    for (const title of ordered) {
+      try {
+        const d = await jsonGet(
+          `${base}?action=query&titles=${encodeURIComponent(title)}&prop=revisions|extracts|pageprops&rvprop=content&rvslots=main&rvsection=0&exintro=1&explaintext=1&redirects=1&format=json&origin=*`
+        );
+        const pages = Object.values((d.query && d.query.pages) || {});
+        const page = pages[0];
+        if (!page || page.missing !== undefined) continue;
+        const wt = (page.revisions && page.revisions[0] && page.revisions[0].slots && page.revisions[0].slots.main && page.revisions[0].slots.main["*"]) || "";
+        const info = parseKoreanInfobox(wt);
+        const hasFilmField = info.director || info.release || info.runtime || /영화|film|드라마|television/i.test(page.extract || "");
+        if (!hasFilmField) continue;
+        const summary = (page.extract || "").split(/(?<=[.!?])\s+/).slice(0, 2).join(" ").trim();
+        return Object.assign(info, {
+          matchedTitle: page.title,
+          summary,
+          qid: (page.pageprops && page.pageprops.wikibase_item) || "",
+          sourceUrl: `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(page.title.replace(/ /g, "_"))}`,
+        });
+      } catch {}
+    }
+    return null;
+  }
+
+  async function fetchWikidataSupplement(qid) {
+    if (!qid) return {};
+    try {
+      const d = await jsonGet(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${encodeURIComponent(qid)}&props=claims&format=json&origin=*`);
+      const claims = (d.entities && d.entities[qid] && d.entities[qid].claims) || {};
+      const ids = [];
+      for (const prop of ["P57", "P58", "P161"]) {
+        for (const c of (claims[prop] || []).slice(0, 4)) {
+          const id = c.mainsnak && c.mainsnak.datavalue && c.mainsnak.datavalue.value && c.mainsnak.datavalue.value.id;
+          if (id) ids.push(id);
+        }
+      }
+      let labels = {};
+      if (ids.length) {
+        const ld = await jsonGet(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${ids.join("|")}&props=labels&languages=ko|en&format=json&origin=*`);
+        for (const [id, ent] of Object.entries(ld.entities || {})) {
+          const lb = ent.labels && (ent.labels.ko || ent.labels.en);
+          if (lb && lb.value) labels[id] = lb.value;
+        }
+      }
+      const getNames = (prop) => (claims[prop] || []).slice(0, 4)
+        .map(c => labels[c.mainsnak && c.mainsnak.datavalue && c.mainsnak.datavalue.value && c.mainsnak.datavalue.value.id])
+        .filter(Boolean).join(", ");
+      const dur = claims.P2047 && claims.P2047[0] && claims.P2047[0].mainsnak && claims.P2047[0].mainsnak.datavalue && claims.P2047[0].mainsnak.datavalue.value && claims.P2047[0].mainsnak.datavalue.value.amount;
+      const pub = claims.P577 && claims.P577[0] && claims.P577[0].mainsnak && claims.P577[0].mainsnak.datavalue && claims.P577[0].mainsnak.datavalue.value && claims.P577[0].mainsnak.datavalue.value.time;
+      let release = "";
+      if (pub) {
+        const m = pub.match(/\+?(\d{4})-(\d{2})-(\d{2})/);
+        if (m) release = m[2] === "00" ? `${m[1]}년` : `${m[1]}년 ${Number(m[2])}월 ${Number(m[3])}일`;
+      }
+      return {
+        director: getNames("P57"),
+        writer: getNames("P58"),
+        cast: getNames("P161"),
+        runtime: dur ? `${Math.round(Number(dur.replace("+", "")))}분` : "",
+        release,
+      };
+    } catch { return {}; }
+  }
+
+  async function search(title) {
+    title = String(title || "").trim();
+    if (!title) return null;
+    const compact = title.replace(/\s+/g, "");
+    const koQueries = [`${title} 영화`, title];
+    if (compact !== title) koQueries.push(`${compact} 영화`, compact);
+
+    let res = await searchWikiLang("ko", koQueries, title);
+    const missingCore = !res || [res.director, res.release, res.runtime].filter(Boolean).length <= 1;
+
+    if (res && missingCore && res.qid) {
+      const wd = await fetchWikidataSupplement(res.qid);
+      for (const k of ["director", "writer", "cast", "runtime", "release"]) {
+        if (!res[k] && wd[k]) res[k] = wd[k];
+      }
+    }
+
+    if (!res || !res.director || !res.release || !res.runtime) {
+      const en = await searchWikiLang("en", [`${title} film`, title], title);
+      if (en) {
+        if (!res) res = en;
+        else {
+          for (const k of ["director", "writer", "origin", "release", "runtime", "cast", "genre", "summary"]) {
+            if (!res[k] && en[k]) res[k] = en[k];
+          }
+        }
+      }
+    }
+
+    if (!res) return null;
+    res.query = title;
+    res.updatedAt = Date.now();
+    return res;
+  }
+
+  function formatBlock(info) {
+    if (!info) return "";
+    const rows = [
+      ["작품명", info.matchedTitle || info.query],
+      ["감독", info.director],
+      ["각본", info.writer],
+      ["원작", info.origin],
+      ["개봉/방영일", info.release],
+      ["러닝타임", info.runtime],
+      ["출연", info.cast],
+      ["장르", info.genre],
+      ["개요", info.summary],
+      ["출처", info.sourceUrl],
+    ].filter(([, v]) => v);
+    return rows.map(([k, v]) => `${k}: ${v}`).join("\n");
+  }
+
+  const api = { parseKoreanInfobox, search, formatBlock };
+  root.FilmSearch = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+  <script>
+/* Lee.cord Writer — 02 문학 시리즈 관리 · 챕터(1장, 2장…) 저장 · 자동 위키(개요) 생성
+   - 스토리 구성, 챕터별 스토리, 현재 진행상황, 인물들, 배경, 인물관계도를 자동 관리한다.
+   - Node 환경에서는 module.exports 로도 불러올 수 있다. */
+(function (root) {
+  "use strict";
+
+  const WIKI_FIELDS = [
+    ["premise", "스토리 구성", "전체 플롯, 핵심 갈등, 작품의 주제의식과 톤"],
+    ["chapterSummaries", "챕터별 스토리", "1장 [제목]: 요약 … 형태로 챕터별 줄거리"],
+    ["progress", "현재 진행상황", "현재 작중 시간·장소, 직전 사건 결과, 미회수 복선, 다음 장 과제"],
+    ["characters", "인물들", "인물별 이름·직업/역할·성격 결함·말버릇·현재 상태"],
+    ["setting", "배경", "시대·공간·세계관 규칙·중요 소품"],
+    ["relations", "인물관계도", "인물A ──(관계·감정·갈등)──▶ 인물B (한 줄에 한 관계)"],
+  ];
+
+  function emptyWiki() {
+    return { premise: "", chapterSummaries: "", progress: "", characters: "", setting: "", relations: "", updatedAt: 0 };
+  }
+
+  function createSeries(meta, now) {
+    now = now || Date.now();
+    return {
+      id: now,
+      title: String((meta && meta.title) || "새 시리즈").trim() || "새 시리즈",
+      style: (meta && meta.style) || "",
+      genre: (meta && meta.genre) || "",
+      pov: (meta && meta.pov) || "",
+      signature: (meta && meta.signature) || "",
+      styleSample: (meta && meta.styleSample) || "",
+      createdAt: now,
+      updatedAt: now,
+      wiki: emptyWiki(),
+      chapters: [],
+    };
+  }
+
+  function nextChapterNo(series) {
+    if (!series || !series.chapters || !series.chapters.length) return 1;
+    return Math.max(...series.chapters.map(c => Number(c.no) || 0)) + 1;
+  }
+
+  function saveChapter(seriesList, seriesId, payload, now) {
+    now = now || Date.now();
+    const list = (seriesList || []).map(s => Object.assign({}, s, { chapters: (s.chapters || []).map(c => Object.assign({}, c)) }));
+    const idx = list.findIndex(s => String(s.id) === String(seriesId));
+    if (idx === -1) throw new Error("시리즈를 찾을 수 없습니다.");
+    const s = list[idx];
+    if (payload.meta) {
+      for (const k of ["style", "genre", "pov", "signature", "styleSample"]) {
+        if (payload.meta[k] !== undefined) s[k] = payload.meta[k];
+      }
+      if (payload.meta.seriesTitle) s.title = payload.meta.seriesTitle.trim();
+    }
+
+    const no = Math.max(1, Number(payload.no) || nextChapterNo(s));
+    const text = String(payload.text || "");
+    const firstLine = (text.split("\n").find(l => l.trim()) || "").trim().slice(0, 50);
+    const chTitle = String(payload.title || "").trim() || firstLine || `${no}장`;
+
+    let ch = null;
+    if (payload.chapterId != null) {
+      ch = s.chapters.find(c => String(c.id) === String(payload.chapterId));
+    }
+    if (!ch) {
+      ch = s.chapters.find(c => Number(c.no) === no);
+    }
+    if (ch) {
+      ch.no = no;
+      ch.title = chTitle;
+      ch.text = text;
+      if (payload.summary !== undefined) ch.summary = payload.summary;
+      ch.updatedAt = now;
+    } else {
+      ch = { id: now, no, title: chTitle, text, summary: payload.summary || "", updatedAt: now };
+      s.chapters.push(ch);
+    }
+    s.chapters.sort((a, b) => (Number(a.no) || 0) - (Number(b.no) || 0) || (Number(a.id) || 0) - (Number(b.id) || 0));
+    s.updatedAt = now;
+    return { list, series: s, chapter: ch };
+  }
+
+  function deleteChapter(seriesList, seriesId, chapterId, now) {
+    now = now || Date.now();
+    const list = (seriesList || []).map(s => {
+      if (String(s.id) !== String(seriesId)) return s;
+      return Object.assign({}, s, {
+        updatedAt: now,
+        chapters: (s.chapters || []).filter(c => String(c.id) !== String(chapterId)),
+      });
+    });
+    return list;
+  }
+
+  function updateWiki(seriesList, seriesId, patch, now) {
+    now = now || Date.now();
+    return (seriesList || []).map(s => {
+      if (String(s.id) !== String(seriesId)) return s;
+      const wiki = Object.assign(emptyWiki(), s.wiki || {}, patch, { updatedAt: now });
+      return Object.assign({}, s, { wiki, updatedAt: now });
+    });
+  }
+
+  /* ── 자동 위키(개요) 생성 프롬프트 & 파서 ──────────────── */
+  function buildWikiSystem() {
+    return [
+      "너는 소설 시리즈의 설정집(위키)을 정리하는 전문 편집자다.",
+      "기존 시리즈 위키와 새로 작성된 장(챕터) 원고를 읽고, 다음 장을 어긋남 없이 이어 쓸 수 있도록 시리즈 개요(위키)를 최신 상태로 갱신해라.",
+      "반드시 아래 7개 키를 가진 유효한 JSON 객체 하나만 출력하라. 설명, 머리말, 마크다운 목록 장식은 금지한다.",
+      "",
+      "{",
+      '  "chapterSummary": "이번 장 핵심 사건과 감정/관계 변화 2~3문장 요약",',
+      '  "premise": "스토리 구성: 전체 플롯 방향, 핵심 갈등 축, 주제와 톤",',
+      '  "chapterSummaries": "1장 [제목]: 요약\\n2장 [제목]: 요약 (누적 챕터별 스토리)",',
+      '  "progress": "현재 진행상황: 작중 시간·장소, 직전 사건의 물리적 결과, 미회수 복선/떡밥, 다음 장에서 다룰 과제",',
+      '  "characters": "인물들: 각 인물의 이름·직업/역할·성격/결핍·말투/버릇·현재 물리적/심리적 상태 (줄바꿈 구분)",',
+      '  "setting": "배경: 시대·공간 구조·세계관 규칙·중요 소품과 현재 위치",',
+      '  "relations": "인물A ──(관계·감정·이해관계)──▶ 인물B\\n인물B ──(태도·비밀)──▶ 인물A (한 줄에 한 관계씩)"',
+      "}",
+      "",
+      "주의: 원고에 없는 사실을 지어내지 말고, 기존 위키의 유효한 설정은 유지하면서 이번 장에서 새로 드러나거나 바뀐 사실(부상, 이동, 획득한 소품, 깨진 비밀, 시간 경과)을 정확히 갱신하라.",
+    ].join("\n");
+  }
+
+  function buildWikiUser(series, targetChapter) {
+    const w = (series && series.wiki) || emptyWiki();
+    const lines = [
+      `시리즈 제목: ${series.title}`,
+      `작문 스타일: ${series.style || "미지정"} / 소재·장르: ${series.genre || "미지정"} / 시점: ${series.pov || "미지정"}`,
+      "",
+      "=== 기존 위키 ===",
+    ];
+    for (const [k, label] of WIKI_FIELDS) {
+      if (w[k]) lines.push(`[${label}]\n${w[k]}`);
+    }
+    const chList = (series.chapters || []).map(c => `${c.no}장 [${c.title}]: ${c.summary || "(요약 없음)"}`).join("\n");
+    if (chList) lines.push("", "=== 현재 저장된 챕터 목록 ===", chList);
+    if (targetChapter) {
+      lines.push("", `=== 방금 저장된 ${targetChapter.no}장 (${targetChapter.title}) 원고 ===`, targetChapter.text || "");
+    }
+    return lines.join("\n");
+  }
+
+  function parseWikiResponse(raw) {
+    const txt = String(raw || "").trim();
+    if (!txt) throw new Error("위키 응답이 비어 있습니다.");
+    const candidates = [];
+    const fence = txt.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    if (fence) candidates.push(fence[1].trim());
+    const start = txt.indexOf("{");
+    const end = txt.lastIndexOf("}");
+    if (start !== -1 && end > start) candidates.push(txt.slice(start, end + 1));
+
+    for (const c of candidates) {
+      try {
+        const obj = JSON.parse(c);
+        if (obj && typeof obj === "object" && (obj.premise || obj.characters || obj.progress || obj.relations)) {
+          return {
+            chapterSummary: String(obj.chapterSummary || "").trim(),
+            premise: String(obj.premise || "").trim(),
+            chapterSummaries: String(obj.chapterSummaries || "").trim(),
+            progress: String(obj.progress || "").trim(),
+            characters: String(obj.characters || "").trim(),
+            setting: String(obj.setting || "").trim(),
+            relations: String(obj.relations || "").trim(),
+          };
+        }
+      } catch {}
+    }
+
+    // 섹션 헤더 폴백 파싱
+    const out = emptyWiki();
+    const map = [
+      ["premise", /스토리\s*구성/],
+      ["chapterSummaries", /챕터별\s*스토리/],
+      ["progress", /현재\s*진행상황/],
+      ["characters", /인물들/],
+      ["setting", /배경/],
+      ["relations", /인물관계도/],
+    ];
+    let cur = null;
+    for (const line of txt.split("\n")) {
+      const hit = map.find(([, re]) => re.test(line) && line.length < 30);
+      if (hit) { cur = hit[0]; continue; }
+      if (cur) out[cur] = (out[cur] ? out[cur] + "\n" : "") + line;
+    }
+    for (const [k] of WIKI_FIELDS) out[k] = out[k].trim();
+    if (!WIKI_FIELDS.some(([k]) => out[k])) throw new Error("위키 JSON 파싱에 실패했습니다.");
+    return out;
+  }
+
+  function fallbackLocalWiki(series) {
+    const chs = series.chapters || [];
+    const last = chs[chs.length - 1];
+    const w = series.wiki || emptyWiki();
+    const chapterSummaries = chs.map(c => {
+      if (c.summary) return `${c.no}장 [${c.title}]: ${c.summary}`;
+      const body = (c.text || "").split("\n").slice(1).join(" ").replace(/\s+/g, " ").trim();
+      return `${c.no}장 [${c.title}]: ${body.slice(0, 110)}${body.length > 110 ? "…" : ""}`;
+    }).join("\n");
+
+    let progress = w.progress;
+    if (last) {
+      const tail = (last.text || "").trim().slice(-140).replace(/\s+/g, " ");
+      progress = `${last.no}장 '${last.title}' 까지 작성 완료 (${last.text.length.toLocaleString()}자). 직전 끝부분: "${tail}"`;
+    }
+
+    return {
+      premise: w.premise || `${series.title} (${series.style || "기본"} · ${series.genre || "자유"})`,
+      chapterSummaries: chapterSummaries || w.chapterSummaries || "",
+      progress: progress || "",
+      characters: w.characters || "",
+      setting: w.setting || "",
+      relations: w.relations || "",
+    };
+  }
+
+  function parseRelations(text) {
+    const lines = String(text || "").split("\n").map(l => l.trim()).filter(Boolean);
+    return lines.map(line => {
+      let m = line.match(/^(.+?)\s*──+\((.+?)\)──+[▶>]\s*(.+)$/);
+      if (m) return { from: m[1].trim(), label: m[2].trim(), to: m[3].trim(), arrow: "→" };
+      m = line.match(/^(.+?)\s*(?:->|→|↔)\s*(.+?)(?:\s*[:：]\s*(.+))?$/);
+      if (m) return { from: m[1].trim(), label: (m[3] || "").trim(), to: m[2].trim(), arrow: line.includes("↔") ? "↔" : "→" };
+      return { raw: line };
+    });
+  }
+
+  function buildSeriesContext(series, nextNo) {
+    if (!series) return "";
+    const w = series.wiki || emptyWiki();
+    const targetNo = nextNo || nextChapterNo(series);
+    const chs = series.chapters || [];
+    const prev = chs.filter(c => Number(c.no) < targetNo).slice(-1)[0] || chs[chs.length - 1];
+    const lines = [
+      `=== [시리즈 연재 컨텍스트: ${series.title} · 이번 작성 대상 ${targetNo}장] ===`,
+      "아래 위키(개요)와 직전 장 끝부분의 시간선·공간·인물 상태·말투·복선을 반드시 이어받아 작성하라.",
+    ];
+    for (const [k, label] of WIKI_FIELDS) {
+      if (w[k]) lines.push(`[${label}]\n${w[k]}`);
+    }
+    if (prev && prev.text) {
+      const tail = prev.text.trim().slice(-1500);
+      lines.push(`[직전 ${prev.no}장 (${prev.title}) 끝부분 — 시점·시제·호칭 계승용]\n${tail}`);
+    }
+    return lines.join("\n\n");
+  }
+
+  const api = {
+    WIKI_FIELDS,
+    emptyWiki,
+    createSeries,
+    nextChapterNo,
+    saveChapter,
+    deleteChapter,
+    updateWiki,
+    buildWikiSystem,
+    buildWikiUser,
+    parseWikiResponse,
+    fallbackLocalWiki,
+    parseRelations,
+    buildSeriesContext,
+  };
+
+  root.LitSeries = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+  <script>
 /* Lee.cord Writer — auto-editorial-writer 스킬로 원고를 만드는 개인용 페이지.
    - 스킬 원문: skill/auto-editorial-writer/  (tools/build.py 가 assets/skill-data.js 로 묶음)
    - 모드·입력 칸 정의: 아래 MODES
@@ -1147,9 +2336,34 @@ window.AIKILLER_MODEL = {"ko":{"features":["bigram_repeat","char_entropy","char_
 
   const $ = (s) => document.querySelector(s);
   const SKILL = window.SKILL || {};
-  const store = {
+  const Sync = window.CloudSync;
+  const Film = window.FilmSearch;
+  const Series = window.LitSeries;
+
+  let applyingSync = false;
+  const rawStore = {
     get(k, d) { try { const v = localStorage.getItem("lcw." + k); return v ? JSON.parse(v) : d; } catch { return d; } },
     set(k, v) { try { localStorage.setItem("lcw." + k, JSON.stringify(v)); } catch {} },
+  };
+  function touchMeta(k, ts) {
+    const m = rawStore.get("meta", { forms: {}, deleted: { vault: {}, series: {}, chapters: {} } });
+    m.forms = m.forms || {};
+    m.deleted = m.deleted || { vault: {}, series: {}, chapters: {} };
+    ts = ts || Date.now();
+    if (k.startsWith("form.")) m.forms[k.slice(5)] = ts;
+    else if (k === "mode" || k === "draft" || k === "settings") m[k] = ts;
+    rawStore.set("meta", m);
+    return m;
+  }
+  const store = {
+    get: rawStore.get,
+    set(k, v, opts) {
+      rawStore.set(k, v);
+      if (!applyingSync && !(opts && opts.localOnly)) {
+        touchMeta(k);
+        if (Sync) Sync.schedulePush();
+      }
+    },
   };
 
   /* ── 문학 스타일·소재 카탈로그 (Mode 5) ──────────────────── */
@@ -1277,7 +2491,7 @@ window.AIKILLER_MODEL = {"ko":{"features":["bigram_repeat","char_entropy","char_
     lit: {
       no: "02", skill: 5, kind: "writer",
       tab: "문학",
-      desc: "수집된 문학·작법 레퍼런스를 바탕으로 스타일×소재별 독자적 문체를 구현합니다. AI 상투 묘사를 배제한 자동 소설 원고 작성.",
+      desc: "수집된 문학·작법 레퍼런스를 바탕으로 스타일×소재별 독자적 문체를 구현합니다. 시리즈(1장·2장…) 저장과 자동 위키 연속 집필 지원.",
       refs: (v) => {
         const s = LIT_STYLES[v.style] || LIT_STYLES["순문학 (현대·순수문학)"];
         const g = LIT_GENRES[v.genre] || LIT_GENRES["일상 · 성장 · 드라마"];
@@ -1320,28 +2534,12 @@ window.AIKILLER_MODEL = {"ko":{"features":["bigram_repeat","char_entropy","char_
     film: {
       no: "03", skill: 2, kind: "writer",
       tab: "영화평론",
-      desc: "이동진식 분석의 뼈대와 비유에 Lee.cord 블로그 문체·형식을 입힌 영화 리뷰.",
+      desc: "작품명과 초안·메모만 입력하면 감독·각본·개봉일·러닝타임·출연진 정보를 인터넷에서 자동 검색해 이동진×Lee.cord 문체 리뷰로 완성합니다.",
       refs: ["references/mode2-film-criticism-leecord.md", VOICE, DEAI],
       range: () => [2500, 4500],
       fields: [
         { id: "title", label: "작품명", type: "text", required: true, ph: "예) 어쩔 수가 없다" },
-        { row: [
-          { id: "director", label: "감독", type: "text" },
-          { id: "writer", label: "각본", type: "text" },
-        ] },
-        { row: [
-          { id: "release", label: "방영/개봉일", type: "text", ph: "2025년 9월 24일" },
-          { id: "runtime", label: "러닝타임(분)", type: "number" },
-        ] },
-        { row: [
-          { id: "origin", label: "원작", type: "text" },
-          { id: "watched", label: "시청일", type: "text", ph: "2025.10.16 (목)" },
-        ] },
-        { id: "notes", label: "인상 깊은 장면 · 메모", type: "textarea", rows: 7, ph: "오프닝 쇼트, 반복되는 소품, 음악, 불편했던 점, 비교하고 싶은 작품…" },
-        { row: [
-          { id: "rating", label: "평점 (/5)", type: "text", ph: "4" },
-          { id: "spoiler", label: "스포일러", type: "select", options: ["포함", "미포함"] },
-        ] },
+        { id: "notes", label: "초안 · 메모", type: "textarea", rows: 10, ph: "직접 써 둔 초안, 인상 깊은 장면, 불편했던 점, 평점 메모 등 자유롭게 적어 주세요. 영화 기본 정보는 인터넷에서 자동으로 검색해 기록합니다." },
       ],
     },
     youth: {
@@ -1389,7 +2587,7 @@ window.AIKILLER_MODEL = {"ko":{"features":["bigram_repeat","char_entropy","char_
   const LEGACY = { 1: "news", 2: "film", 3: "youth", 4: "insta" };
   for (const [n, id] of Object.entries(LEGACY)) {
     const old = store.get("form." + n, null);
-    if (old && !store.get("form." + id, null)) store.set("form." + id, old);
+    if (old && !store.get("form." + id, null)) store.set("form." + id, old, { localOnly: true });
   }
   const fixMode = (m) => (MODES[m] ? m : LEGACY[m] || "news");
 
@@ -1397,6 +2595,9 @@ window.AIKILLER_MODEL = {"ko":{"features":["bigram_repeat","char_entropy","char_
   let mode = fixMode(store.get("mode", "news"));
   const sm = () => MODES[mode].skill || 0; // 스킬 Mode 번호
   let images = []; // {name, mediaType, data(base64), url}
+  let activeSeriesId = store.get("seriesActive", "");
+  let activeChapterId = store.get("chapterActive", "");
+  let lastLocalDraftAt = 0;
   // 제공사별 모델 목록. 첫 항목이 기본값. Gemini는 유료 전용 모델이 막히면 FREE_FALLBACK 으로 자동 재시도한다.
   const MODEL_OPTIONS = {
     gemini: [
@@ -1416,6 +2617,122 @@ window.AIKILLER_MODEL = {"ko":{"features":["bigram_repeat","char_entropy","char_
   const FREE_FALLBACK = "gemini-3.5-flash";
   const settingsDefault = { provider: "gemini", model: "gemini-4-hydrogen", apiKey: "", webSearch: false, fallback: true };
   let settings = Object.assign({}, settingsDefault, store.get("settings", {}));
+
+  /* ── 문학 시리즈·위키 & 영화 검색 헬퍼 ─────────────────── */
+  function getSeriesList() { return store.get("series", []); }
+  function getActiveSeries() {
+    if (!activeSeriesId) return null;
+    return getSeriesList().find(s => String(s.id) === String(activeSeriesId)) || null;
+  }
+
+  function seriesBarHTML() {
+    const list = getSeriesList();
+    const s = getActiveSeries();
+    const opts = [`<option value="">단편 · 시리즈 선택 안 함</option>`]
+      .concat(list.map(x => `<option value="${x.id}"${String(x.id) === String(activeSeriesId) ? " selected" : ""}>${escapeHTML(x.title)} (${(x.chapters || []).length}장)</option>`));
+    let chaptersHTML = "";
+    if (s) {
+      const nextNo = Series ? Series.nextChapterNo(s) : ((s.chapters || []).length + 1);
+      const chips = (s.chapters || []).map(c => {
+        const cur = String(c.id) === String(activeChapterId);
+        return `<span class="chapter-item"><button type="button" class="chapter-chip" data-ch-id="${c.id}" aria-current="${cur}">${c.no}장${c.title ? " · " + escapeHTML(c.title.slice(0, 12)) : ""}</button><button type="button" class="chapter-chip-del" data-del-ch="${c.id}" aria-label="${c.no}장 삭제">×</button></span>`;
+      }).join("");
+      const isNew = activeChapterId === "new" || !s.chapters.length;
+      chaptersHTML = `<div class="chapter-bar">${chips}<button type="button" class="chapter-chip" id="newChapterBtn" aria-current="${isNew}">+ ${nextNo}장 쓰기</button></div>`;
+    }
+    return `<div class="series-bar" id="seriesBar">
+      <div class="series-row">
+        <label class="field"><span>소설 시리즈 (불러오기 · 이어쓰기)</span><select id="seriesSelect">${opts.join("")}</select></label>
+        <div class="series-actions">
+          <button type="button" class="link" id="newSeriesBtn">+ 새 시리즈</button>
+          ${s ? `<button type="button" class="link" id="deleteSeriesBtn">삭제</button>` : ""}
+        </div>
+      </div>
+      ${chaptersHTML}
+    </div>`;
+  }
+
+  function seriesWikiHTML(s) {
+    if (!s || !Series) return "";
+    const w = s.wiki || Series.emptyWiki();
+    const rels = Series.parseRelations(w.relations);
+    const relHTML = rels.length
+      ? `<ul class="rel-list" id="relList">${rels.map(r => r.raw
+        ? `<li><span>${escapeHTML(r.raw)}</span></li>`
+        : `<li><strong>${escapeHTML(r.from)}</strong><em>${escapeHTML(r.arrow)} (${escapeHTML(r.label)})</em><strong>${escapeHTML(r.to)}</strong></li>`
+      ).join("")}</ul>`
+      : `<ul class="rel-list" id="relList"></ul>`;
+
+    const fieldsHTML = Series.WIKI_FIELDS.map(([key, label, ph]) => {
+      const val = w[key] || "";
+      const rows = key === "premise" || key === "progress" ? 2 : 3;
+      return `<label class="wiki-field"><span>${label}</span><textarea data-wiki-key="${key}" rows="${rows}" placeholder="${escapeHTML(ph)}">${escapeHTML(val)}</textarea>${key === "relations" ? relHTML : ""}</label>`;
+    }).join("");
+
+    return `<details class="series-wiki" id="seriesWiki"${s.chapters.length ? " open" : ""}>
+      <summary>시리즈 개요 · 자동 위키 (${escapeHTML(s.title)} · ${(s.chapters || []).length}장)</summary>
+      <div class="wiki-tools">
+        <button type="button" class="link" id="refreshWikiBtn">AI로 위키 자동 갱신</button>
+        <button type="button" class="link" id="copyWikiPromptBtn">위키 갱신 프롬프트 복사</button>
+        <span class="status" id="wikiStatus"></span>
+      </div>
+      <div class="wiki-grid">${fieldsHTML}</div>
+    </details>`;
+  }
+
+  function renderFilmInfoBox(title) {
+    const box = $("#filmInfoBox");
+    const st = $("#filmSearchStatus");
+    if (!box || mode !== "film") return;
+    const key = String(title || "").trim();
+    const cache = store.get("filmCache", {});
+    const info = key ? cache[key] : null;
+    if (!info) {
+      box.innerHTML = `<summary>자동 검색된 영화 정보 (아직 검색 전)</summary><p class="hint">‘영화 정보 검색’ 또는 ‘원고 작성’을 누르면 위키백과에서 감독·각본·개봉일·러닝타임·출연진을 자동 조회해 기록합니다.</p>`;
+      return;
+    }
+    const items = [
+      ["작품", info.matchedTitle || info.query],
+      ["감독", info.director],
+      ["각본", info.writer],
+      ["원작", info.origin],
+      ["개봉/방영", info.release],
+      ["러닝타임", info.runtime],
+      ["출연", info.cast],
+      ["장르", info.genre],
+    ].filter(([, val]) => val);
+    const dl = items.map(([k, val]) => `<dt>${escapeHTML(k)}</dt><dd>${escapeHTML(val)}</dd>`).join("")
+      + (info.sourceUrl ? `<dt>출처</dt><dd><a href="${escapeHTML(info.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHTML(info.matchedTitle || "위키백과")} ↗</a></dd>` : "");
+    box.innerHTML = `<summary>자동 검색된 영화 정보 · ${escapeHTML(info.matchedTitle || key)}</summary><dl class="film-info-dl">${dl}</dl>`;
+    box.open = true;
+    if (st) st.textContent = `확인됨: ${[info.director, info.release, info.runtime].filter(Boolean).join(" · ") || info.matchedTitle}`;
+  }
+
+  async function ensureFilmInfo(title, opts) {
+    title = String(title || "").trim();
+    if (!title || !Film) return null;
+    const cache = store.get("filmCache", {});
+    if (!(opts && opts.force) && cache[title]) {
+      renderFilmInfoBox(title);
+      return cache[title];
+    }
+    const st = $("#filmSearchStatus");
+    if (st) st.textContent = "인터넷에서 영화 정보 검색 중…";
+    try {
+      const info = await Film.search(title);
+      if (info) {
+        cache[title] = info;
+        store.set("filmCache", cache);
+        renderFilmInfoBox(title);
+        return info;
+      }
+      if (st) st.textContent = "위키백과에서 찾지 못했습니다 (작성 시 검색 보완 시도).";
+      return null;
+    } catch (e) {
+      if (st) st.textContent = "영화 검색 오류: " + e.message;
+      return null;
+    }
+  }
 
   /* ── 렌더링 ────────────────────────────────────────────── */
   function renderTabs() {
@@ -1460,21 +2777,29 @@ window.AIKILLER_MODEL = {"ko":{"features":["bigram_repeat","char_entropy","char_
     const m = MODES[mode];
     const values = store.get("form." + mode, {});
     $("#modeDesc").textContent = m.desc;
+    document.body.dataset.mode = mode;
+    document.body.dataset.kind = m.kind;
+
     if (m.kind === "killer") {
       $("#form").innerHTML = window.KillerUI.formHTML();
     } else if (m.kind === "soon") {
       $("#form").innerHTML = `<p class="soon">준비중</p>`;
     } else {
-      let html = m.fields.map(f => {
+      const s = mode === "lit" ? getActiveSeries() : null;
+      let html = (mode === "lit" ? seriesBarHTML() : "") + m.fields.map(f => {
         const block = f.row ? `<div class="row">${f.row.map(x => fieldHTML(x, values)).join("")}</div>` : fieldHTML(f, values);
-        return (mode === "lit" && f.id === "signature")
-          ? block + `<details class="style-card" id="styleCard"></details>`
-          : block;
+        if (mode === "lit" && f.id === "signature") {
+          return block + `<details class="style-card" id="styleCard"></details>` + (s ? seriesWikiHTML(s) : "");
+        }
+        if (mode === "film" && f.id === "title") {
+          return block + `<div class="film-info-head"><span id="filmSearchStatus">작성 시 인터넷에서 영화 정보를 자동 검색합니다.</span><button class="link" id="filmSearchBtn" type="button">영화 정보 검색</button></div><details class="film-info" id="filmInfoBox"></details>`;
+        }
+        return block;
       }).join("");
       $("#form").innerHTML = html;
       if (mode === "lit") renderStyleCard(readForm());
+      if (mode === "film") renderFilmInfoBox(values.title);
     }
-    document.body.dataset.kind = m.kind;
     $("#generate").textContent = m.kind === "killer" ? "AI 판별" : "원고 작성";
     $("#generate").disabled = m.kind === "soon";
     $("#copyPrompt").hidden = m.kind !== "writer";
@@ -1522,7 +2847,7 @@ window.AIKILLER_MODEL = {"ko":{"features":["bigram_repeat","char_entropy","char_
         sm() === 4 ? "- 첨부 이미지를 직접 읽어 이미지 속 글자와 장면을 반영한다. 이미지가 없으면 캡션과 입력 글자만 근거로 쓴다." : "",
         sm() === 5 ? "- 첫 줄에 작품 제목 한 줄, 빈 줄, 이어서 본문만 출력한다. 마크다운(#, **, * 목록), 작가의 말, 인물 소개, 줄거리 요약을 절대 붙이지 않는다." : "",
         sm() === 5 ? "- 한국 소설 문법에 맞게 대사와 지문은 반드시 줄바꿈으로 분리하고, AI 상용구(피식 웃었다, 씁쓸한 미소, 눈빛이 흔들렸다, 입꼬리가 올라갔다 등)를 절대 쓰지 않는다." : "",
-        sm() === 5 ? "- '앞선 원고'가 있으면 마지막 문장의 시제·시점·호칭·공간을 끊김 없이 이어 쓰고, '참고 문체 샘플'이 있으면 그 리듬과 어조를 최우선으로 반영한다." : "",
+        sm() === 5 ? "- 시리즈 위키 또는 '앞선 원고'가 있으면 인물·관계·배경·시간선·시점·시제를 끊김 없이 이어 쓴다." : "",
       ].filter(Boolean).join("\n"),
     ];
     return parts.join("\n\n");
@@ -1536,18 +2861,34 @@ window.AIKILLER_MODEL = {"ko":{"features":["bigram_repeat","char_entropy","char_
       if (f.type === "file") return;
       if (v[f.id]) lines.push(`${f.label.replace(/\s*\(.*?\)\s*/g, "").replace(/^\d+\.\s*/, "")}: ${v[f.id]}`);
     });
-    if (sm() === 2 && !v.rating) lines.push("평점: 원고 내용에 맞게 제안");
+    if (sm() === 2) {
+      const cache = store.get("filmCache", {});
+      const info = v.title ? cache[v.title] : null;
+      if (info && Film) {
+        lines.push("", "=== [자동 검색된 영화 정보] ===", Film.formatBlock(info));
+      }
+      if (!/평점/.test(v.notes || "")) lines.push("평점: 원고 내용에 맞게 제안");
+    }
     if (sm() === 4 && images.length) lines.push(`첨부 이미지: ${images.length}장`);
+    if (sm() === 5 && Series) {
+      const s = getActiveSeries();
+      if (s) {
+        const ch = (s.chapters || []).find(c => String(c.id) === String(activeChapterId));
+        const targetNo = activeChapterId === "new" ? Series.nextChapterNo(s) : (ch ? ch.no : Series.nextChapterNo(s));
+        lines.push("", Series.buildSeriesContext(s, targetNo));
+      }
+    }
     lines.push("", `목표 분량: ${lo.toLocaleString()}~${hi.toLocaleString()}자 (공백 포함)`);
     return lines.join("\n");
   }
 
   /* ── 모델 호출 ─────────────────────────────────────────── */
-  async function callAnthropic(system, user) {
-    const content = images.map(i => ({ type: "image", source: { type: "base64", media_type: i.mediaType, data: i.data } }));
+  async function callAnthropic(system, user, opts) {
+    const imgs = opts && opts.noImages ? [] : images;
+    const content = imgs.map(i => ({ type: "image", source: { type: "base64", media_type: i.mediaType, data: i.data } }));
     content.push({ type: "text", text: user });
     const body = { model: settings.model || "claude-sonnet-5-5", max_tokens: 16000, system, messages: [{ role: "user", content }] };
-    if (settings.webSearch && (sm() === 1 || sm() === 2 || sm() === 3))
+    if (!(opts && opts.noImages) && settings.webSearch && (sm() === 1 || sm() === 2 || sm() === 3))
       body.tools = [{ type: "web_search_20250305", name: "web_search", max_uses: 5 }];
     const res = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
@@ -1567,8 +2908,9 @@ window.AIKILLER_MODEL = {"ko":{"features":["bigram_repeat","char_entropy","char_
     };
   }
 
-  async function callOpenAI(system, user) {
-    const content = [{ type: "text", text: user }, ...images.map(i => ({ type: "image_url", image_url: { url: `data:${i.mediaType};base64,${i.data}` } }))];
+  async function callOpenAI(system, user, opts) {
+    const imgs = opts && opts.noImages ? [] : images;
+    const content = [{ type: "text", text: user }, ...imgs.map(i => ({ type: "image_url", image_url: { url: `data:${i.mediaType};base64,${i.data}` } }))];
     const res = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
       headers: { "content-type": "application/json", authorization: "Bearer " + settings.apiKey },
@@ -1579,20 +2921,26 @@ window.AIKILLER_MODEL = {"ko":{"features":["bigram_repeat","char_entropy","char_
     return { text: data.choices?.[0]?.message?.content || "", truncated: data.choices?.[0]?.finish_reason === "length" };
   }
 
-  async function callGemini(system, user, model) {
-    const parts = images.map(i => ({ inline_data: { mime_type: i.mediaType, data: i.data } }));
+  async function callGemini(system, user, model, opts) {
+    const imgs = opts && opts.noImages ? [] : images;
+    const parts = imgs.map(i => ({ inline_data: { mime_type: i.mediaType, data: i.data } }));
     parts.push({ text: user });
+    const body = {
+      systemInstruction: { parts: [{ text: system }] },
+      contents: [{ role: "user", parts }],
+      generationConfig: { maxOutputTokens: 32768 }, // 생각(thinking) 토큰도 이 한도에 포함되므로 넉넉히
+    };
+    if (opts && opts.tryGoogleSearch) body.tools = [{ google_search: {} }];
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-goog-api-key": settings.apiKey },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: system }] },
-        contents: [{ role: "user", parts }],
-        generationConfig: { maxOutputTokens: 32768 }, // 생각(thinking) 토큰도 이 한도에 포함되므로 넉넉히
-      }),
+      body: JSON.stringify(body),
     });
     const data = await res.json();
     if (!res.ok) {
+      if (opts && opts.tryGoogleSearch && [400, 403, 429].includes(res.status)) {
+        return callGemini(system, user, model, Object.assign({}, opts, { tryGoogleSearch: false }));
+      }
       const err = new Error(data?.error?.message || res.status);
       err.status = res.status;
       throw err;
@@ -1609,26 +2957,26 @@ window.AIKILLER_MODEL = {"ko":{"features":["bigram_repeat","char_entropy","char_
     return [403, 429].includes(e.status) || /quota|billing|free tier|RESOURCE_EXHAUSTED|PERMISSION_DENIED|not (found|supported)/i.test(e.message);
   }
 
-  async function callOnce(system, user, model) {
-    if (settings.provider === "openai") return callOpenAI(system, user);
-    if (settings.provider !== "gemini") return callAnthropic(system, user);
+  async function callOnce(system, user, model, opts) {
+    if (settings.provider === "openai") return callOpenAI(system, user, opts);
+    if (settings.provider !== "gemini") return callAnthropic(system, user, opts);
     try {
-      return await callGemini(system, user, model);
+      return await callGemini(system, user, model, opts);
     } catch (e) {
       if (!settings.fallback || model === FREE_FALLBACK || !isPaidOnlyError(e)) throw e;
-      const r = await callGemini(system, user, FREE_FALLBACK);
+      const r = await callGemini(system, user, FREE_FALLBACK, opts);
       r.note = `${model} 사용 불가 → 무료 모델 ${FREE_FALLBACK}로 작성`;
       return r;
     }
   }
 
   // 응답이 한도 초과 등으로 잘리면 한 번 자동으로 다시 요청한다
-  async function callModel(system, user) {
+  async function callModel(system, user, opts) {
     const model = settings.model || (MODEL_OPTIONS[settings.provider] || [])[0]?.[0];
-    let r = await callOnce(system, user, model);
+    let r = await callOnce(system, user, model, opts);
     if (r.truncated) {
       status("응답이 중간에 잘려 다시 요청합니다…", true);
-      const again = await callOnce(system, user, model);
+      const again = await callOnce(system, user, model, opts);
       if (!again.truncated || again.text.length > r.text.length) r = again;
     }
     if (r.truncated) r.note = "응답이 중간에 잘렸습니다. ‘원고 작성’을 다시 눌러 주세요.";
@@ -1641,7 +2989,9 @@ window.AIKILLER_MODEL = {"ko":{"features":["bigram_repeat","char_entropy","char_
 
   /* ── 동작 ──────────────────────────────────────────────── */
   function validate(v) {
-    const miss = allFields(MODES[mode]).filter(f => f.required && !v[f.id]);
+    const activeLitSeries = mode === "lit" ? getActiveSeries() : null;
+    const hasSeriesCtx = !!(activeLitSeries && ((activeLitSeries.chapters && activeLitSeries.chapters.length) || (activeLitSeries.wiki && activeLitSeries.wiki.premise)));
+    const miss = allFields(MODES[mode]).filter(f => f.required && !v[f.id] && !(hasSeriesCtx && f.id === "topic"));
     if (miss.length) { status(`'${miss[0].label}'을(를) 입력하세요.`); return false; }
     if (sm() === 4 && !images.length && !v.caption && !v.ocr) { status("사진이나 캡션 중 하나는 있어야 합니다."); return false; }
     if (linkOnly(v.facts || v.notes || v.draft || "")) linkWarning = true; else linkWarning = false;
@@ -1664,9 +3014,12 @@ window.AIKILLER_MODEL = {"ko":{"features":["bigram_repeat","char_entropy","char_
     const timer = setInterval(() => { btn.textContent = `작성 중… ${Math.round((Date.now() - t0) / 1000)}초`; }, 500);
     btn.textContent = "작성 중…";
     try {
+      const filmInfo = sm() === 2 ? await ensureFilmInfo(v.title) : null;
       const system = buildSystem(v), user = buildUser(v);
-      const { text, note } = await callModel(system, user);
+      const { text, note } = await callModel(system, user, { tryGoogleSearch: sm() === 2 && !filmInfo });
       $("#output").value = clean(text);
+      lastLocalDraftAt = Date.now();
+      store.set("draft", $("#output").value);
       updateCount(); runAudit();
       if (linkWarning) $("#audit").insertAdjacentHTML("afterbegin", `<li class="WARN"><b>WARN</b><span>자료 칸에 링크만 있습니다. 모델은 링크를 열어 읽지 못하니, 필요한 본문을 붙여 넣어야 사실관계가 정확해집니다.</span></li>`);
       status(note || "작성 완료", !!note);
@@ -1682,6 +3035,7 @@ window.AIKILLER_MODEL = {"ko":{"features":["bigram_repeat","char_entropy","char_
     if (MODES[mode].kind !== "writer") return;
     const v = readForm();
     if (!validate(v)) return;
+    if (sm() === 2) await ensureFilmInfo(v.title);
     const text = buildSystem(v) + "\n\n=== 요청 ===\n" + buildUser(v);
     await copy(text);
     status(images.length ? "프롬프트 복사됨 · 이미지는 채팅창에 따로 첨부하세요" : "프롬프트 복사됨");
@@ -1718,11 +3072,20 @@ window.AIKILLER_MODEL = {"ko":{"features":["bigram_repeat","char_entropy","char_
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
+  function recordTombstone(type, id) {
+    const m = rawStore.get("meta", { forms: {}, deleted: { vault: {}, series: {}, chapters: {} } });
+    m.deleted = m.deleted || { vault: {}, series: {}, chapters: {} };
+    m.deleted[type] = m.deleted[type] || {};
+    m.deleted[type][String(id)] = Date.now();
+    rawStore.set("meta", m);
+  }
+
   function archive() {
     const text = $("#output").value;
     if (!text.trim()) return status("보관할 원고가 없습니다.");
     const list = store.get("vault", []);
-    list.unshift({ id: Date.now(), mode, title: firstLine(), text });
+    const now = Date.now();
+    list.unshift({ id: now, updatedAt: now, mode, title: firstLine(), text });
     store.set("vault", list.slice(0, 50));
     renderVault(); status("보관함에 저장");
   }
@@ -1736,6 +3099,312 @@ window.AIKILLER_MODEL = {"ko":{"features":["bigram_repeat","char_entropy","char_
       const im = MODES[fixMode(it.mode)];
       return `<li><button type="button" data-open="${it.id}"><time>${ds}</time>${im.no} · ${escapeHTML(it.title)}</button><button type="button" data-del="${it.id}" aria-label="삭제">×</button></li>`;
     }).join("");
+  }
+
+  /* ── 문학 시리즈 저장 · 챕터 전환 · 위키 자동 갱신 ───── */
+  async function refreshSeriesWiki(seriesId, targetChapter) {
+    if (!Series) return;
+    const list = getSeriesList();
+    const s = list.find(x => String(x.id) === String(seriesId));
+    if (!s) return;
+    const chs = s.chapters || [];
+    const target = targetChapter || chs.find(c => String(c.id) === String(activeChapterId)) || chs[chs.length - 1] || null;
+    if (!target && !chs.length) {
+      const ws = $("#wikiStatus");
+      if (ws) ws.textContent = "먼저 1장 이상의 원고를 저장하세요.";
+      return;
+    }
+    const btn = $("#refreshWikiBtn");
+    const ws = $("#wikiStatus");
+    if (btn) btn.disabled = true;
+    if (ws) ws.textContent = "위키(개요) 자동 정리 중…";
+    if (!settings.apiKey) {
+      const nextList = Series.updateWiki(list, s.id, Series.fallbackLocalWiki(s));
+      store.set("series", nextList);
+      if (mode === "lit" && String(activeSeriesId) === String(s.id)) renderForm();
+      const ws2 = $("#wikiStatus");
+      if (ws2) ws2.textContent = "API 키 없음 → 기본 줄거리만 반영 (‘위키 갱신 프롬프트 복사’ 활용 가능)";
+      if (btn) btn.disabled = false;
+      return;
+    }
+    try {
+      const { text } = await callModel(Series.buildWikiSystem(), Series.buildWikiUser(s, target), { noImages: true });
+      const parsed = Series.parseWikiResponse(text);
+      let nextList = getSeriesList().map(item => {
+        if (String(item.id) !== String(s.id)) return item;
+        const nextChapters = (item.chapters || []).map(c =>
+          target && String(c.id) === String(target.id) && parsed.chapterSummary
+            ? Object.assign({}, c, { summary: parsed.chapterSummary, updatedAt: Date.now() })
+            : c
+        );
+        return Object.assign({}, item, { chapters: nextChapters });
+      });
+      nextList = Series.updateWiki(nextList, s.id, {
+        premise: parsed.premise,
+        chapterSummaries: parsed.chapterSummaries,
+        progress: parsed.progress,
+        characters: parsed.characters,
+        setting: parsed.setting,
+        relations: parsed.relations,
+      });
+      store.set("series", nextList);
+      if (mode === "lit" && String(activeSeriesId) === String(s.id)) renderForm();
+      const ws2 = $("#wikiStatus");
+      if (ws2) ws2.textContent = "위키(개요) 자동 갱신 완료";
+      status("시리즈 위키 갱신 완료");
+    } catch (e) {
+      const nextList = Series.updateWiki(getSeriesList(), s.id, Series.fallbackLocalWiki(s));
+      store.set("series", nextList);
+      if (mode === "lit" && String(activeSeriesId) === String(s.id)) renderForm();
+      const ws2 = $("#wikiStatus");
+      if (ws2) ws2.textContent = "위키 갱신 오류: " + e.message;
+      status("위키 갱신 오류: " + e.message, true);
+    } finally {
+      const btn2 = $("#refreshWikiBtn");
+      if (btn2) btn2.disabled = false;
+    }
+  }
+
+  function openSeriesDialog(opts) {
+    if (!Series) return;
+    const newOnly = opts && opts.newOnly;
+    const text = $("#output").value;
+    const hasText = !!(text && text.trim());
+    if (!newOnly && !hasText) return status("시리즈로 저장할 원고가 없습니다.");
+
+    const list = getSeriesList();
+    const selEl = $("#sdSeries");
+    selEl.innerHTML = [`<option value="">+ 새 시리즈 만들기</option>`]
+      .concat(list.map(s => `<option value="${s.id}">${escapeHTML(s.title)} (${(s.chapters || []).length}장)</option>`))
+      .join("");
+
+    const v = mode === "lit" ? readForm() : store.get("form.lit", {});
+    const targetSid = newOnly ? "" : (activeSeriesId || "");
+    selEl.value = list.some(s => String(s.id) === String(targetSid)) ? String(targetSid) : "";
+
+    const curS = selEl.value ? list.find(s => String(s.id) === selEl.value) : null;
+    $("#sdNewTitleRow").hidden = !!curS;
+    $("#sdNewTitle").value = curS ? "" : (v.title || firstLine() || "");
+
+    const showChapter = !newOnly && hasText;
+    $("#seriesDialog h2").textContent = showChapter ? "시리즈로 저장" : "새 시리즈 만들기";
+    $("#sdChapterNo").closest(".row").hidden = !showChapter;
+    $("#sdAutoWiki").closest("label").hidden = !showChapter;
+
+    if (showChapter) {
+      if (curS) {
+        const curCh = (curS.chapters || []).find(c => String(c.id) === String(activeChapterId));
+        if (curCh && activeChapterId !== "new") {
+          $("#sdChapterNo").value = curCh.no;
+          $("#sdChapterTitle").value = curCh.title || "";
+        } else {
+          const nextNo = Series.nextChapterNo(curS);
+          $("#sdChapterNo").value = nextNo;
+          $("#sdChapterTitle").value = `${nextNo}장`;
+        }
+      } else {
+        $("#sdChapterNo").value = 1;
+        $("#sdChapterTitle").value = (text.split("\n").find(l => l.trim()) || "").trim().slice(0, 40) || "1장";
+      }
+      $("#sdAutoWiki").checked = true;
+    }
+    $("#seriesDialog").showModal();
+  }
+
+  async function commitSeriesDialog() {
+    if (!Series) return;
+    const sel = $("#sdSeries").value;
+    const v = mode === "lit" ? readForm() : store.get("form.lit", {});
+    let seriesList = getSeriesList().slice();
+    let seriesObj = sel ? seriesList.find(s => String(s.id) === String(sel)) : null;
+
+    if (!seriesObj) {
+      const sTitle = $("#sdNewTitle").value.trim() || v.title || firstLine() || "새 시리즈";
+      seriesObj = Series.createSeries({
+        title: sTitle,
+        style: v.style,
+        genre: v.genre,
+        pov: v.pov,
+        signature: v.signature,
+        styleSample: v.styleSample,
+      });
+      seriesList.unshift(seriesObj);
+    }
+
+    const text = $("#output").value;
+    const hasChapterFields = !$("#sdChapterNo").closest(".row").hidden && text.trim();
+    if (!hasChapterFields) {
+      store.set("series", seriesList);
+      activeSeriesId = String(seriesObj.id);
+      activeChapterId = "new";
+      store.set("seriesActive", activeSeriesId, { localOnly: true });
+      store.set("chapterActive", activeChapterId, { localOnly: true });
+      if (mode === "lit") renderForm();
+      status(`시리즈 '${seriesObj.title}' 생성됨`);
+      return;
+    }
+
+    const no = Math.max(1, Number($("#sdChapterNo").value) || 1);
+    const chTitle = $("#sdChapterTitle").value.trim();
+    const existingCh = String(seriesObj.id) === String(activeSeriesId) && activeChapterId && activeChapterId !== "new"
+      ? (seriesObj.chapters || []).find(c => String(c.id) === String(activeChapterId))
+      : null;
+    const targetChId = existingCh && Number(existingCh.no) === no ? existingCh.id : undefined;
+
+    const res = Series.saveChapter(seriesList, seriesObj.id, {
+      no,
+      title: chTitle,
+      text,
+      chapterId: targetChId,
+      meta: {
+        style: v.style,
+        genre: v.genre,
+        pov: v.pov,
+        signature: v.signature,
+        styleSample: v.styleSample,
+      },
+    });
+    const nextList = Series.updateWiki(res.list, res.series.id, Series.fallbackLocalWiki(res.series));
+    store.set("series", nextList);
+    activeSeriesId = String(res.series.id);
+    activeChapterId = String(res.chapter.id);
+    store.set("seriesActive", activeSeriesId, { localOnly: true });
+    store.set("chapterActive", activeChapterId, { localOnly: true });
+    if (mode === "lit") renderForm();
+    status(`${res.series.title} ${res.chapter.no}장 저장됨`);
+
+    if ($("#sdAutoWiki").checked) {
+      await refreshSeriesWiki(res.series.id, res.chapter);
+    }
+  }
+
+  function syncSeriesMetaToForm(s) {
+    if (!s) return;
+    const cur = store.get("form.lit", {});
+    const merged = Object.assign({}, cur, {
+      style: s.style || cur.style || Object.keys(LIT_STYLES)[0],
+      genre: s.genre || cur.genre || Object.keys(LIT_GENRES)[0],
+      pov: s.pov || cur.pov || "자동",
+      signature: s.signature || cur.signature || Object.keys(LIT_SIGNATURES)[0],
+      styleSample: s.styleSample !== undefined ? s.styleSample : (cur.styleSample || ""),
+    });
+    store.set("form.lit", merged);
+  }
+
+  /* ── 클라우드 동기화 스냅샷 연동 ───────────────────────── */
+  function updateSyncStatusUI(text, state) {
+    const btn = $("#syncBtn");
+    const target = $("#syncStatusLabel") || btn;
+    if (btn) btn.dataset.state = state || "idle";
+    if (target) target.textContent = text || "기기 동기화";
+    const hint = $("#syncStatusHint");
+    if (hint && state) {
+      const cfg = Sync ? Sync.getConfig() : {};
+      const timeStr = cfg.lastSyncAt ? ` · 마지막 동기화 ${new Date(cfg.lastSyncAt).toLocaleTimeString()}` : "";
+      hint.textContent = `${text}${timeStr}`;
+    }
+  }
+
+  function getLocalSnapshot() {
+    const meta = rawStore.get("meta", { forms: {}, deleted: { vault: {}, series: {}, chapters: {} } });
+    const forms = {};
+    for (const k of ORDER) {
+      if (MODES[k].kind !== "writer") continue;
+      const val = rawStore.get("form." + k, null);
+      if (val) forms[k] = { value: val, updatedAt: Number((meta.forms && meta.forms[k]) || 0) };
+    }
+    const sObj = Object.assign({}, settings, { updatedAt: Number(meta.settings || 0) });
+    return {
+      version: 1,
+      updatedAt: Date.now(),
+      mode: { value: mode, updatedAt: Number(meta.mode || 0) },
+      draft: { value: $("#output").value, updatedAt: Number(meta.draft || lastLocalDraftAt || 0) },
+      settings: sObj,
+      plainApiKey: settings.apiKey || "",
+      forms,
+      filmCache: rawStore.get("filmCache", {}),
+      vault: rawStore.get("vault", []),
+      series: rawStore.get("series", []),
+      deleted: meta.deleted || { vault: {}, series: {}, chapters: {} },
+    };
+  }
+
+  function applyMergedSnapshot(merged, decryptedApiKey) {
+    if (!merged || typeof merged !== "object") return;
+    applyingSync = true;
+    try {
+      const prevFormSig = JSON.stringify([mode, rawStore.get("form." + mode, {}), rawStore.get("series", []), rawStore.get("filmCache", {})]);
+      const meta = rawStore.get("meta", { forms: {}, deleted: { vault: {}, series: {}, chapters: {} } });
+      meta.forms = meta.forms || {};
+
+      if (merged.deleted) meta.deleted = merged.deleted;
+      if (merged.vault) rawStore.set("vault", merged.vault);
+      if (merged.series) rawStore.set("series", merged.series);
+      if (merged.filmCache) rawStore.set("filmCache", merged.filmCache);
+
+      if (merged.forms) {
+        for (const [k, entry] of Object.entries(merged.forms)) {
+          if (!entry) continue;
+          const val = entry.value !== undefined ? entry.value : entry;
+          rawStore.set("form." + k, val);
+          if (entry.updatedAt) meta.forms[k] = entry.updatedAt;
+        }
+      }
+
+      if (merged.settings) {
+        const nextKey = decryptedApiKey || settings.apiKey || "";
+        settings = Object.assign({}, settingsDefault, merged.settings, { apiKey: nextKey });
+        rawStore.set("settings", settings);
+        if (merged.settings.updatedAt) meta.settings = merged.settings.updatedAt;
+      } else if (decryptedApiKey) {
+        settings = Object.assign({}, settings, { apiKey: decryptedApiKey });
+        rawStore.set("settings", settings);
+      }
+
+      if (merged.mode && merged.mode.value && MODES[fixMode(merged.mode.value)]) {
+        const remT = Number(merged.mode.updatedAt || 0);
+        const locT = Number(meta.mode || 0);
+        if (remT >= locT) {
+          mode = fixMode(merged.mode.value);
+          rawStore.set("mode", mode);
+          meta.mode = remT;
+        }
+      }
+
+      const curSeries = getActiveSeries();
+      if (!curSeries) {
+        if (activeSeriesId) { activeSeriesId = ""; activeChapterId = ""; rawStore.set("seriesActive", ""); rawStore.set("chapterActive", ""); }
+      } else if (activeChapterId && activeChapterId !== "new") {
+        const hasCh = (curSeries.chapters || []).some(c => String(c.id) === String(activeChapterId));
+        if (!hasCh) {
+          activeChapterId = curSeries.chapters.length ? String(curSeries.chapters[curSeries.chapters.length - 1].id) : "new";
+          rawStore.set("chapterActive", activeChapterId);
+        }
+      }
+
+      if (merged.draft && merged.draft.value !== undefined) {
+        const remT = Number(merged.draft.updatedAt || 0);
+        const locT = Number(meta.draft || lastLocalDraftAt || 0);
+        if (remT > locT || (!locT && !$("#output").value && merged.draft.value)) {
+          $("#output").value = merged.draft.value;
+          rawStore.set("draft", merged.draft.value);
+          meta.draft = remT;
+          lastLocalDraftAt = remT;
+        }
+      }
+
+      rawStore.set("meta", meta);
+      renderTabs();
+      renderVault();
+      updateCount();
+      const nextFormSig = JSON.stringify([mode, rawStore.get("form." + mode, {}), rawStore.get("series", []), rawStore.get("filmCache", {})]);
+      const activeEl = document.activeElement;
+      const typingInsideForm = activeEl && $("#form").contains(activeEl) && /^(INPUT|TEXTAREA|SELECT)$/.test(activeEl.tagName);
+      if (prevFormSig !== nextFormSig && !typingInsideForm) renderForm();
+      else if (mode === "film") renderFilmInfoBox(readForm().title);
+    } finally {
+      applyingSync = false;
+    }
   }
 
   /* ── 이미지: 긴 변 1568px로 줄여 base64 보관 ───────────── */
@@ -1760,18 +3429,45 @@ window.AIKILLER_MODEL = {"ko":{"features":["bigram_repeat","char_entropy","char_
     $("#apiKey").value = settings.apiKey;
     $("#webSearch").checked = settings.webSearch;
     $("#fallback").checked = settings.fallback !== false;
+    if (Sync) {
+      const cfg = Sync.getConfig();
+      $("#syncToken").value = cfg.token || "";
+      $("#syncApiKey").checked = cfg.syncApiKey !== false;
+      $("#syncStatusHint").textContent = cfg.token
+        ? `연결됨${cfg.lastSyncAt ? " · 마지막 동기화 " + new Date(cfg.lastSyncAt).toLocaleTimeString() : ""}`
+        : "GitHub 토큰을 입력하면 모든 기기에서 동일한 원고·시리즈·설정을 이어쓸 수 있습니다.";
+    }
     fillModels(settings.provider, settings.model);
     $("#settings").showModal();
   }
-  function saveSettings() {
-    settings = {
+  function readSettingsForm() {
+    return {
       provider: $("#provider").value,
       model: $("#model").value.trim(),
       apiKey: $("#apiKey").value.trim(),
       webSearch: $("#webSearch").checked,
       fallback: $("#fallback").checked,
     };
-    store.set("settings", settings);
+  }
+  function settingsChanged(nextSettings) {
+    return ["provider", "model", "apiKey", "webSearch", "fallback"].some(
+      k => nextSettings[k] !== (k === "fallback" ? settings.fallback !== false : settings[k])
+    );
+  }
+  function saveSettings() {
+    const nextSettings = readSettingsForm();
+    if (settingsChanged(nextSettings)) {
+      settings = nextSettings;
+      store.set("settings", settings);
+    }
+    if (Sync) {
+      const t = $("#syncToken").value.trim();
+      const sa = $("#syncApiKey").checked;
+      const prev = Sync.getConfig();
+      Sync.setConfig({ token: t, syncApiKey: sa });
+      if (t && t !== prev.token) Sync.connect(t, sa);
+      else if (t) Sync.pushNow();
+    }
     status("설정 저장");
   }
 
@@ -1791,17 +3487,152 @@ window.AIKILLER_MODEL = {"ko":{"features":["bigram_repeat","char_entropy","char_
     renderTabs(); renderForm(); $("#audit").innerHTML = "";
   });
   $("#form").addEventListener("input", e => {
+    if (e.target.matches("[data-wiki-key]") && activeSeriesId && Series) {
+      const key = e.target.dataset.wikiKey;
+      const val = e.target.value;
+      const nextList = Series.updateWiki(getSeriesList(), activeSeriesId, { [key]: val });
+      store.set("series", nextList);
+      if (key === "relations" && $("#relList")) {
+        const rels = Series.parseRelations(val);
+        $("#relList").innerHTML = rels.map(r => r.raw
+          ? `<li><span>${escapeHTML(r.raw)}</span></li>`
+          : `<li><strong>${escapeHTML(r.from)}</strong><em>${escapeHTML(r.arrow)} (${escapeHTML(r.label)})</em><strong>${escapeHTML(r.to)}</strong></li>`
+        ).join("");
+      }
+      return;
+    }
+    if (e.target.id === "seriesSelect") return;
     if (e.target.type === "file" || MODES[mode].kind !== "writer") return;
     const v = readForm();
     store.set("form." + mode, v);
     if (mode === "lit") renderStyleCard(v);
+    if (mode === "film" && e.target.name === "title") renderFilmInfoBox(v.title);
   });
   $("#form").addEventListener("change", e => {
+    if (e.target.id === "seriesSelect") {
+      activeSeriesId = e.target.value;
+      store.set("seriesActive", activeSeriesId, { localOnly: true });
+      const s = getActiveSeries();
+      if (s) {
+        syncSeriesMetaToForm(s);
+        const chs = s.chapters || [];
+        if (chs.length) {
+          const last = chs[chs.length - 1];
+          activeChapterId = String(last.id);
+          $("#output").value = last.text || "";
+          lastLocalDraftAt = Date.now();
+          store.set("draft", $("#output").value);
+        } else {
+          activeChapterId = "new";
+        }
+        store.set("chapterActive", activeChapterId, { localOnly: true });
+        renderForm(); updateCount(); $("#audit").innerHTML = "";
+        status(`${s.title} 불러옴`);
+      } else {
+        activeChapterId = "";
+        store.set("chapterActive", "", { localOnly: true });
+        renderForm();
+      }
+      return;
+    }
+    if (e.target.matches("[data-wiki-key]")) return;
     if (e.target.name === "images") return loadImages(e.target.files);
     if (MODES[mode].kind !== "writer") return;
     const v = readForm();
     store.set("form." + mode, v);
     if (mode === "lit") renderStyleCard(v);
+    if (mode === "film" && e.target.name === "title" && v.title) ensureFilmInfo(v.title);
+  });
+  $("#form").addEventListener("click", async e => {
+    const newSB = e.target.closest("#newSeriesBtn");
+    if (newSB) { openSeriesDialog({ newOnly: true }); return; }
+
+    const delSB = e.target.closest("#deleteSeriesBtn");
+    if (delSB) {
+      const s = getActiveSeries();
+      if (!s) return;
+      recordTombstone("series", s.id);
+      store.set("series", getSeriesList().filter(x => String(x.id) !== String(s.id)));
+      activeSeriesId = ""; activeChapterId = "";
+      store.set("seriesActive", "", { localOnly: true });
+      store.set("chapterActive", "", { localOnly: true });
+      renderForm(); status(`시리즈 '${s.title}' 삭제됨`);
+      return;
+    }
+
+    const delCh = e.target.closest("[data-del-ch]");
+    if (delCh && Series && activeSeriesId) {
+      const chId = delCh.dataset.delCh;
+      recordTombstone("chapters", `${activeSeriesId}:${chId}`);
+      const nextList = Series.deleteChapter(getSeriesList(), activeSeriesId, chId);
+      store.set("series", nextList);
+      if (String(activeChapterId) === String(chId)) {
+        const s = getActiveSeries();
+        const chs = s ? s.chapters || [] : [];
+        activeChapterId = chs.length ? String(chs[chs.length - 1].id) : "new";
+        store.set("chapterActive", activeChapterId, { localOnly: true });
+      }
+      renderForm(); status("장 삭제됨");
+      return;
+    }
+
+    const chBtn = e.target.closest("[data-ch-id]");
+    if (chBtn) {
+      const s = getActiveSeries();
+      const ch = s && (s.chapters || []).find(c => String(c.id) === String(chBtn.dataset.chId));
+      if (ch) {
+        activeChapterId = String(ch.id);
+        store.set("chapterActive", activeChapterId, { localOnly: true });
+        syncSeriesMetaToForm(s);
+        $("#output").value = ch.text || "";
+        lastLocalDraftAt = Date.now();
+        store.set("draft", $("#output").value);
+        renderForm(); updateCount(); runAudit();
+        status(`${s.title} ${ch.no}장 불러옴`);
+      }
+      return;
+    }
+
+    const newCh = e.target.closest("#newChapterBtn");
+    if (newCh) {
+      const s = getActiveSeries();
+      if (!s || !Series) return;
+      activeChapterId = "new";
+      store.set("chapterActive", "new", { localOnly: true });
+      const cur = store.get("form.lit", {});
+      cur.title = "";
+      cur.draft = "";
+      store.set("form.lit", cur);
+      syncSeriesMetaToForm(s);
+      $("#output").value = "";
+      lastLocalDraftAt = Date.now();
+      store.set("draft", "");
+      renderForm(); updateCount(); $("#audit").innerHTML = "";
+      status(`${s.title} ${Series.nextChapterNo(s)}장 작성 준비됨`);
+      return;
+    }
+
+    const refWiki = e.target.closest("#refreshWikiBtn");
+    if (refWiki && activeSeriesId) { await refreshSeriesWiki(activeSeriesId); return; }
+
+    const copyWiki = e.target.closest("#copyWikiPromptBtn");
+    if (copyWiki && Series) {
+      const s = getActiveSeries();
+      if (!s) return;
+      const ch = (s.chapters || [])[s.chapters.length - 1] || null;
+      await copy(Series.buildWikiSystem() + "\n\n=== 요청 ===\n" + Series.buildWikiUser(s, ch));
+      const ws = $("#wikiStatus");
+      if (ws) ws.textContent = "위키 갱신 프롬프트 복사됨";
+      status("위키 갱신 프롬프트 복사됨");
+      return;
+    }
+
+    const filmBtn = e.target.closest("#filmSearchBtn");
+    if (filmBtn) {
+      const v = readForm();
+      if (!v.title) return status("작품명을 먼저 입력하세요.");
+      await ensureFilmInfo(v.title, { force: true });
+    }
   });
   $("#generate").addEventListener("click", generate);
   $("#copyPrompt").addEventListener("click", copyPrompt);
@@ -1809,18 +3640,112 @@ window.AIKILLER_MODEL = {"ko":{"features":["bigram_repeat","char_entropy","char_
   $("#copyOut").addEventListener("click", async () => { await copy($("#output").value); status("원고 복사됨"); });
   $("#download").addEventListener("click", download);
   $("#archive").addEventListener("click", archive);
-  $("#output").addEventListener("input", () => { updateCount(); store.set("draft", $("#output").value); });
+  $("#saveSeries").addEventListener("click", () => openSeriesDialog());
+  $("#sdSeries").addEventListener("change", () => {
+    const sid = $("#sdSeries").value;
+    const s = getSeriesList().find(x => String(x.id) === String(sid));
+    $("#sdNewTitleRow").hidden = !!s;
+    if (s && Series) {
+      const nextNo = Series.nextChapterNo(s);
+      $("#sdChapterNo").value = nextNo;
+      $("#sdChapterTitle").value = `${nextNo}장`;
+    } else {
+      $("#sdChapterNo").value = 1;
+    }
+  });
+  $("#saveSeriesConfirm").addEventListener("click", () => { commitSeriesDialog(); });
+  $("#output").addEventListener("input", () => {
+    lastLocalDraftAt = Date.now();
+    updateCount();
+    store.set("draft", $("#output").value);
+  });
   $("#vaultList").addEventListener("click", e => {
     const o = e.target.closest("[data-open]"), d = e.target.closest("[data-del]");
     const list = store.get("vault", []);
     if (o) {
       const it = list.find(x => x.id === +o.dataset.open);
-      if (it) { mode = fixMode(it.mode); store.set("mode", mode); renderTabs(); renderForm(); $("#output").value = it.text; updateCount(); runAudit(); }
+      if (it) {
+        mode = fixMode(it.mode); store.set("mode", mode);
+        renderTabs(); renderForm();
+        $("#output").value = it.text;
+        lastLocalDraftAt = Date.now();
+        store.set("draft", it.text);
+        updateCount(); runAudit();
+      }
     }
-    if (d) { store.set("vault", list.filter(x => x.id !== +d.dataset.del)); renderVault(); }
+    if (d) {
+      recordTombstone("vault", d.dataset.del);
+      store.set("vault", list.filter(x => x.id !== +d.dataset.del));
+      renderVault();
+    }
   });
   $("#openSettings").addEventListener("click", openSettings);
   $("#saveSettings").addEventListener("click", saveSettings);
+  $("#syncBtn").addEventListener("click", () => {
+    if (Sync && Sync.getConfig().token) Sync.syncNow({ quiet: false });
+    else openSettings();
+  });
+  $("#connectSync").addEventListener("click", async () => {
+    if (!Sync) return;
+    const t = $("#syncToken").value.trim();
+    if (!t) { $("#syncStatusHint").textContent = "GitHub 토큰(gist 권한)을 먼저 입력하세요."; return; }
+    const nextSettings = readSettingsForm();
+    if (settingsChanged(nextSettings)) {
+      settings = nextSettings;
+      store.set("settings", settings, { localOnly: true });
+      touchMeta("settings");
+    }
+    $("#syncStatusHint").textContent = "GitHub 비공개 Gist 연결 및 동기화 중…";
+    try {
+      const r = await Sync.connect(t, $("#syncApiKey").checked);
+      if (r.ok) {
+        $("#provider").value = settings.provider;
+        $("#model").value = settings.model;
+        $("#apiKey").value = settings.apiKey;
+        $("#webSearch").checked = settings.webSearch;
+        $("#fallback").checked = settings.fallback !== false;
+        fillModels(settings.provider, settings.model);
+        $("#syncStatusHint").textContent = "동기화 완료 · 비공개 Gist가 모든 기기와 연동됩니다.";
+      } else {
+        $("#syncStatusHint").textContent = "동기화 실패: " + (r.error ? r.error.message : "토큰을 확인하세요.");
+      }
+    } catch (e) {
+      $("#syncStatusHint").textContent = "동기화 실패: " + e.message;
+    }
+  });
+  $("#disconnectSync").addEventListener("click", () => {
+    if (!Sync) return;
+    Sync.disconnect();
+    $("#syncToken").value = "";
+    $("#syncStatusHint").textContent = "동기화 연결 해제됨 (로컬 데이터는 유지됩니다).";
+  });
+  $("#exportBackup").addEventListener("click", () => {
+    if (!Sync) return;
+    const json = Sync.exportBackup(getLocalSnapshot());
+    const d = new Date().toISOString().slice(0, 10);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([json], { type: "application/json;charset=utf-8" }));
+    a.download = `leecord-writer-backup-${d}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    $("#syncStatusHint").textContent = "백업 파일 저장됨 (API 키는 보안상 제외됨).";
+  });
+  $("#importBackup").addEventListener("click", () => $("#importFile").click());
+  $("#importFile").addEventListener("change", async e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file || !Sync) return;
+    try {
+      const text = await file.text();
+      Sync.importBackup(text);
+      $("#syncStatusHint").textContent = "백업 불러오기 · 병합 완료";
+      status("백업 불러오기 완료");
+    } catch (err) {
+      $("#syncStatusHint").textContent = "불러오기 실패: " + err.message;
+    } finally {
+      e.target.value = "";
+    }
+  });
+
   // 모델 칸: 목록에서 고르거나 직접 입력 (datalist)
   function fillModels(provider, current) {
     const list = MODEL_OPTIONS[provider] || [];
@@ -1841,12 +3766,18 @@ window.AIKILLER_MODEL = {"ko":{"features":["bigram_repeat","char_entropy","char_
     renderTabs(); renderForm(); $("#audit").innerHTML = ""; updateCount();
     window.KillerUI.run();
   });
-  window.LCW = { status, escapeHTML, updateCount, saveDraft: () => store.set("draft", $("#output").value) };
+  window.LCW = {
+    status,
+    escapeHTML,
+    updateCount,
+    saveDraft: () => { lastLocalDraftAt = Date.now(); store.set("draft", $("#output").value); },
+  };
 
   /* ── 시작 ──────────────────────────────────────────────── */
   renderTabs(); renderForm(); renderVault();
   $("#output").value = store.get("draft", "");
   updateCount();
+  if (Sync) Sync.init({ getLocalSnapshot, applyMergedSnapshot, onStatus: updateSyncStatusUI });
   if (!SKILL["SKILL.md"]) status("assets/skill-data.js가 비어 있습니다. tools/build.py를 실행하세요.");
 })();
 </script>

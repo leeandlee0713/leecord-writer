@@ -34,10 +34,10 @@ Inspect the user's request and select one primary mode before drafting. Load onl
 Never open with abstract generalizations or pack uniform statistics across 3 separate cases.
 
 1. For Mode 1 (Current Affairs), pack concrete details densely into Paragraph 1 from **one real article or scene** (date, time, ages, quotes, comment-section reaction) as if writing with the article open beside you. Leave later comparative mentions brief and stat-light.
-2. For Mode 2 (Film Criticism), verify director, writer, release date, runtime, key scenes, and cast names before drafting.
+2. For Mode 2 (Film Criticism), use the auto-searched metadata block (`[자동 검색된 영화 정보]`) or verify director, writer, release date, runtime, key scenes, and cast names via web search before drafting; never invent missing credits.
 3. For Mode 3 (Youth Football), verify official team names, tournament names, dates, and public facts via web search. Never invent scores or direct quotes.
 4. For Mode 4 (Instagram), follow `references/mode4-instagram-to-draft.md` to extract images, overlaid text, and caption first.
-5. For Mode 5 (Literature / Novel), lock the selected style card + genre card + signature modulation + POV, pre-fix timeline/space/character-knowledge boundaries so nothing contradicts across scenes, and if continuation text (`앞선 원고`) or a style sample (`참고 문체 샘플`) is given, preserve its exact tense, POV, and sentence rhythm. Do NOT load `references/leecord-voice.md` for Mode 5.
+5. For Mode 5 (Literature / Novel), lock the selected style card + genre card + signature modulation + POV, pre-fix timeline/space/character-knowledge boundaries so nothing contradicts across scenes, and if series wiki context (`[시리즈 연재 컨텍스트]`), continuation text (`앞선 원고`), or a style sample (`참고 문체 샘플`) is given, preserve all established characters, relations, timeline, tense, POV, and sentence rhythm. Do NOT load `references/leecord-voice.md` for Mode 5.
 
 ### Step 2: Draft Using the Mode Blueprint
 
